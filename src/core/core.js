@@ -264,6 +264,8 @@ var MKNAME={v:'violet to blue',m:'magenta to yellow',g:'green to sky blue',p:'am
 function markName(m){var k=m.split(' ');var c2=k[k.length-1];var xo=c2==='xo';var sh=k[0]==='c'?(xo?'O':'Circle'):k[0]==='t'?'Triangle':(xo?'X':'Square');return sh+', '+(MKNAME[c2]||'green to sky blue')}
 /* ---------- Markdown ---------- */
 /* ---------- export format: properties, file names, folders (Settings → Export) ---------- */
+/* the year note: "2026 Linear Calendar" (older exports used "2026 Linear", which still reads back) */
+function yearNote(y){ return y+' Linear Calendar'; }
 var PROPDEF=[
   {id:'up',key:'up',lyt:1,hint:'links to the year note'},
   {id:'related',key:'related',lyt:1,hint:'left empty'},
@@ -308,7 +310,7 @@ function noteText(n){
     var cur=fmv[k]; if(Array.isArray(cur)){ (Array.isArray(v)?v:[v]).forEach(function(x){ if(x!==''&&cur.indexOf(x)<0)cur.push(x); }); } else if(cur===''||cur==null)fmv[k]=v; }
   e.props.forEach(function(p){ if(!p.on)return; var k=(p.key||'').trim(); if(!k)return;
     switch(p.id){
-      case 'up': put(k,EX.year!==false?['[['+tokens(n).year+' Linear]]']:''); break;
+      case 'up': put(k,EX.year!==false?['[['+yearNote(tokens(n).year)+']]']:''); break;
       case 'related': put(k,''); break;
       case 'created': put(k,TODAY); break;
       case 'collections': put(k,(p.val||'').split(',').map(function(x){return x.trim()}).filter(Boolean)); break;
@@ -342,7 +344,7 @@ function buildFiles(opts){
   files.sort(function(a,b){var x=a.n&&!a.n.start, y=b.n&&!b.n.start; return x-y||(a.name<b.name?-1:1)});
   if(e.catAs==='link'&&e.catNotes){ var usedC={}; files.forEach(function(f){ var c=f.n&&cat(f.n.category); if(c)usedC[c.id]=c; });
     Object.keys(usedC).forEach(function(id){ files.push({name:'Linear/Categories/'+clean(usedC[id].name)+'.md',text:'',catNote:1}); }); }
-  if(opts.year!==false) Object.keys(years).sort().forEach(function(y){files.unshift({name:'Linear/'+y+' Linear.md',text:yearText(y),year:y});});
+  if(opts.year!==false) Object.keys(years).sort().forEach(function(y){files.unshift({name:'Linear/'+yearNote(y)+'.md',text:yearText(y),year:y});});
   (S.trends||[]).forEach(function(t){ if(!t.stretches.length)return; var c=cat(t.cat), cn=c?clean(c.name):'Uncategorised', ck=pkey('category');
     var txt='---\n'+(c?yl(ck,[e.catAs==='link'?'[['+clean(c.name)+']]':c.name])+'\n':'')+(t.color?'color: "'+t.color+'"\n':'')+'stretches:\n'+t.stretches.map(function(s){ return '  - '+JSON.stringify(s.from+' → '+s.to+(s.share!=null&&s.share!==''?' · '+s.share+'%':'')+(s.at?Object.keys(s.at).sort().map(function(ym){return ' · '+ym+' '+s.at[ym]+'%'}).join(''):'')); }).join('\n')+'\n---\n';
     files.push({name:'Linear/Trends/'+cn+'/'+clean(t.name)+'.md',text:txt,trend:1}); });
@@ -394,7 +396,7 @@ function parseMd(name,text){
   var base=name.split('/').pop().replace(/\.md$/i,'');
   if(Array.isArray(fm.stretches)&&/(^|\/)Trends\//.test(name)){ var tc=F0(fm,'category'); var sts=fm.stretches.map(function(x){ var mm=String(x).match(/^(\d{4}-\d{2})\s*(?:→|->|–|-|to)\s*(\d{4}-\d{2})(?:\s*·\s*(\d+(?:\.\d+)?)%)?/); if(!mm)return null; var o={from:mm[1],to:mm[2],share:mm[3]!=null?+mm[3]:null}, rest=String(x).slice(mm[0].length), ov, rx=/(\d{4}-\d{2})\s+(\d+(?:\.\d+)?)%/g; while((ov=rx.exec(rest))){ o.at=o.at||{}; o.at[ov[1]]=+ov[2]; } return o; }).filter(Boolean);
     return sts.length?{trend:{color:/^#[0-9a-f]{6}$/i.test(fm.color||'')?fm.color.toLowerCase():null,cat:tc?String(tc).replace(/^\[\[([^\]|]*)(\|[^\]]*)?\]\]$/,'$1').trim():'',name:base,stretches:sts}}:null; }
-  var ym=base.match(/^(\d{4}) Linear$/);
+  var ym=base.match(/^(\d{4}) Linear(?: Calendar)?$/);
   if(ym){ return {year:ym[1],intentions:sec('Intentions')||'',reflection:sec('Reflection')||''}; }
   function F(id,def){ var k=pkey(id), v=fm[k]!=null&&fm[k]!==''?fm[k]:fm[def]; return Array.isArray(v)?v[0]:v; }
   var fs=F('start','start'), fe=F('end','end'), fmo=F('month','month'), fc=F('category','category'), fh=F('hide','hide-name');

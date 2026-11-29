@@ -17,6 +17,28 @@ var PF = { root: null, layer: null, themeEl: null, scroller: null, scrollEl: nul
   openExport: function () {},
   folder: function () { return FOLDER; },
   hasFile: function (id) { return !!FILE[id]; },
+  /* the item panel shows the note's properties as Obsidian would, not raw Markdown: what the calendar writes, plus any you added yourself */
+  notePreview: function (n, box) {
+    box.textContent = '';
+    var txt = noteText(n), m = txt.match(/^---\n([\s\S]*?)\n---/), rows = [], last = null;
+    (m ? m[1].split('\n') : []).forEach(function (l) { var li = l.match(/^\s+-\s+(.*)$/);
+      if (li && last) { last.v.push(unq(li[1])); return; }
+      var kv = l.match(/^([^:\s][^:]*):\s*(.*)$/); if (kv) { last = { k: kv[1], v: kv[2] ? [unq(kv[2])] : [] }; rows.push(last); } });
+    var path = FILE[n.id], f = path && PLUGIN.app.vault.getAbstractFileByPath(path), fc = f && PLUGIN.app.metadataCache.getFileCache(f), extra = (fc && fc.frontmatter) || {};
+    var have = rows.map(function (r) { return r.k; });
+    Object.keys(extra).forEach(function (k) { if (k === 'position' || have.indexOf(k) >= 0) return; var v = extra[k]; rows.push({ k: k, v: v == null ? [] : Array.isArray(v) ? v.map(String) : [String(v)] }); });
+    rows.forEach(function (r) {
+      var k = document.createElement('div'); k.className = 'pk'; k.textContent = r.k; box.appendChild(k);
+      var v = document.createElement('div'); v.className = 'pv';
+      if (!r.v.length) { var e = document.createElement('span'); e.className = 'empty'; e.textContent = 'Empty'; v.appendChild(e); }
+      r.v.forEach(function (x) { var wl = String(x).match(/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/), t = document.createElement('span');
+        if (wl) { t.className = 'plink'; t.textContent = wl[2] || wl[1]; t.title = 'Open ' + wl[1]; t.onclick = function () { PLUGIN.app.workspace.openLinkText(wl[1], path || '', 'tab'); }; }
+        else { t.className = r.v.length > 1 || /^(category|collections|tags)$/i.test(r.k) ? 'tag' : ''; t.textContent = x; }
+        v.appendChild(t); });
+      box.appendChild(v); });
+    if (f) { var o = document.createElement('button'); o.className = 'popen'; o.textContent = 'Open the full note'; o.title = path; o.onclick = function () { PLUGIN.app.workspace.getLeaf('tab').openFile(f); }; box.appendChild(o); }
+    function unq(x) { x = x.trim(); if (/^".*"$/.test(x)) { try { return JSON.parse(x); } catch (e) {} } return x; }
+  },
   openFile: function (id) { var f = FILE[id] && PLUGIN.app.vault.getAbstractFileByPath(FILE[id]); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); },
   /* Auto: Play when Obsidian is light, LYT Mode when it is dark */
   themeName: function (t) { if (t === 'play' || t === 'paper' || t === 'dark') return t; return document.body.classList.contains('theme-dark') ? 'dark' : 'play'; } };
@@ -144,7 +166,7 @@ var SYNC = {
       delete PATHID[FILE[id]]; delete FILE[id]; delete SNAP[id]; delete SECS[id]; }
     /* year notes */
     for (var y of Object.keys(S.years)) { if (YSNAP[y] === snapYear(y)) continue;
-      var yp = FOLDER + '/' + y + ' Linear.md', yf = vault.getAbstractFileByPath(yp), v = S.years[y] || {}; mine(yp);
+      var yp = FOLDER + '/' + yearNote(y) + '.md', yold = FOLDER + '/' + y + ' Linear.md', yf = vault.getAbstractFileByPath(yp) || vault.getAbstractFileByPath(yold); if (yf) yp = yf.path; var v = S.years[y] || {}; mine(yp);
       if (yf) await vault.process(yf, function (text) { return putSection(putSection(text, 'Intentions', v.intentions), 'Reflection', v.reflection); });
       else if ((v.intentions || '').trim() || (v.reflection || '').trim()) { await ensureFolder(yp); await vault.create(yp, yearText(y)); }
       YSNAP[y] = snapYear(y); }

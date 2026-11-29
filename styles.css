@@ -7,6 +7,10 @@
 .lytlc:not(#lytlc-x) input:focus,.lytlc:not(#lytlc-x) textarea:focus,.lytlc:not(#lytlc-x) select:focus,.lytlc:not(#lytlc-x) input:hover,.lytlc:not(#lytlc-x) textarea:hover{box-shadow:none}
 .lytlc:not(#lytlc-x) input[type=checkbox]{width:auto;height:auto;padding:0;margin:3px 3px 3px 4px;border:0;background:none;-webkit-appearance:checkbox;appearance:auto}
 .lytlc:not(#lytlc-x) input[type=checkbox]:checked::after,.lytlc:not(#lytlc-x) input[type=checkbox]::before{content:none;display:none}
+/* Obsidian pins the date picker's icon over the left edge of the field; put it back at the end of the field, where the web app has it */
+.lytlc:not(#lytlc-x) input[type=date]{position:static}
+.lytlc:not(#lytlc-x) input[type=date]::-webkit-calendar-picker-indicator{position:static;inset:auto;width:auto;height:auto;margin:0 0 0 6px;padding:0;opacity:.6;cursor:pointer}
+.lytlc:not(#lytlc-x) input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1}
 .lytlc:not(#lytlc-x){--bg:#ffffff; --edge:#161616; --ink:#161616; --title:#161616; --muted:#5a5a5a; --faint:#5a5a5a; --line:#e2e2de; --hair:#ececea;
   --weekend:#f4f4f2; --soft:#f7f7f5; --accent:#5b2e91; --accent-ink:#ffffff; --sel:rgba(91,46,145,.08); --band:rgba(91,46,145,.15); --band-h:rgba(91,46,145,.06);
   --font:'Recursive', system-ui, sans-serif;}
@@ -305,6 +309,12 @@
 .lytlc:not(#lytlc-x) .mcd.tdy{box-shadow:inset 0 0 0 1px var(--edge)}
 .lytlc:not(#lytlc-x) .pop .catpick .chip{padding:3px 7px;font-size:12px;gap:5px}
 .lytlc:not(#lytlc-x) .pop .catpick .chip .mk{width:9px;height:9px}
+.lytlc:not(#lytlc-x) .props{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 14px;font-size:13px;line-height:1.4;align-items:baseline}
+.lytlc:not(#lytlc-x) .props .pk{color:var(--muted)}
+.lytlc:not(#lytlc-x) .props .pv{display:flex;flex-wrap:wrap;gap:4px 6px;min-width:0;overflow-wrap:anywhere}
+.lytlc:not(#lytlc-x) .props .pv .tag{background:var(--soft);padding:1px 7px}
+.lytlc:not(#lytlc-x) .props .pv .empty{color:var(--faint)}
+.lytlc:not(#lytlc-x) .props .popen{grid-column:1/-1;justify-self:start;margin-top:6px}
 .lytlc:not(#lytlc-x) .pre{background:var(--soft);padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;margin:0;overflow:auto}
 .lytlc:not(#lytlc-x) .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .lytlc:not(#lytlc-x) .danger{color:#b00020;border-color:#b00020}

@@ -6,3 +6,7 @@
 .lytlc input:focus,.lytlc textarea:focus,.lytlc select:focus,.lytlc input:hover,.lytlc textarea:hover{box-shadow:none}
 .lytlc input[type=checkbox]{width:auto;height:auto;padding:0;margin:3px 3px 3px 4px;border:0;background:none;-webkit-appearance:checkbox;appearance:auto}
 .lytlc input[type=checkbox]:checked::after,.lytlc input[type=checkbox]::before{content:none;display:none}
+/* Obsidian pins the date picker's icon over the left edge of the field; put it back at the end of the field, where the web app has it */
+.lytlc input[type=date]{position:static}
+.lytlc input[type=date]::-webkit-calendar-picker-indicator{position:static;inset:auto;width:auto;height:auto;margin:0 0 0 6px;padding:0;opacity:.6;cursor:pointer}
+.lytlc input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1}

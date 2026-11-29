@@ -126,6 +126,16 @@ with sync_playwright() as p:
   # a change made in Obsidian shows up
   pg.evaluate("()=>{ var f=window.__F['Linear/2027-03-20 Ski trip.md']; f.text=f.text.replace('start: 2027-03-20','start: 2027-04-20').replace('end: 2027-03-24','end: 2027-04-24'); window.__fire('meta','changed',f); }"); settle(900)
   check('an edit in Obsidian redraws the calendar', pg.locator('.mrow[data-m="3"] .seg', has_text='Ski trip').count()>=1)
+  # the item panel draws properties, not raw Markdown
+  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.get_by_text('Open details').click(); pg.wait_for_timeout(300)
+  pk=pg.locator('aside .props .pk').all_text_contents()
+  check('the item panel shows properties ('+', '.join(pk)+')', 'start' in pk and 'end' in pk and pg.locator('aside pre.pre').count()==0)
+  pg.locator('aside .props').scroll_into_view_if_needed(); pg.screenshot(path='/tmp/props.png')
+  pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+  # the export icon is the note-properties tab in Obsidian, with the three presets
+  pg.locator('#setbar [data-tab="export"]').click(); pg.wait_for_timeout(300)
+  check('settings tab reads Note properties, with Minimal, LYT Style and Custom', pg.locator('#setdd .sdh').text_content()=='Note properties' and all(pg.locator('#setdd button', has_text=x).count()>=1 for x in ['Minimal','LYT Style','Custom']))
+  pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
   # year note
   pg.click('#yearNote'); pg.wait_for_timeout(200)
   ta=pg.locator('aside textarea').first; ta.fill('Write the book. Ship the plugin.'); ta.blur(); settle()

@@ -314,6 +314,13 @@ body.alt .lseg{cursor:copy}
 .mcd.tdy{box-shadow:inset 0 0 0 1px var(--edge)}
 .pop .catpick .chip{padding:3px 7px;font-size:12px;gap:5px}
 .pop .catpick .chip .mk{width:9px;height:9px}
+.props{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 14px;font-size:13px;line-height:1.4;align-items:baseline}
+.props .pk{color:var(--muted)}
+.props .pv{display:flex;flex-wrap:wrap;gap:4px 6px;min-width:0;overflow-wrap:anywhere}
+.props .pv .tag{background:var(--soft);padding:1px 7px}
+.props .pv .empty{color:var(--faint)}
+.props .plink{color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.props .popen{grid-column:1/-1;justify-self:start;margin-top:6px}
 .pre{background:var(--soft);padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;margin:0;overflow:auto}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .danger{color:#b00020;border-color:#b00020}

@@ -254,8 +254,11 @@ function openNote(id,fresh){
     ta.oninput=function(){n[q[0]]=ta.value;save();pv();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);
   });
 
-  var fp=el('div','fld');fp.appendChild(el('div','l','In Obsidian, this becomes'));var pre=el('pre','pre num');fp.appendChild(pre);p.appendChild(fp);
-  function pv(){ pre.textContent='Linear/'+fileName(n,{})+'\n'+noteText(n); }
+  /* the web app shows the Markdown it will export; a platform that lives next to the notes (Obsidian) draws the properties instead */
+  var fp=el('div','fld'), pv;
+  if(PF.notePreview){ fp.appendChild(el('div','l','Properties')); var pbox=el('div','props'); fp.appendChild(pbox); pv=function(){ PF.notePreview(n,pbox); }; }
+  else { fp.appendChild(el('div','l','In Obsidian, this becomes')); var pre=el('pre','pre num'); fp.appendChild(pre); pv=function(){ pre.textContent='Linear/'+fileName(n,{})+'\n'+noteText(n); }; }
+  p.appendChild(fp);
   pv();
   var hn=el('label','chk');hn.style.marginTop='14px';var hc=el('input');hc.type='checkbox';hc.checked=!!n.hide;
   hc.onchange=function(){ if(hc.checked)n.hide=true; else delete n.hide; save(); renderYear(); pv(); };
@@ -280,8 +283,8 @@ function openYear(){
   dropEmpty(); pickedId=null; panelMode='year'; $('panel').dataset.mode='year'; $('panel').scrollTop=0;
   var yn=S.years[Y]||(S.years[Y]={intentions:'',reflection:''});
   var p=$('panel');p.textContent='';
-  var hd=el('div','ph');hd.appendChild(el('h2','',Y+' Linear'));var x=closeBtn();x.setAttribute('aria-label','Close');x.onclick=closePanel;hd.appendChild(x);p.appendChild(hd);
-  p.appendChild(el('div','small','The note for the whole year. It exports as '+Y+' Linear.md, so it never clashes with a '+Y+' note you already have.'));
+  var hd=el('div','ph');hd.appendChild(el('h2','',yearNote(Y)));var x=closeBtn();x.setAttribute('aria-label','Close');x.onclick=closePanel;hd.appendChild(x);p.appendChild(hd);
+  p.appendChild(el('div','small','The note for the whole year. It exports as '+yearNote(Y)+'.md, so it never clashes with a '+Y+' note you already have.'));
   [['intentions','Intentions','Themes, hopes and anchors for '+Y],['reflection','Reflection','Looking back on '+Y]].forEach(function(q){
     var ff=el('div','fld');var lb=el('label','',q[1]);var ta=el('textarea');ta.id='y-'+q[0];lb.htmlFor=ta.id;ta.placeholder=q[2];ta.value=yn[q[0]]||'';ta.style.minHeight='160px';
     ta.oninput=function(){yn[q[0]]=ta.value;save();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);
@@ -447,6 +450,8 @@ function itemPop(n,x,y,fresh){
 var setTab=null;
 function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear();};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
 var TABS=[['cats','Categories'],['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
+/* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
+function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
 /* Settings → Export: the format of the notes */
 function exportTab(p){
   var e=exo();
@@ -545,7 +550,7 @@ function openSettings(tab){
   var d=$('setdd'), wasOpen=d.classList.contains('open'), body0=d.querySelector('.body'), keepScroll=wasOpen&&body0&&body0.dataset.tab===setTab?body0.scrollTop:0;
   d.textContent='';
   var tb=el('div','tabs');   /* a plain title: the toolbar icons are the tabs */
-  var tt=TABS.filter(function(t){return t[0]===setTab})[0]; tb.appendChild(el('h2','sdh',tt?tt[1]:'Settings'));
+  var tt=TABS.filter(function(t){return t[0]===setTab})[0]; tb.appendChild(el('h2','sdh',tt?tabName(tt):'Settings'));
   var x=closeBtn();x.setAttribute('aria-label','Close settings');x.onclick=closeSettings;tb.appendChild(x);
   d.appendChild(tb);
   var p=el('div','body');p.dataset.tab=setTab;p.setAttribute('role','tabpanel');d.appendChild(p);
@@ -827,6 +832,7 @@ ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||scrollBusy||drag||Date.now
   else if(PF.sy()<600){ var first=PF.root.querySelector('.mrow'), t0=first?first.getBoundingClientRect().top:0, key=first?first.dataset.k:null; SCR.from-=12; if(SCR.to-SCR.from>59)SCR.to-=12; renderYear(); var again=key&&PF.root.querySelector('.mrow[data-k="'+key+'"]'); if(again)PF.scroller.scrollBy(0,again.getBoundingClientRect().top-t0); }
 }); },{passive:true});
 $('yearNote').onclick=function(){ if($('panel').classList.contains('open')&&!pickedId&&$('panel').querySelector('h2')&&$('panel').querySelector('h2').textContent.indexOf('Linear')>0)closePanel(); else openYear(); };
+if(!PF.canExport){ var xb=$('setbar').querySelector('[data-tab="export"]'); if(xb){ xb.title='Note properties'; xb.setAttribute('aria-label','Note properties'); } }
 ON($('setbar'),'click',function(e){ var b=e.target.closest('button'); if(!b)return; if($('setdd').classList.contains('open')&&setTab===b.dataset.tab)closeSettings(); else openSettings(b.dataset.tab); });
 $('settingsBtn').onclick=function(){ if($('setdd').classList.contains('open'))closeSettings(); else openSettings(); };
 
