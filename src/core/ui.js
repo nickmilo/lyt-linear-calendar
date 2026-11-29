@@ -52,7 +52,7 @@ function strandColorPop(t,x,y){ closeLifePop(); var p=el('div','pop lpop');p.set
   rn.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); rn.blur(); } };
   p.appendChild(rn);
   p.appendChild(colorRow(t,function(){ renderYear(); strandColorPop(t,parseFloat(p.style.left),parseFloat(p.style.top)-12); }));
-  PF.layer.appendChild(p); lpop=p; var r=p.getBoundingClientRect(); p.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px'; p.style.top=Math.max(8,Math.min(y+12,innerHeight-r.height-8))+'px'; }
+  PF.layer.appendChild(p); lpop=p; keepIn(p,x,y+12); }
 /* drag across months to add a stretch; click a stretch to edit it */
 var LD=null, lpop=null;
 function lifeSel(){ PF.root.querySelectorAll('.lband.lsel').forEach(function(x){x.classList.remove('lsel')}); if(!LD)return; var a=Math.min(LD.a,LD.b), b=Math.max(LD.a,LD.b);
@@ -104,7 +104,7 @@ function lifePop(x,y,o){
   if(editing){ var dl=el('button','danger','Delete');dl.style.marginLeft='auto';dl.onclick=function(){ o.t.stretches.splice(o.k,1); if(!o.t.stretches.length)S.trends=S.trends.filter(function(x){return x!==o.t}); save(); closeLifePop(); renderYear(); }; acts.appendChild(dl); }
   p.appendChild(acts);
   PF.layer.appendChild(p); lpop=p;
-  var r=p.getBoundingClientRect(); p.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px'; p.style.top=Math.max(8,Math.min(y+12,innerHeight-r.height-8))+'px';
+  keepIn(p,x,y+12);
   if(editing)ok.focus(); else nm.focus();
 }
 function setView(v){ S.set.view=v; save(); PF.root.classList.toggle('lifeview',v==='life'); $('lifeBtn').classList.toggle('on',v==='life'); $('lifeBtn').setAttribute('aria-pressed',v==='life'); closeLifePop(); if(v!=='life')$('year').classList.remove('life'); PF.scroller.scrollTo(0,0); renderYear(); }
@@ -322,6 +322,10 @@ function checkCode(v){
   return crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(b){var h=[].map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('');return CODES.indexOf(h)>=0;});
 }
 var KEYS=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘↵':'Ctrl ↵';
+/* keep a pop-up on screen: placed once at (x,y), then re-fitted whenever its content grows (the unlock box, a date picker…) */
+function keepIn(p,x,y){ function fit(){ if(!p.isConnected)return; var r=p.getBoundingClientRect();
+    p.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px'; p.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px'; }
+  fit(); if(window.ResizeObserver){ var ro=new ResizeObserver(fit); ro.observe(p); } }
 var popEl=null;
 function closePop(){ if(!popEl)return; var fid=popEl.dataset.fresh; popEl.remove();popEl=null;
   if(fid){ var fn=find(fid); if(fn&&!(fn.title||'').trim()&&!(fn.plan||'').trim()&&!(fn.reflection||'').trim()){ S.notes=S.notes.filter(function(x){return x.id!==fid}); save(); } }pickNote=null;renderCats();renderYear();refreshPanel(); }
@@ -353,9 +357,7 @@ function catPop(c,x,y){
   };
   p.appendChild(del);p.appendChild(warn);
   PF.layer.appendChild(p);cpEl=p;
-  var r=p.getBoundingClientRect();
-  p.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';
-  p.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
+  keepIn(p,x,y);
   nm.focus();nm.select();
 }
 /* a small month calendar for picking a date (the browser's own picker is blocked in some places) */
@@ -439,9 +441,7 @@ function itemPop(n,x,y,fresh){
   PF.layer.appendChild(p);popEl=p;
   p._id=n.id; p._t=Date.now();
   p._rebuild=function(){ if(!find(n.id))return; var L=p.style.left, T=p.style.top; itemPop(n,parseFloat(L),parseFloat(T),fresh); };
-  var r=p.getBoundingClientRect();
-  p.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';
-  p.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
+  keepIn(p,x,y);
   nm.focus();nm.select();
 }
 var setTab=null;

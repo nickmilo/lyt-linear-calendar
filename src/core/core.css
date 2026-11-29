@@ -225,7 +225,7 @@ aside[data-mode="settings"] .fld>.l,aside[data-mode="settings"] .fld>label.sl{fo
 .seg3{display:flex;gap:6px;flex-wrap:wrap}
 .catpick{display:flex;flex-wrap:wrap;gap:6px}
 .pop .catpick{gap:4px;margin-top:2px}
-.pop{gap:10px}
+.pop{gap:10px;max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .pop .acts{gap:2px;margin:0 -7px}
 .pop .acts button{padding:5px 9px;font-size:13px}
 .pop .act{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:6px 7px;font-size:13px;font-weight:600;color:var(--ink)}
