@@ -1,0 +1,8 @@
+/* plugin-only: undo Obsidian's button and field styles that the web app leaves at the browser's defaults.
+   Built first, so the calendar's own rules (same weight or more) win over it. */
+.lytlc button{display:inline-block;align-items:normal;justify-content:normal;gap:normal;height:auto;min-height:0;box-shadow:none;border-radius:0;font-weight:inherit;white-space:normal;letter-spacing:normal;text-align:center}
+.lytlc button:hover,.lytlc button:active{box-shadow:none}
+.lytlc input,.lytlc textarea,.lytlc select{height:auto;min-height:0;border-radius:0;box-shadow:none;font-weight:inherit;letter-spacing:normal}
+.lytlc input:focus,.lytlc textarea:focus,.lytlc select:focus,.lytlc input:hover,.lytlc textarea:hover{box-shadow:none}
+.lytlc input[type=checkbox]{width:auto;height:auto;padding:0;margin:3px 3px 3px 4px;border:0;background:none;-webkit-appearance:checkbox;appearance:auto}
+.lytlc input[type=checkbox]:checked::after,.lytlc input[type=checkbox]::before{content:none;display:none}

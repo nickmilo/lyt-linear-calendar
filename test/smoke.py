@@ -51,7 +51,7 @@ def check(name,cond):
 with sync_playwright() as p:
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
   pg=b.new_page(viewport={'width':1300,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.set_content('<!doctype html><html><head><style>button{box-shadow:0 2px 3px rgba(0,0,0,.3);border-radius:8px;height:30px} .workspace-leaf-content{position:absolute;left:220px;top:40px;right:0;bottom:0;display:flex;flex-direction:column} .view-content{flex:1;min-height:0}</style><style>'+CSS+'</style></head><body class="theme-light"><div class="workspace-leaf-content"></div></body></html>')
+  pg.set_content('<!doctype html><html><head><style>button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 12px;height:30px;font-weight:500;background:#eee;border:0;border-radius:8px;box-shadow:0 2px 3px rgba(0,0,0,.3);white-space:nowrap} button:not(.clickable-icon):hover{background:#ddd;box-shadow:0 2px 3px rgba(0,0,0,.5)} input[type=text],input:not([type]),textarea{height:30px;border-radius:5px;padding:4px 8px;background:#f3f3f3;border:1px solid #ccc;font-size:13px} input:focus{box-shadow:0 0 0 2px #88f} .workspace-leaf-content{position:absolute;left:220px;top:40px;right:0;bottom:0;display:flex;flex-direction:column} .view-content{flex:1;min-height:0}</style><style>'+CSS+'</style></head><body class="theme-light"><div class="workspace-leaf-content"></div></body></html>')
   pg.add_script_tag(content='window.__files='+json.dumps(FILES)+';'+STUB)
   pg.evaluate("src=>{ var module={exports:null}; new Function('require','module',src)(function(){return window.__obs;},module); window.__P=module.exports; }",MAIN)
   pg.evaluate("async()=>{ var pl=new window.__P(window.__app); await pl.onload(); var v=window.__view({app:window.__app}); window.__v=v; await v.onOpen(); }")
@@ -70,6 +70,9 @@ with sync_playwright() as p:
   check('dated notes from anywhere in the vault draw', any('Dentist' in t for t in titles) and any('Ski trip' in t for t in titles))
   check('a note without dates stays out', not any('Some idea' in t for t in titles))
   check('Sometime note sits in June', pg.locator('.mrow[data-m="5"] .sch').count()>=1)
+  g=pg.evaluate("""()=>{ var s=[...document.querySelectorAll('.seg')].filter(x=>/Ski trip/.test(x.textContent))[0], b=s.querySelector('.bar'), m=b.querySelectorAll('svg.mk'), sr=s.getBoundingClientRect(), br=b.getBoundingClientRect();
+    return {sw:sr.width, bw:br.width, l:m[0].getBoundingClientRect().left-sr.left, r:sr.right-m[m.length-1].getBoundingClientRect().right}; }""")
+  check('a span’s line runs its full length, marks at both ends ('+str(g)+')', abs(g['bw']-g['sw'])<6 and g['l']<14 and g['r']<14)
   check('route draws with a tilted triangle', pg.locator('.seg .lab.route').count()>=1)
   bg=pg.evaluate("getComputedStyle(document.querySelector('.view-content.lytlc')).backgroundColor")
   check('Auto theme is Play in a light Obsidian', bg=='rgb(255, 255, 255)' and pg.get_attribute('.view-content.lytlc','data-lc-theme')=='play')
@@ -80,6 +83,7 @@ with sync_playwright() as p:
   # pop-up and Open note
   pg.locator('.seg', has_text='Dentist').first.click(); pg.wait_for_timeout(200)
   check('click opens the item pop-up, as on the web', pg.locator('.lytlc-layer .pop').count()==1)
+  check('no aria-label for Obsidian to turn into tooltips', pg.evaluate("document.querySelectorAll('.lytlc [aria-label],.lytlc-layer [aria-label]').length")==0 and pg.evaluate("!!document.querySelector('.pop[aria-labelledby]')"))
   pg.locator('.pop button', has_text='Open note').click()
   check('Open note opens the file', pg.evaluate('window.__opened')=='Calendar/Dentist.md')
   # settings card

@@ -163,6 +163,16 @@ var SYNC = {
 /* ---------- the view ---------- */
 var FONT_URL = 'https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&display=swap';
 var FLOATING = ['panel', 'setdd', 'veil', 'toast'];
+/* Obsidian shows a tooltip for anything with an aria-label (a pop-up said "Edit item" under the mouse). The web app's names stay
+   for screen readers: an element with a title keeps the title as its name; others point to a hidden label instead. */
+var TIPS = {}, tipN = 0;
+function untip(box, labels) {
+  box.querySelectorAll('[aria-label]').forEach(function (x) {
+    var s = x.getAttribute('aria-label'); x.removeAttribute('aria-label');
+    if (x.getAttribute('title')) return;
+    var id = TIPS[s]; if (!id || !document.getElementById(id)) { id = TIPS[s] = 'lytlc-lbl-' + (++tipN); var sp = labels.appendChild(document.createElement('span')); sp.id = id; sp.className = 'sr'; sp.textContent = s; }
+    x.setAttribute('aria-labelledby', id); });
+}
 function refresh() { if (!VIEW) return; renderCats(); renderYear(); if (typeof shapeSync === 'function') shapeSync(); }
 
 class LinearCalendarView extends obsidian.ItemView {
@@ -182,10 +192,13 @@ class LinearCalendarView extends obsidian.ItemView {
     this.layer = layer;
     var mirror = function () { ['data-lc-theme', 'data-font'].forEach(function (a) { var v = c.getAttribute(a); if (v) layer.setAttribute(a, v); }); layer.style.cssText = c.style.cssText; };
     this.mo = new MutationObserver(mirror); this.mo.observe(c, { attributes: true, attributeFilter: ['data-lc-theme', 'data-font', 'style'] });
+    var labels = layer.appendChild(document.createElement('div')); labels.hidden = true;
+    var tidy = function () { untip(c, labels); untip(layer, labels); };
+    this.tips = new MutationObserver(tidy); [c, layer].forEach(function (x) { self.tips.observe(x, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] }); });
     PF.root = c; PF.themeEl = c; PF.scroller = c; PF.scrollEl = c; PF.layer = layer; PF.signal = this.ac.signal;
     layer.addEventListener('focusout', function () { SYNC.later(); }, { signal: this.ac.signal });
     await readVault(this.app); SYNC.ready = true;
-    initUI(); mirror();
+    initUI(); mirror(); tidy();
     var later = function (f) { if (f && ours(f.path)) return; clearTimeout(self.timer); self.timer = setTimeout(function again() {
       if (drag || typing() || SYNC.busy) { self.timer = setTimeout(again, 800); return; }
       readVault(self.app).then(refresh); }, 400); };
@@ -202,7 +215,7 @@ class LinearCalendarView extends obsidian.ItemView {
   async onClose() {
     if (VIEW !== this) return;
     clearTimeout(this.timer); clearTimeout(SYNC.timer); await SYNC.run();
-    if (this.ac) this.ac.abort(); if (this.mo) this.mo.disconnect(); if (this.layer) this.layer.remove();
+    if (this.ac) this.ac.abort(); if (this.mo) this.mo.disconnect(); if (this.tips) this.tips.disconnect(); if (this.layer) this.layer.remove();
     VIEW = null; SYNC.ready = false; PF.signal = null;
   }
 }
