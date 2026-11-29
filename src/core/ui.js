@@ -302,7 +302,7 @@ function markGrid(c,onPick,noteKey){
   READER.forEach(function(m,i){opt(m,i<6?r6:r7,!S.unlocked)});
   function tag(s){ var x=el('div','tag',s); x.style.margin='4px 0 0'; return x; }
   pk.appendChild(r1);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
-  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Reader set'));pk.appendChild(r6);pk.appendChild(r7);
+  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Word of Mouth'));pk.appendChild(r6);pk.appendChild(r7);
   if(pickNote===noteKey&&!S.unlocked){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
     var cr=el('div','row');cr.style.marginTop='8px';
