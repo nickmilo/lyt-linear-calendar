@@ -307,7 +307,7 @@ function markGrid(c,onPick,noteKey){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
     var cr=el('div','row');cr.style.marginTop='8px';
     var ci=el('input');ci.placeholder='Have a code?';ci.setAttribute('aria-label','Unlock code');ci.style.flex='1';ci.style.minWidth='0';ci.style.padding='6px 8px';ci.style.fontSize='13px';
-    var cb=el('button','','Unlock');cb.style.padding='6px 10px';cb.style.fontSize='13px';
+    var cb=el('button','','Unlock');cb.style.padding='6px 12px';cb.style.fontSize='13px';cb.style.flex='none';cb.style.whiteSpace='nowrap';   /* the field never squeezes the button */
     var msg=el('div','small');
     function tryCode(){ checkCode(ci.value).then(function(ok){ if(ok){ S.unlocked=true;pickNote=null;save();toast('Bonus marks unlocked');onPick(null); } else { msg.textContent='That code didn’t work.'; } }); }
     cb.onclick=tryCode; ci.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();tryCode();}};

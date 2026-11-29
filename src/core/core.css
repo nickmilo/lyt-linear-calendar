@@ -152,6 +152,7 @@ body.resizing,body.resizing *{cursor:ew-resize!important}
 .pop .mpick{padding:0}
 .mnote{font-size:12px;line-height:1.45;color:var(--muted);border:1px dashed var(--faint);padding:8px 10px}
 .mpick button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center}
+.mpick .mnote button{width:auto;height:auto;padding:6px 12px}   /* the Unlock button is a button, not a mark square */
 .mpick button.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--bg)}
 .seg.flat{flex-direction:row;align-items:center;justify-content:flex-start;padding:0 0 1px}
 .seg.flat .bar{flex:1;min-width:0;gap:0}
