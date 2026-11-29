@@ -26,7 +26,7 @@ function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).sli
 function cat(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return S.cats[i];return null}
 function markOf(n){var c=cat(n.category);return c?c.mark:'none'}
 /* marks are inline SVG (Obsidian's lint rules out clip-path): shape from the first token, gradient from the last */
-var MKG={v:[['#6c2f90',0],['#13b6e3',1]],m:[['#ed3982',0],['#ffcf34',1]],g:[['#03ae4b',0],['#7cd2f6',1]],p:[['#6c2f90',0],['#6c2f90',.45],['#e2a54f',1]],y:[['#ffcf34',0],['#ffcf34',.45],['#9a5c73',1]],cy:[['#13b6e3',0],['#13b6e3',.45],['#c64e98',1]],pk:[['#ed3982',0],['#ed3982',.45],['#3a9ad3',1]]};
+var MKG={v:[['#6c2f90',0],['#13b6e3',1]],m:[['#ed3982',0],['#ffcf34',1]],g:[['#03ae4b',0],['#7cd2f6',1]],p:[['#7a3a9e',0],['#a57be3',1]],y:[['#ffcf34',0],['#ffcf34',.45],['#9a5c73',1]],cy:[['#13b6e3',0],['#13b6e3',.45],['#c64e98',1]],pk:[['#ed3982',0],['#ed3982',.45],['#3a9ad3',1]]};
 function mkDefs(){ if(document.getElementById('lc-mkdefs'))return; var NS='http://www.w3.org/2000/svg', sv=document.createElementNS(NS,'svg'); sv.id='lc-mkdefs'; sv.setAttribute('aria-hidden','true'); sv.setAttribute('width','0'); sv.setAttribute('height','0'); sv.style.position='absolute';
   var d=document.createElementNS(NS,'defs'); Object.keys(MKG).forEach(function(k){ var g=document.createElementNS(NS,'linearGradient'); g.id='lc-g-'+k; g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','1');g.setAttribute('y2','1');
     MKG[k].forEach(function(st){ var o=document.createElementNS(NS,'stop'); o.setAttribute('offset',st[1]); o.setAttribute('stop-color',st[0]); g.appendChild(o); }); d.appendChild(g); }); sv.appendChild(d); document.body.prepend(sv); }
@@ -191,7 +191,7 @@ function renderYear(){
 }
 
 /* ---------- Life Trends: a row per year, a band per category, strands sharing each month ---------- */
-var GRAD={v:['#6c2f90','#13b6e3'],m:['#ed3982','#ffcf34'],g:['#03ae4b','#7cd2f6'],p:['#5b2e91','#c9a0e6'],y:['#c99700','#ffe17a'],cy:['#0b86ad','#97def5'],pk:['#c8175f','#f6a3c6'],none:['#8a8a8a','#c8c8c8']};
+var GRAD={v:['#6c2f90','#13b6e3'],m:['#ed3982','#ffcf34'],g:['#03ae4b','#7cd2f6'],p:['#7a3a9e','#a57be3'],y:['#c99700','#ffe17a'],cy:['#0b86ad','#97def5'],pk:['#c8175f','#f6a3c6'],none:['#8a8a8a','#c8c8c8']};
 function mixHex(a,b,t){ var x=parseInt(a.slice(1),16), y=parseInt(b.slice(1),16); function ch(s){ return Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t); } return 'rgb('+ch(16)+','+ch(8)+','+ch(0)+')'; }
 function catGrad(c){ var k=c?c.mark.split(' ').pop():'none'; return GRAD[k]||GRAD.none; }
 function strandsOf(cid){ return S.trends.filter(function(t){return t.cat===cid}); }
@@ -252,7 +252,7 @@ function icsEvent(n){ var d=calDates(n), now=new Date().toISOString().replace(/[
   var L=['BEGIN:VEVENT','UID:'+n.id+'@lytlinearcalendar.com','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+d[0],'DTEND;VALUE=DATE:'+d[1],'SUMMARY:'+icsEsc(n.title||'Untitled')];
   var c=cat(n.category); if(c)L.push('CATEGORIES:'+icsEsc(c.name)); if(calText(n))L.push('DESCRIPTION:'+icsEsc(calText(n))); L.push('END:VEVENT'); return L; }
 function icsFile(list){ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LYT Linear Calendar//EN','CALSCALE:GREGORIAN']; list.forEach(function(n){ L=L.concat(icsEvent(n)); }); L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n'; }
-function markName(m){var k=m.split(' ');var sh=k[0]==='c'?'Circle':k[0]==='t'?'Triangle':'Square';var c2=k[k.length-1];var co=c2==='p'?'purple with gold':c2==='y'?'gold with purple':c2==='cy'?'cyan with pink':c2==='pk'?'pink with cyan':m.indexOf('v')>=0?'violet to blue':m.indexOf('v')>=0?'violet to blue':m.indexOf(' m')>=0||m==='m'?'magenta to yellow':'green to sky blue';return sh+', '+co}
+function markName(m){var k=m.split(' ');var sh=k[0]==='c'?'Circle':k[0]==='t'?'Triangle':'Square';var c2=k[k.length-1];var co=c2==='p'?'amethyst to violet':c2==='y'?'gold with purple':c2==='cy'?'cyan with pink':c2==='pk'?'pink with cyan':m.indexOf('v')>=0?'violet to blue':m.indexOf('v')>=0?'violet to blue':m.indexOf(' m')>=0||m==='m'?'magenta to yellow':'green to sky blue';return sh+', '+co}
 /* ---------- Markdown ---------- */
 /* ---------- export format: properties, file names, folders (Settings → Export) ---------- */
 var PROPDEF=[
