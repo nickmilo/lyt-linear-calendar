@@ -116,31 +116,13 @@ function keyed(){ var out={};
   PF.root.querySelectorAll('.mrow:not(.h2) .mname').forEach(function(e){out['n'+e.dataset.ym]=e;});
   PF.root.querySelectorAll('.mrow:not(.h2) .some').forEach(function(e){out['s'+e.dataset.ym]=e;});
   return out; }
-/* ---------- harp: a plucked glissando for Whole ⇄ Half (Karplus-Strong, made in the browser, no files) ---------- */
-var AC=null, HARP={};
-function pluck(f){ if(HARP[f])return HARP[f]; var sr=AC.sampleRate, len=Math.floor(sr*3), N=Math.round(sr/f), b=AC.createBuffer(1,len,sr), d=b.getChannelData(0), ring=new Float32Array(N), i, prev=0;
-  for(i=0;i<N;i++){ prev=prev*0.6+(Math.random()*2-1)*0.4; ring[i]=prev; }   /* pre-softened noise: a finger, not a pick */
-  var k=0; for(i=0;i<len;i++){ var a=ring[k], n=ring[(k+1)%N]; d[i]=a; ring[k]=(a+n)*0.4992; k=(k+1)%N; }
-  var at=Math.floor(sr*0.012); for(i=0;i<at;i++)d[i]*=i/at; return HARP[f]=b; }
-function harp(up){
-  if(S.set.harp!==true)return;
-  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume(); }catch(e){return;}
-  /* fits inside the Whole/Half move (560ms + stagger): notes over 0.36s, all faded out by 0.7s, no echo */
-  var t=AC.currentTime+0.02, END=0.7;
-  var out=AC.createGain(); out.gain.setValueAtTime(0.1,t); out.gain.setValueAtTime(0.1,t+0.4); out.gain.exponentialRampToValueAtTime(0.0001,t+END);
-  var lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1700; lp.Q.value=0.4;
-  out.connect(lp); lp.connect(AC.destination);
-  var notes=[146.83,164.81,185,220,246.94,293.66,329.63]; /* D major pentatonic from D3 */
-  if(!up)notes=notes.slice().reverse();
-  notes.forEach(function(f,i){ var s=AC.createBufferSource(); s.buffer=pluck(f); var g=AC.createGain(); g.gain.value=0.75-i*0.05; s.connect(g); g.connect(out); s.start(t+i*0.06); s.stop(t+END+0.05); });
-}
 function setShape(half){
   if(!!S.set.half===half)return;
   var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var before={}, k0=keyed(), H=PF.vh(); Object.keys(k0).forEach(function(k){ var r=k0[k].getBoundingClientRect(); if(r.bottom>-50&&r.top<H+50)before[k]=r; });   /* only what's on screen moves */
   var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0, anchor=null, at=0;
   if(S.set.scroll){ var rows=PF.root.querySelectorAll('.mrow:not(.h2)'); for(var i=0;i<rows.length;i++){ var rb=rows[i].getBoundingClientRect(); if(rb.bottom>hdr){ anchor=rows[i].dataset.y+'-'+rows[i].dataset.m; at=rb.top; break; } } }
-  S.set.half=half; save(); shapeSync(); harp(half); renderYear();
+  S.set.half=half; save(); shapeSync(); renderYear();
   if(S.set.scroll)holdScroll=Date.now()+700;
   if(anchor){ var ar=PF.root.querySelector('.mrow[data-k="'+anchor+'-0"]'); if(ar)PF.scroller.scrollBy(0,ar.getBoundingClientRect().top-at); }
   if(still||!document.body.animate)return;
@@ -460,7 +442,7 @@ function itemPop(n,x,y,fresh){
   nm.focus();nm.select();
 }
 var setTab=null;
-function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='harp'){if(c.checked)harp(true);}else if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear();};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
+function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear();};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
 var TABS=[['cats','Categories'],['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
 /* Settings → Export: the format of the notes */
 function exportTab(p){
@@ -585,7 +567,7 @@ function openSettings(tab){
   }
   else if(setTab==='cal'){
   var fv=el('div','fld');fv.appendChild(el('div','l','View'));
-  [['scroll','Scrolling months (run across years)'],['condensed','Condensed (labels on the line)'],['weekends','Shade weekends'],['past','Fade past events'],['noNames','Hide all names (marks and lines only)'],['harp','Harp when switching Whole · Half']].forEach(CHK(fv));
+  [['scroll','Scrolling months (run across years)'],['condensed','Condensed (labels on the line)'],['weekends','Shade weekends'],['past','Fade past events'],['noNames','Hide all names (marks and lines only)']].forEach(CHK(fv));
   p.appendChild(fv);
 
   }

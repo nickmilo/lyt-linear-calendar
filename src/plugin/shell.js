@@ -226,7 +226,7 @@ class LinearCalendarPlugin extends obsidian.Plugin {
     var d = (await this.loadData()) || {};
     if (d.cats) S.cats = d.cats; if (d.hidden) S.hidden = d.hidden; if (d.year) S.year = d.year; if (d.folder) FOLDER = d.folder;
     if (d.set) Object.keys(d.set).forEach(function (k) { S.set[k] = d.set[k]; });
-    if (S.set.colors) delete S.set.colors;
+    if (S.set.colors) delete S.set.colors; delete S.set.harp;
     if (!document.getElementById('lytlc-fonts')) { var lk = document.createElement('link'); lk.id = 'lytlc-fonts'; lk.rel = 'stylesheet'; lk.href = FONT_URL; document.head.appendChild(lk); }
     var self = this;
     this.registerView(VIEW_TYPE, function (leaf) { return new LinearCalendarView(leaf, self); });
