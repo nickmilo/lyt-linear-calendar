@@ -7,7 +7,7 @@
 var MARKS=['c v','c m','c g','v','m','g','t v','t m','t g'];
 var BONUS=['c p','p','t p','c y','y','t y','c cy','cy','t cy','c pk','pk','t pk'];
 /* hardcover only (Citrus, Ink, X's and O's, terracotta and ochre) and Word of Mouth (pink, cyan, warm yellow, lavender and mint); the same code unlocks all three */
-var HARDCOVER=['c ct','ct','t ct','c ik','ik','t ik','c xo','xo','t xo','c to','to','t to'];
+var HARDCOVER=['c ct','ct','t ct','c ik','ik','t ik','c to','to','t to','c xo','xo','t xo'];   /* X's and O's last, not beside Ink */
 var READER=['c rp','rp','t rp','c rc','rc','t rc','c ry','ry','t ry','c lm','lm','t lm'];
 var DEF_CATS=[{id:'k1',name:'Work',mark:'c v'},{id:'k2',name:'Family',mark:'m'},{id:'k3',name:'Health',mark:'g'},{id:'k4',name:'Interests',mark:'v'},{id:'k5',name:'Travel',mark:'t g'}];
 var now=new Date(); var TODAY=iso(now);

@@ -2,7 +2,7 @@
 
 A linear calendar for Obsidian, by [Linking Your Thinking](https://www.linkingyourthinking.com). See your whole year at a glance, built on plain Markdown notes.
 
-**Status:** in development (0.2.8). The calendar works the way the web app does: drag across days to add, drag to move, pop-ups to edit, categories, Life Trends, themes and fonts. Your notes are the data.
+**Status:** in development (0.2.9). The calendar works the way the web app does: drag across days to add, drag to move, pop-ups to edit, categories, Life Trends, themes and fonts. Your notes are the data.
 
 ## What it writes
 
