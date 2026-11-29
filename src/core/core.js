@@ -6,6 +6,9 @@
    strandColorPop, closeLifePop, openNote, itemPop. Element ids used: year, ylab. */
 var MARKS=['c v','c m','c g','v','m','g','t v','t m','t g'];
 var BONUS=['c p','p','t p','c y','y','t y','c cy','cy','t cy','c pk','pk','t pk'];
+/* hardcover only (Citrus, Ink, X's and O's, terracotta and ochre) and the reader set (pink, cyan, warm yellow, lavender and mint); the same code unlocks all three */
+var HARDCOVER=['c ct','ct','t ct','c ik','ik','t ik','c xo','xo','t xo','c to','to','t to'];
+var READER=['c rp','rp','t rp','c rc','rc','t rc','c ry','ry','t ry','c lm','lm','t lm'];
 var DEF_CATS=[{id:'k1',name:'Work',mark:'c v'},{id:'k2',name:'Family',mark:'m'},{id:'k3',name:'Health',mark:'g'},{id:'k4',name:'Interests',mark:'v'},{id:'k5',name:'Travel',mark:'t g'}];
 var now=new Date(); var TODAY=iso(now);
 /* ---------- dates ---------- */
@@ -26,7 +29,9 @@ function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).sli
 function cat(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return S.cats[i];return null}
 function markOf(n){var c=cat(n.category);return c?c.mark:'none'}
 /* marks are inline SVG (Obsidian's lint rules out clip-path): shape from the first token, gradient from the last */
-var MKG={v:[['#6c2f90',0],['#13b6e3',1]],m:[['#ed3982',0],['#ffcf34',1]],g:[['#03ae4b',0],['#7cd2f6',1]],p:[['#7a3a9e',0],['#a57be3',1]],y:[['#ffcf34',0],['#ffcf34',.45],['#9a5c73',1]],cy:[['#13b6e3',0],['#13b6e3',.45],['#c64e98',1]],pk:[['#ed3982',0],['#ed3982',.45],['#3a9ad3',1]]};
+var MKG={v:[['#6c2f90',0],['#13b6e3',1]],m:[['#ed3982',0],['#ffcf34',1]],g:[['#03ae4b',0],['#7cd2f6',1]],p:[['#7a3a9e',0],['#a57be3',1]],y:[['#ffcf34',0],['#ffcf34',.45],['#9a5c73',1]],cy:[['#13b6e3',0],['#13b6e3',.45],['#c64e98',1]],pk:[['#ed3982',0],['#ed3982',.45],['#3a9ad3',1]],
+  ct:[['#03ae4b',0],['#ffcf34',1]],ik:[['#161616',0],['#6c2f90',1]],to:[['#c4623a',0],['#c4623a',.4],['#d9a441',1]],
+  rp:[['#f646a4',0],['#fa99cd',1]],rc:[['#37a2b9',0],['#72c3d5',1]],ry:[['#c7b341',0],['#dbce84',1]],lm:[['#c8b6f5',0],['#9fe3c9',1]]};
 function mkDefs(){ if(document.getElementById('lc-mkdefs'))return; var NS='http://www.w3.org/2000/svg', sv=document.createElementNS(NS,'svg'); sv.id='lc-mkdefs'; sv.setAttribute('aria-hidden','true'); sv.setAttribute('width','0'); sv.setAttribute('height','0'); sv.style.position='absolute';
   var d=document.createElementNS(NS,'defs'); Object.keys(MKG).forEach(function(k){ var g=document.createElementNS(NS,'linearGradient'); g.id='lc-g-'+k; g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','1');g.setAttribute('y2','1');
     MKG[k].forEach(function(st){ var o=document.createElementNS(NS,'stop'); o.setAttribute('offset',st[1]); o.setAttribute('stop-color',st[0]); g.appendChild(o); }); d.appendChild(g); }); sv.appendChild(d); document.body.prepend(sv); }
@@ -34,6 +39,9 @@ function mk(m,extra,leg){ var NS='http://www.w3.org/2000/svg', k=(m||'none').spl
   var sv=document.createElementNS(NS,'svg'); sv.setAttribute('class','mk '+m+(extra?' '+extra:'')); sv.setAttribute('viewBox','0 0 100 100'); sv.setAttribute('preserveAspectRatio','none'); sv.setAttribute('aria-hidden','true');
   var sh=shape==='c'?document.createElementNS(NS,'circle'):shape==='t'?document.createElementNS(NS,'polygon'):document.createElementNS(NS,'rect');
   if(shape==='c'){ sh.setAttribute('cx','50');sh.setAttribute('cy','50');sh.setAttribute('r',col==='none'?'46':'50'); } else if(shape==='t'){ sh.setAttribute('points',leg?'50,0 76,75 24,75':'50,0 100,100 0,100'); } else { sh.setAttribute('width','100');sh.setAttribute('height','100'); }
+  if(col==='xo'){ if(shape==='s'){ sh=document.createElementNS(NS,'path'); sh.setAttribute('d','M14 14L86 86M86 14L14 86'); sh.setAttribute('class','mkshape mkx'); }
+    else { if(shape==='c')sh.setAttribute('r','44'); else sh.setAttribute('points',leg?'50,6 72,72 28,72':'50,8 94,94 6,94'); sh.setAttribute('class','mkshape mko'); }
+    sv.appendChild(sh); return sv; }
   sh.setAttribute('class','mkshape'); if(MKG[col])sh.setAttribute('fill','url(#lc-g-'+col+')');
   sv.appendChild(sh); return sv; }
 function route(t){ var m=(t||'').match(/^\s*([^»>→–—«←<]{1,24}?)\s*(<-|->|«|←|<|»|→|>|—|–)\s*([^»>→–—«←<]{1,24}?)\s*$/); if(!(m&&m[1]&&m[3]))return null; return [m[1],m[3],/^(<-|«|←|<)$/.test(m[2])?'l':'r']; }
@@ -191,7 +199,7 @@ function renderYear(){
 }
 
 /* ---------- Life Trends: a row per year, a band per category, strands sharing each month ---------- */
-var GRAD={v:['#6c2f90','#13b6e3'],m:['#ed3982','#ffcf34'],g:['#03ae4b','#7cd2f6'],p:['#7a3a9e','#a57be3'],y:['#c99700','#ffe17a'],cy:['#0b86ad','#97def5'],pk:['#c8175f','#f6a3c6'],none:['#8a8a8a','#c8c8c8']};
+var GRAD={v:['#6c2f90','#13b6e3'],m:['#ed3982','#ffcf34'],g:['#03ae4b','#7cd2f6'],p:['#7a3a9e','#a57be3'],y:['#c99700','#ffe17a'],cy:['#0b86ad','#97def5'],pk:['#c8175f','#f6a3c6'],ct:['#03ae4b','#ffcf34'],ik:['#161616','#6c2f90'],xo:['#161616','#8a8a8a'],to:['#c4623a','#d9a441'],rp:['#f646a4','#fa99cd'],rc:['#37a2b9','#72c3d5'],ry:['#c7b341','#dbce84'],lm:['#c8b6f5','#9fe3c9'],none:['#8a8a8a','#c8c8c8']};
 function mixHex(a,b,t){ var x=parseInt(a.slice(1),16), y=parseInt(b.slice(1),16); function ch(s){ return Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t); } return 'rgb('+ch(16)+','+ch(8)+','+ch(0)+')'; }
 function catGrad(c){ var k=c?c.mark.split(' ').pop():'none'; return GRAD[k]||GRAD.none; }
 function strandsOf(cid){ return S.trends.filter(function(t){return t.cat===cid}); }
@@ -252,7 +260,8 @@ function icsEvent(n){ var d=calDates(n), now=new Date().toISOString().replace(/[
   var L=['BEGIN:VEVENT','UID:'+n.id+'@lytlinearcalendar.com','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+d[0],'DTEND;VALUE=DATE:'+d[1],'SUMMARY:'+icsEsc(n.title||'Untitled')];
   var c=cat(n.category); if(c)L.push('CATEGORIES:'+icsEsc(c.name)); if(calText(n))L.push('DESCRIPTION:'+icsEsc(calText(n))); L.push('END:VEVENT'); return L; }
 function icsFile(list){ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LYT Linear Calendar//EN','CALSCALE:GREGORIAN']; list.forEach(function(n){ L=L.concat(icsEvent(n)); }); L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n'; }
-function markName(m){var k=m.split(' ');var sh=k[0]==='c'?'Circle':k[0]==='t'?'Triangle':'Square';var c2=k[k.length-1];var co=c2==='p'?'amethyst to violet':c2==='y'?'gold with purple':c2==='cy'?'cyan with pink':c2==='pk'?'pink with cyan':m.indexOf('v')>=0?'violet to blue':m.indexOf('v')>=0?'violet to blue':m.indexOf(' m')>=0||m==='m'?'magenta to yellow':'green to sky blue';return sh+', '+co}
+var MKNAME={v:'violet to blue',m:'magenta to yellow',g:'green to sky blue',p:'amethyst to violet',y:'gold with purple',cy:'cyan with pink',pk:'pink with cyan',ct:'Citrus',ik:'Ink',xo:'X\u2019s and O\u2019s',to:'terracotta and ochre',rp:'pink',rc:'CyberCyan',ry:'warm yellow',lm:'lavender and mint'};
+function markName(m){var k=m.split(' ');var c2=k[k.length-1];var xo=c2==='xo';var sh=k[0]==='c'?(xo?'O':'Circle'):k[0]==='t'?'Triangle':(xo?'X':'Square');return sh+', '+(MKNAME[c2]||'green to sky blue')}
 /* ---------- Markdown ---------- */
 /* ---------- export format: properties, file names, folders (Settings → Export) ---------- */
 var PROPDEF=[

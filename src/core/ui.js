@@ -293,13 +293,16 @@ function openYear(){
 var openPick=null, pickNote=null, panelMode=null;
 function markGrid(c,onPick,noteKey){
   var pk=el('div','mpick');pk.setAttribute('role','group');pk.setAttribute('aria-label','Choose a mark for '+c.name);
-  var r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp');
+  var r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp'), r4=el('div','mrowp'), r5=el('div','mrowp'), r6=el('div','mrowp'), r7=el('div','mrowp');
   function opt(m,row,lock){var o=el('button',(m===c.mark?'on':'')+(lock?' locked':''));o.appendChild(mk(m));o.setAttribute('aria-label',markName(m)+(lock?' (book bonus, locked)':''));o.title=markName(m)+(lock?' · book bonus':'');
     o.onclick=function(){ if(lock){ pickNote=noteKey; onPick(null); return; } c.mark=m;pickNote=null;save();renderCats();renderYear();onPick(m);};row.appendChild(o);}
   MARKS.forEach(function(m){opt(m,r1,false)});
   BONUS.forEach(function(m,i){opt(m,i<6?r2:r3,!S.unlocked)});
-  var tg=el('div','tag','Book bonus');tg.style.margin='4px 0 0';
-  pk.appendChild(r1);pk.appendChild(tg);pk.appendChild(r2);pk.appendChild(r3);
+  HARDCOVER.forEach(function(m,i){opt(m,i<6?r4:r5,!S.unlocked)});
+  READER.forEach(function(m,i){opt(m,i<6?r6:r7,!S.unlocked)});
+  function tag(s){ var x=el('div','tag',s); x.style.margin='4px 0 0'; return x; }
+  pk.appendChild(r1);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
+  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Reader set'));pk.appendChild(r6);pk.appendChild(r7);
   if(pickNote===noteKey&&!S.unlocked){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
     var cr=el('div','row');cr.style.marginTop='8px';
