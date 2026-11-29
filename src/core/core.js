@@ -306,7 +306,7 @@ function noteText(n){
       case 'start': if(n.start)put(k,n.start); break;
       case 'end': if(n.start&&n.end&&n.end!==n.start)put(k,n.end); break;
       case 'month': if(!n.start&&n.month)put(k,n.month); break;
-      case 'category': if(c)put(k,e.catAs==='link'?JSON.stringify('[['+clean(c.name)+']]'):yv(c.name)); break;
+      case 'category': if(c)put(k,[e.catAs==='link'?'[['+clean(c.name)+']]':c.name]); break;   /* a list, as Nick prefers (Nov 29); text from older notes still reads */
       case 'hide': if(n.hide)put(k,'true'); break;
       default: if(p.extra){ var xv=(p.val||'').trim(); put(k,/^\[\[.*\]\]$/.test(xv)?JSON.stringify(xv):(xv?yv(xv):'')); } } });
   var more=(c&&e.perCat[c.id]?parseExtra(e.perCat[c.id]):[]);
@@ -335,7 +335,7 @@ function buildFiles(opts){
     Object.keys(usedC).forEach(function(id){ files.push({name:'Linear/Categories/'+clean(usedC[id].name)+'.md',text:'',catNote:1}); }); }
   if(opts.year!==false) Object.keys(years).sort().forEach(function(y){files.unshift({name:'Linear/'+y+' Linear.md',text:yearText(y),year:y});});
   (S.trends||[]).forEach(function(t){ if(!t.stretches.length)return; var c=cat(t.cat), cn=c?clean(c.name):'Uncategorised', ck=pkey('category');
-    var txt='---\n'+(c?ck+': '+(e.catAs==='link'?JSON.stringify('[['+clean(c.name)+']]'):yv(c.name))+'\n':'')+(t.color?'color: "'+t.color+'"\n':'')+'stretches:\n'+t.stretches.map(function(s){ return '  - '+JSON.stringify(s.from+' → '+s.to+(s.share!=null&&s.share!==''?' · '+s.share+'%':'')+(s.at?Object.keys(s.at).sort().map(function(ym){return ' · '+ym+' '+s.at[ym]+'%'}).join(''):'')); }).join('\n')+'\n---\n';
+    var txt='---\n'+(c?yl(ck,[e.catAs==='link'?'[['+clean(c.name)+']]':c.name])+'\n':'')+(t.color?'color: "'+t.color+'"\n':'')+'stretches:\n'+t.stretches.map(function(s){ return '  - '+JSON.stringify(s.from+' → '+s.to+(s.share!=null&&s.share!==''?' · '+s.share+'%':'')+(s.at?Object.keys(s.at).sort().map(function(ym){return ' · '+ym+' '+s.at[ym]+'%'}).join(''):'')); }).join('\n')+'\n---\n';
     files.push({name:'Linear/Trends/'+cn+'/'+clean(t.name)+'.md',text:txt,trend:1}); });
   files.unshift({name:'Linear/Linear.base',text:baseText()});
   if(e.ics){ var dated=files.filter(function(f){return f.n&&f.n.start}).map(function(f){return f.n}); if(dated.length)files.push({name:'Linear.ics',text:icsFile(dated),ics:1}); }
@@ -376,7 +376,7 @@ function titleFrom(base,kind){
   if(m&&m[1])return m[1];
   return base.replace(/^\d{4}-\d{2}(-\d{2})?\s+/,''); }
 
-function F0(fm,id){ var k=pkey(id); return fm[k]!=null&&fm[k]!==''?fm[k]:fm[id]; }
+function F0(fm,id){ var k=pkey(id), v=fm[k]!=null&&fm[k]!==''?fm[k]:fm[id]; return Array.isArray(v)?v[0]:v; }   /* a list (category) reads as its first item */
 function parseMd(name,text){
   var fm={}, body=text;
   var m=text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
@@ -387,7 +387,7 @@ function parseMd(name,text){
     return sts.length?{trend:{color:/^#[0-9a-f]{6}$/i.test(fm.color||'')?fm.color.toLowerCase():null,cat:tc?String(tc).replace(/^\[\[([^\]|]*)(\|[^\]]*)?\]\]$/,'$1').trim():'',name:base,stretches:sts}}:null; }
   var ym=base.match(/^(\d{4}) Linear$/);
   if(ym){ return {year:ym[1],intentions:sec('Intentions')||'',reflection:sec('Reflection')||''}; }
-  function F(id,def){ var k=pkey(id); return fm[k]!=null&&fm[k]!==''?fm[k]:fm[def]; }
+  function F(id,def){ var k=pkey(id), v=fm[k]!=null&&fm[k]!==''?fm[k]:fm[def]; return Array.isArray(v)?v[0]:v; }
   var fs=F('start','start'), fe=F('end','end'), fmo=F('month','month'), fc=F('category','category'), fh=F('hide','hide-name');
   var start=/^\d{4}-\d{2}-\d{2}$/.test(fs||'')?fs:null, month=/^\d{4}-\d{2}$/.test(fmo||'')?fmo:null;
   if(!start&&!month)return null;

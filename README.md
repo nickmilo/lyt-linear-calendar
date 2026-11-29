@@ -2,7 +2,7 @@
 
 A linear calendar for Obsidian, by [Linking Your Thinking](https://www.linkingyourthinking.com). See your whole year at a glance, built on plain Markdown notes.
 
-**Status:** in development (0.2.1). The calendar works the way the web app does: drag across days to add, drag to move, pop-ups to edit, categories, Life Trends, themes and fonts. Your notes are the data.
+**Status:** in development (0.2.2). The calendar works the way the web app does: drag across days to add, drag to move, pop-ups to edit, categories, Life Trends, themes and fonts. Your notes are the data.
 
 ## What it writes
 
@@ -29,7 +29,7 @@ Linear/
   Sometime/2027-04 Title.md     ← month (no day yet)
 ```
 
-Properties: `start`, `end` (spans only), `month` (Sometime only), `category`, `hide-name`. Notes can live anywhere in the vault.
+Properties: `start`, `end` (spans only), `month` (Sometime only), `category` (a list; a plain text value still reads), `hide-name`. Notes can live anywhere in the vault.
 
 ## Building
 

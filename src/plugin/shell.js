@@ -114,7 +114,7 @@ var SYNC = {
           function put(id, def, v) { var k = pkey(id) || def; if (v) fm[k] = v; else delete fm[k]; if (k !== def && fm[def] != null && !v) delete fm[def]; }
           put('start', 'start', n.start || ''); put('end', 'end', n.start && n.end && n.end !== n.start ? n.end : '');
           put('month', 'month', !n.start && n.month ? n.month : '');
-          var c = cat(n.category); put('category', 'category', c ? (e.catAs === 'link' ? '[[' + clean(c.name) + ']]' : c.name) : '');
+          var c = cat(n.category); put('category', 'category', c ? [e.catAs === 'link' ? '[[' + clean(c.name) + ']]' : c.name] : '');
           put('hide', 'hide-name', n.hide ? true : '');
         });
       }
