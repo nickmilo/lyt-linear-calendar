@@ -217,6 +217,9 @@ function renderCats(){ renderCats0(); placeLegend.k=null; placeLegend(); }
 function renderCats0(){
   var c=$('cats');c.textContent='';
   c.appendChild(el('span','lbl','Categories'));
+  /* All off / All on (Nov 30): a clear calendar in one click, everything back in one more */
+  var allOff=S.cats.length&&S.cats.every(function(k){ return S.hidden.indexOf(k.id)>=0; }), ab=el('button','allcats',allOff?'All on':'All off');
+  ab.title=allOff?'Show every category':'Hide every category'; ab.onclick=function(){ S.hidden=allOff?[]:S.cats.map(function(k){ return k.id; }); save(); renderCats(); renderYear(); }; c.appendChild(ab);
   S.cats.forEach(function(k){
     var b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':''));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));

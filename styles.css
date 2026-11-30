@@ -530,6 +530,8 @@
 .lytlc:not(#lytlc-x) .plback:hover{background:var(--band)}
 .lytlc:not(#lytlc-x) .ymenu .ymi.cur{font-weight:700}
 .lytlc:not(#lytlc-x) .livedview .cats{display:none}
+.lytlc:not(#lytlc-x) .allcats{border:0;background:none;padding:3px 6px;margin:0 4px 0 -2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.lytlc:not(#lytlc-x) .allcats:hover{color:var(--ink);background:var(--band)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

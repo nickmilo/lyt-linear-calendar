@@ -532,3 +532,5 @@ body.alt .lseg{cursor:copy}
 .plback:hover{background:var(--band)}
 .ymenu .ymi.cur{font-weight:700}
 .livedview .cats{display:none}
+.allcats{border:0;background:none;padding:3px 6px;margin:0 4px 0 -2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.allcats:hover{color:var(--ink);background:var(--band)}
