@@ -103,7 +103,7 @@ function save() {
 
 /* ---------- the vault ---------- */
 var FILE = {}, PATHID = {}, SNAP = {}, SECS = {}, YSNAP = {}, TFILE = {}, TSNAP = {}, WROTE = {};
-function snapNote(n) { return JSON.stringify([n.title || '', n.start || '', n.end || '', n.month || '', n.category || '', !!n.hide, n.plan || '', n.reflection || '', (n.effort || []).join('\u0001')]); }
+function snapNote(n) { return JSON.stringify([n.title || '', n.start || '', n.end || '', n.month || '', n.category || '', !!n.hide, n.plan || '', n.reflection || '', (n.effort || []).join('\u0001'), !!n.landmark]); }
 function snapYear(y) { var v = S.years[y] || {}; return JSON.stringify([v.intentions || '', v.reflection || '']); }
 function inFolder(p) { return p.indexOf(FOLDER + '/') === 0; }
 function mine(p) { WROTE[p] = Date.now(); }
@@ -222,7 +222,7 @@ var SYNC = {
         FILE[n.id] = np; PATHID[np] = n.id; SNAP[n.id] = snapNote(n); SECS[n.id] = true; continue; }
       if (SNAP[n.id] === snapNote(n)) continue;
       var old = JSON.parse(SNAP[n.id] || '[]');
-      if (old[1] !== (n.start || '') || old[2] !== (n.end || '') || old[3] !== (n.month || '') || old[4] !== (n.category || '') || old[5] !== !!n.hide || (old[8] || '') !== (n.effort || []).join('\u0001')) {
+      if (old[1] !== (n.start || '') || old[2] !== (n.end || '') || old[3] !== (n.month || '') || old[4] !== (n.category || '') || old[5] !== !!n.hide || (old[8] || '') !== (n.effort || []).join('\u0001') || !!old[9] !== !!n.landmark) {
         mine(f.path);
         await fmgr.processFrontMatter(f, function (fm) {
           function put(id, def, v) { var k = pkey(id) || def; if (v) fm[k] = v; else delete fm[k]; if (k !== def && fm[def] != null && !v) delete fm[def]; }
@@ -230,6 +230,7 @@ var SYNC = {
           put('month', 'month', !n.start && n.month ? n.month : '');
           var c = cat(n.category); put('category', 'category', c ? [e.catAs === 'link' ? '[[' + clean(c.name) + ']]' : c.name] : '');
           put('hide', 'hide-name', n.hide ? true : '');
+          put('landmark', 'landmark', n.landmark ? true : '');   /* a single day marked as a landmark (Nov 30) */
           put('effort', 'effort', n.effort && n.effort.length ? n.effort.map(function (x) { return '[[' + x + ']]'; }) : '');   /* efforts, as links (Nov 30) */
         });
       }

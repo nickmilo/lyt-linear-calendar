@@ -545,6 +545,8 @@
 .lytlc:not(#lytlc-x) .plhl .plleg .pli.lit{background:var(--band);color:var(--ink);font-weight:700}
 .lytlc:not(#lytlc-x) .plseg{transition:opacity .12s}
 .lytlc:not(#lytlc-x).livedview #shape,.lytlc:not(#lytlc-x).livedview .yr:not(#shape),.lytlc:not(#lytlc-x).livedview #yearNote{pointer-events:auto;cursor:pointer}
+.lytlc:not(#lytlc-x) .lmrow{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:13px}
+.lytlc:not(#lytlc-x) .lmrow .mk{width:14px;height:14px}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

@@ -106,7 +106,7 @@ function printDoc(o){ var bw=!!o.bw;
     '.pr-sheet .year,.pr-sheet .pr-body,.pr-sheet main{overflow:hidden!important;scrollbar-width:none}.pr-sheet ::-webkit-scrollbar{display:none}.pr-sheet .seg.old{opacity:1!important}.pr-sheet .day.today{background:transparent!important;font-weight:inherit}.pr-sheet .day.today .num{box-shadow:none!important;padding:0;margin:0}'+
     '.pr-sheet .day{font-size:calc(12px*(1 + (var(--ts,1) - 1)*.5))!important}.pr-sheet .mname{font-size:calc(15px*var(--ts,1))!important}.pr-sheet .seg .lab,.pr-sheet .sch span:last-child{font-size:calc(13px*var(--ts,1))!important}.pr-sheet .lab.route{font-size:calc(11px*var(--ts,1))!important}.pr-sheet .etag{font-size:calc(9.5px*var(--ts,1))!important}'+
     '.pr-sheet.blank .pr-body .year{height:100%;display:flex;flex-direction:column}.pr-sheet.blank .mrow{flex:1 1 0;min-height:0!important;grid-template-rows:20px 1fr!important}.pr-sheet .day.nil{background:#f1f1f1!important;background-image:none!important}.pr-sheet .seg,.pr-sheet .sch,.pr-sheet .cellmark{cursor:default}.pr-sheet .mrow{min-height:46px}'+
-    (bw?'.pr-sheet .mk .mkshape{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}':'');
+    (bw?'.pr-sheet .mk .mkshape,.pr-sheet .mk .mkcap{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}':'');
   return {css:css,P:P,W:W,H:H,y:y,bw:bw,defs:defs?defs.outerHTML:'',body:'<div class="pr-sheet'+(bw?' bw':'')+(o.blank?' blank':'')+'" style="--ts:'+(o.ts||1)+'">'+(o.shapes===false?'':coverArt(bw,W,H))+'<div class="pr-head"><b>'+y+'</b><span>LYT Linear Calendar</span></div><div class="pr-body">'+html+'</div><div class="pr-foot">'+(o.shapes===false?'':'')+'<b>Linking Your Thinking</b>'+legend+'</div></div>'}; }
 /* fill a frame with the sheet, in the page's own styles and theme */
 function fillFrame(f,D){ var d=f.contentDocument, root=PF.root, te=PF.themeEl;
@@ -243,16 +243,16 @@ function renderCats0(){
   S.cats.forEach(function(k){
     var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':''));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));
-    b.title=(S.hidden.indexOf(k.id)<0?(S.set.ghost===false?'Click to hide ':'Click to fade to traces: ')+k.name:isGone?'Click to show '+k.name:'Click again to clear its traces')+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' · drag to reorder · right-click to edit';
+    b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' · drag to reorder · right-click to edit';
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
     b.onclick=function(e){if(chipDrag.just){chipDrag.just=false;return;} if(e&&e.target.closest&&e.target.closest('.effcaret'))return;
       /* Cmd/Ctrl-click (Nov 30): show only this category; the same click again brings every category back */
       if(e&&(e.metaKey||e.ctrlKey)){ var others=S.cats.filter(function(x){return x.id!==k.id}).map(function(x){return x.id});
         var solo=S.hidden.indexOf(k.id)<0&&others.every(function(id){return S.hidden.indexOf(id)>=0});
         S.hidden=solo?[]:others; save();renderCats();renderYear(); return; }
-      /* shown, then faint traces, then gone, then shown again (Nov 30); with traces off in Display it's just shown and gone */
+      /* a click is plain on and off (Nick, Nov 30: three steps got in the way); Option-click hides it with no traces at all */
       var i=S.hidden.indexOf(k.id), G=S.set.gone=S.set.gone||[], gi=G.indexOf(k.id);
-      if(i<0)S.hidden.push(k.id); else if(S.set.ghost!==false&&gi<0&&k.id!=='hol')G.push(k.id);   /* Holidays never draws traces */ else { S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); }
+      if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push(k.id); if(e&&e.altKey&&gi<0)G.push(k.id); }
       save();renderCats();renderYear();};
     c.appendChild(b);
     var efs=effortsOf(k.id);
@@ -631,11 +631,12 @@ function markGrid(c,onPick,noteKey){
   function opt(m,row,lock){var o=el('button',(m===c.mark?'on':'')+(lock?' locked':''));o.appendChild(mk(m));o.setAttribute('aria-label',markName(m)+(lock?' (book bonus, locked)':''));o.title=markName(m)+(lock?' · book bonus':'');
     o.onclick=function(){ if(lock){ pickNote=noteKey; onPick(null); return; } c.mark=m;pickNote=null;save();renderCats();renderYear();onPick(m);};row.appendChild(o);}
   MARKS.forEach(function(m){opt(m,r1,false)});
+  var rp=el('div','mrowp'); PEAKS.forEach(function(m){opt(m,rp,false)});
   BONUS.forEach(function(m,i){opt(m,i<6?r2:r3,!S.unlocked)});
   HARDCOVER.forEach(function(m,i){opt(m,i<6?r4:r5,!S.unlocked)});
   READER.forEach(function(m,i){opt(m,i<6?r6:r7,!S.unlocked)});
   function tag(s){ var x=el('div','tag',s); x.style.margin='4px 0 0'; return x; }
-  pk.appendChild(r1);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
+  pk.appendChild(r1);pk.appendChild(tag('Peaks and flags'));pk.appendChild(rp);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
   pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Word of Mouth'));pk.appendChild(r6);pk.appendChild(r7);
   if(pickNote===noteKey&&!S.unlocked){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
@@ -781,6 +782,10 @@ function itemPop(n,x,y,fresh,ar){
     if(e.key==='Enter'&&e.shiftKey){ e.preventDefault(); e.stopPropagation(); addEff(ein.value); return; }   /* exactly what you typed */
     if(e.key==='Enter'||(e.key==='Tab'&&sugI>=0)){ e.preventDefault(); e.stopPropagation(); addEff(sugI>=0?sugL[sugI].name:ein.value); } };
   ebox.appendChild(ein); er.appendChild(ebox); er.appendChild(sug); p.appendChild(er); drawEff();
+  /* Landmark (Nov 30): a single day can stand out as a peak, in its category's gradient */
+  if(n.start&&(!n.end||n.end===n.start)){ var lr=el('label','chk lmrow'), lc=el('input'); lc.type='checkbox'; lc.checked=!!n.landmark;
+    lc.onchange=function(){ if(lc.checked)n.landmark=true; else delete n.landmark; save(); renderYear(); };
+    lr.appendChild(lc); lr.appendChild(mk('peak g')); lr.appendChild(document.createTextNode('Landmark')); p.appendChild(lr); }
   var acts=el('div','row acts');
   if(fresh){ var addb=el('button','primary');addb.appendChild(document.createTextNode('Add'));addb.appendChild(el('span','kbd','↵'));addb.style.display='flex';addb.style.gap='8px';addb.style.alignItems='center';addb.onclick=closePop;acts.appendChild(addb); }
   function act(b,ic){ b.classList.add('act'); var sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 24 24'); sv.setAttribute('aria-hidden','true'); sv.innerHTML=ic; b.insertBefore(sv,b.firstChild); return b; }

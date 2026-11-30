@@ -546,3 +546,4 @@ body.livedview .cats{display:none}
 .plhl .plleg .pli.lit{background:var(--band);color:var(--ink);font-weight:700}
 .plseg{transition:opacity .12s}
 body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{pointer-events:auto;cursor:pointer}
+.lmrow{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:13px}.lmrow .mk{width:14px;height:14px}
