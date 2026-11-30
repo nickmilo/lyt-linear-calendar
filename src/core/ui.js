@@ -995,13 +995,36 @@ ON(document,'pointerdown',function(e){
 /* Escape belongs to the calendar while you're in it (Nov 30): it closes what's open and goes no further,
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
-function escKey(){ if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+function escKey(){ if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;
   if(e.target&&e.target.closest&&e.target.closest('.modal-container,.menu,.suggestion-container,.prompt,.popover'))return;
   e.preventDefault(); e.stopImmediatePropagation(); escKey(); },true);
 
+/* click the year for a year picker (Nov 30): "This year" first, then the years around it, a decade to a page */
+var ypick=null;
+function closeYearPick(){ if(ypick){ ypick.remove(); ypick=null; $('ylab').setAttribute('aria-expanded','false'); } }
+function yearPick(){
+  if(ypick){ closeYearPick(); return; }
+  var now=new Date().getFullYear(), lab=$('ylab'), r=lab.getBoundingClientRect(), m=el('div','ypick'); m.setAttribute('role','dialog'); m.setAttribute('aria-label','Choose a year');
+  var start=Math.floor(Y/10)*10-1;
+  function draw(){ m.textContent='';
+    var t=el('button','ythis'+(Y===now?' on':''),'This year · '+now); t.onclick=function(){ closeYearPick(); goYear(now,true); }; m.appendChild(t);
+    var nav=el('div','ynav'); var pv=el('button','','‹'); pv.setAttribute('aria-label','Earlier years'); pv.onclick=function(e){ e.stopPropagation(); start-=10; draw(); };
+    var nx=el('button','','›'); nx.setAttribute('aria-label','Later years'); nx.onclick=function(e){ e.stopPropagation(); start+=10; draw(); };
+    nav.appendChild(pv); nav.appendChild(el('span','num',(start+1)+'–'+(start+10))); nav.appendChild(nx); m.appendChild(nav);
+    var g=el('div','ygrid');
+    for(var y=start;y<start+12;y++)(function(y){ var b=el('button','num'+(y===Y?' on':'')+(y===now?' now':'')+(y<=start||y>start+10?' out':''),String(y)); b.onclick=function(){ closeYearPick(); goYear(y,true); }; g.appendChild(b); })(y);
+    m.appendChild(g); }
+  draw();
+  m.style.left=Math.round(r.left+r.width/2-120)+'px'; m.style.top=Math.round(r.bottom+8)+'px';
+  PF.layer.appendChild(m); ypick=m; lab.setAttribute('aria-expanded','true');
+}
+(function(){ var lab=$('ylab'); lab.setAttribute('role','button'); lab.setAttribute('tabindex','0'); lab.setAttribute('aria-haspopup','dialog'); lab.title='Choose a year';
+  lab.onclick=function(e){ e.stopPropagation(); yearPick(); };
+  lab.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); yearPick(); } }; })();
+ON(document,'pointerdown',function(e){ if(ypick&&!(e.target.closest&&e.target.closest('.ypick,#ylab')))closeYearPick(); },true);
 $('prev').onclick=function(){ goYear(Y-1,true); };
 $('next').onclick=function(){ goYear(Y+1,true); };
 ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||scrollBusy||drag||Date.now()<holdScroll)return; scrollBusy=true; requestAnimationFrame(function(){ scrollBusy=false;

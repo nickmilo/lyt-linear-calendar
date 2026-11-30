@@ -407,6 +407,18 @@
 .lytlc:not(#lytlc-x) .gst{padding:2px 0}
 .lytlc:not(#lytlc-x) .gcat{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;margin:3px 0}
 .lytlc:not(#lytlc-x) .chip.more.droptarget{outline:2px solid var(--accent);outline-offset:2px}
+.lytlc:not(#lytlc-x) #ylab{cursor:pointer}
+.lytlc:not(#lytlc-x) #ylab:hover{background:var(--band)}
+.lytlc:not(#lytlc-x) .ypick{position:fixed;z-index:45;width:240px;padding:8px;background:var(--bg);border:1px solid var(--edge);box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px}
+.lytlc:not(#lytlc-x) .ypick .ythis{border:1px solid var(--ink);background:none;padding:7px;font-weight:600}
+.lytlc:not(#lytlc-x) .ypick .ythis.on{background:var(--ink);color:var(--bg)}
+.lytlc:not(#lytlc-x) .ynav{display:flex;align-items:center;justify-content:space-between}
+.lytlc:not(#lytlc-x) .ynav button{border:0;background:none;width:28px;height:28px;font-size:16px}
+.lytlc:not(#lytlc-x) .ygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.lytlc:not(#lytlc-x) .ygrid button{border:1px solid transparent;background:none;padding:6px 0;font-size:14px}
+.lytlc:not(#lytlc-x) .ygrid button:hover{background:var(--band)}
+.lytlc:not(#lytlc-x) .ygrid button.on{border-color:var(--ink);font-weight:700;color:var(--ink);background:none}
+.lytlc:not(#lytlc-x) .ygrid button.out{color:var(--muted)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
