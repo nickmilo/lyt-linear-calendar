@@ -192,14 +192,23 @@ function placeDays(){ var ys={}; PF.root.querySelectorAll('#year .day[data-date]
   return map; }
 function placeColors(){ var root=$('year'), on=!!S.set.places&&S.set.view!=='life', btn=$('placesBtn');
   var has=whereEvents().length>0; if(btn){ btn.hidden=!has; btn.classList.toggle('on',on&&has); btn.setAttribute('aria-pressed',on&&has); }
-  root.classList.toggle('places',on&&has); var old=root.querySelector('.plegend'); if(old)old.remove();
-  if(!on||!has)return; var order=placeOrder(), keys=placeKeys(order), map=placeDays(), seen={};
+  root.classList.toggle('places',on&&has); placeLegend.k=null;
+  if(!on||!has){ placeLegend(); return; } var order=placeOrder(), keys=placeKeys(order), map=placeDays();
   root.querySelectorAll('.day[data-date]').forEach(function(c){ var w=map[c.dataset.date]; if(!w||!w.place)return; var k=keys[w.place];
-    c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=placeBg(k,45); c.classList.add('placed'); c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; seen[w.place]=1; });
-  var lg=el('div','plegend'); order.filter(function(p){ return seen[p]; }).forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; it.title='Choose a color for '+p;
+    c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=placeBg(k,45); c.classList.add('placed'); c.dataset.place=w.place; c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; });
+  placeLegend(); }
+/* the legend sits in the categories bar, so it stays in sight; with scrolling months it names only the places in the months on screen */
+function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.contains('places'), old=bar.querySelector('.plegend');
+  if(!on){ if(old)old.remove(); placeLegend.k=null; return; }
+  var seen={}, top=bar.getBoundingClientRect().bottom, vh=PF.vh();
+  root.querySelectorAll('.mrow').forEach(function(r){ if(S.set.scroll){ var b=r.getBoundingClientRect(); if(b.bottom<top||b.top>vh+(PF.scroller===window?0:PF.scroller.getBoundingClientRect().top))return; }
+    r.querySelectorAll('.day.placed').forEach(function(c){ seen[c.dataset.place]=1; }); });
+  var order=placeOrder(), keys=placeKeys(order), list=order.filter(function(p){ return seen[p]; }), k=list.map(function(p){ return p+'='+keys[p]; }).join('|');
+  if(old&&placeLegend.k===k&&!old.querySelector('.ppick'))return; if(old&&old.querySelector('.ppick')&&placeLegend.k===k)return; placeLegend.k=k;
+  var lg=el('div','plegend'); list.forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; it.title='Choose a color for '+p;
     var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
     it.onclick=function(e){ e.stopPropagation(); placePick(it,p,keys[p]); }; lg.appendChild(it); });
-  root.insertBefore(lg,root.firstChild); }
+  if(old)old.replaceWith(lg); else bar.appendChild(lg); }
 function placePick(anchor,p,cur){ var old=PF.root.querySelector('.ppick'); if(old){ var same=old.dataset.place===p; old.remove(); if(same)return; }
   var pk=el('div','ppick'); pk.dataset.place=p; pk.setAttribute('role','group'); pk.setAttribute('aria-label','Color for '+p);
   PLACEROWS.forEach(function(row){ var r=el('div','prow2'); row.forEach(function(k){ var b=el('button','pswatch'+(k===cur?' on':'')); b.style.backgroundImage=placeBg(k); b.title=placePal(k).n; b.setAttribute('aria-label',placePal(k).n);

@@ -145,7 +145,8 @@ function catsOverflow(box,chips,keep){
   pop.addEventListener('click',function(){ setTimeout(close,0); });
 }
 /* ---------- categories bar ---------- */
-function renderCats(){
+function renderCats(){ renderCats0(); placeLegend.k=null; placeLegend(); }
+function renderCats0(){
   var c=$('cats');c.textContent='';
   c.appendChild(el('span','lbl','Categories'));
   S.cats.forEach(function(k){
@@ -1188,6 +1189,7 @@ var userScrollT=0; function userScrolled(){ userScrollT=Date.now(); }
 ['wheel','touchmove','keydown'].forEach(function(t){ ON(PF.scrollEl,t,userScrolled,{passive:true}); });
 ON(PF.scrollEl,'pointerdown',userScrolled,{passive:true}); ON(PF.scrollEl,'pointermove',function(e){ if(e.buttons)userScrolled(); },{passive:true});
 ON(window,'blur',function(){ var D=chipDrag; if(D&&D.el){ chipDrag={}; PF.root.classList.remove('moving'); D.el.classList.remove('lifting'); D.el.style.transform=''; if(D.on){ renderCats(); } } });
+ON(PF.scrollEl,'scroll',function(){ if(S.set.places&&!placeLegend.t)placeLegend.t=requestAnimationFrame(function(){ placeLegend.t=0; placeLegend(); }); },{passive:true});
 ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||scrollBusy||drag||Date.now()<holdScroll)return; scrollBusy=true; requestAnimationFrame(function(){ scrollBusy=false;
   var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0, rows=PF.root.querySelectorAll('.mrow:not(.h2)'), top=null;
   for(var i=0;i<rows.length;i++){ if(rows[i].getBoundingClientRect().bottom>hdr+40){ top=rows[i]; break; } }
