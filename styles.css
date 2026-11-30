@@ -235,9 +235,9 @@
 .lytlc:not(#lytlc-x) .heads .sl{text-align:left;padding-left:4px;font-weight:600}
 .lytlc:not(#lytlc-x) .sfold{border:0;background:none;padding:2px 4px;font:inherit;font-size:10px;font-weight:600;color:var(--faint);display:inline-flex;align-items:center;gap:4px}
 .lytlc:not(#lytlc-x) .sfold:hover{color:var(--title);background:var(--band)}
-.lytlc:not(#lytlc-x) .sfold .sar{font-size:12px;line-height:1;opacity:.7}
+.lytlc:not(#lytlc-x) .sfold .sar{display:inline-flex;line-height:1;color:var(--ink)}
 .lytlc:not(#lytlc-x) .sfold:hover .sar{opacity:1}
-.lytlc:not(#lytlc-x) .mrow.ystart>.sfold.yfold{position:absolute;right:0;top:-30px;height:28px;padding:0 0 0 8px;justify-content:flex-start;color:var(--bg);opacity:.45;background:none;z-index:1}
+.lytlc:not(#lytlc-x) .mrow.ystart>.sfold.yfold{position:absolute;right:0;top:-30px;height:28px;padding:0 0 0 8px;justify-content:flex-start;color:var(--bg);opacity:.8;background:none;z-index:1}
 .lytlc:not(#lytlc-x) .mrow.ystart>.sfold.yfold:hover{opacity:1;background:none}
 .lytlc:not(#lytlc-x) .some.mini{padding:4px 0;align-items:center;cursor:pointer;gap:4px}
 .lytlc:not(#lytlc-x) .some.mini .sch{border:0;padding:2px;justify-content:center}
@@ -450,7 +450,7 @@
 .lytlc:not(#lytlc-x) .mrow.yodd{box-shadow:inset 4px 0 0 var(--accent)}
 .lytlc:not(#lytlc-x) .mrow.yodd .mname{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .lytlc:not(#lytlc-x) .etag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:0 4px;margin-right:5px;border:1px solid currentColor;border-radius:3px;line-height:1.35;vertical-align:1px;opacity:.8;white-space:nowrap}
-.lytlc:not(#lytlc-x) .effcaret{border:0;background:none;padding:0 2px;margin-left:-4px;font-size:11px;color:var(--muted);width:auto;height:auto}
+.lytlc:not(#lytlc-x) .effcaret{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin:-4px -6px -4px 0;color:var(--ink);cursor:pointer}
 .lytlc:not(#lytlc-x) .effcaret:hover{color:var(--ink)}
 .lytlc:not(#lytlc-x) .chip.effchip{font-size:12px;padding:3px 9px}
 .lytlc:not(#lytlc-x) .chip.effchip.solo{background:var(--ink);color:var(--bg)}
@@ -484,12 +484,12 @@
 .lytlc:not(#lytlc-x) .prvg .segrow button{border:1px solid var(--edge);background:none;padding:6px 10px;font-size:13px;margin:0 -1px -1px 0;color:var(--ink)}
 .lytlc:not(#lytlc-x) .prvg .segrow button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lytlc:not(#lytlc-x) .prvyr{display:flex;align-items:center;gap:6px}
-.lytlc:not(#lytlc-x) .prvyr button{border:1px solid var(--edge);background:none;width:30px;height:30px;color:var(--ink)}
+.lytlc:not(#lytlc-x) .prvyr button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--edge);background:none;width:30px;height:30px;color:var(--ink);padding:0}
 .lytlc:not(#lytlc-x) .prvyr span{min-width:52px;text-align:center;font-weight:800;font-size:16px}
 .lytlc:not(#lytlc-x) .prvgo{margin-top:auto;padding:10px 14px;font-size:15px}
 .lytlc:not(#lytlc-x) .gtitle{display:flex;align-items:center;gap:6px}
 .lytlc:not(#lytlc-x) .gtitle h2{margin:0}
-.lytlc:not(#lytlc-x) .gstep{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;width:26px;height:28px;padding:0}
+.lytlc:not(#lytlc-x) .gstep{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink);width:28px;height:28px;padding:0}
 .lytlc:not(#lytlc-x) .gstep:hover{color:var(--ink);background:var(--band)}
 .lytlc:not(#lytlc-x) .plopen{border:0;background:none;color:var(--accent);font-size:12px;font-weight:600;padding:2px 4px;margin-left:8px;cursor:pointer}
 .lytlc:not(#lytlc-x) .plopen:hover{background:var(--band)}
@@ -511,6 +511,15 @@
 .lytlc:not(#lytlc-x) .plleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px;color:var(--muted)}
 .lytlc:not(#lytlc-x) .plleg .pli{display:inline-flex;align-items:center;gap:6px}
 .lytlc:not(#lytlc-x) .plleg .psw{width:12px;height:12px;display:inline-block}
+.lytlc:not(#lytlc-x) .prvts{display:flex;align-items:center;gap:10px}
+.lytlc:not(#lytlc-x) .prvts input{flex:1;accent-color:var(--accent)}
+.lytlc:not(#lytlc-x) .prvtv{min-width:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.lytlc:not(#lytlc-x) .prvpt{margin-top:4px}
+.lytlc:not(#lytlc-x) .expath{display:block;white-space:normal;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:inherit}
+.lytlc:not(#lytlc-x) .expath .exdir{color:var(--muted)}
+.lytlc:not(#lytlc-x) .expath .exsep{color:var(--faint);padding:0 5px}
+.lytlc:not(#lytlc-x) .expath .exfile{display:block;margin-top:3px;font-weight:700;color:var(--title);font-size:1.05em}
+.lytlc:not(#lytlc-x) .expath .exext{font-weight:400;color:var(--faint)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

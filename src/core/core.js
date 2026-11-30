@@ -158,6 +158,8 @@ function renderYear(){ if(S.set.view!=='life'&&(!S.set.scroll||Y==null))Y=S.year
    effort to show it alone: everything else fades but keeps its place */
 /* Places (Nov 30): every day takes the color of where you were. Each place keeps one gradient, the same on every one of its days,
    running top to bottom and weighted to the top color. Click a place in the legend to choose its gradient (S.set.placeColor) */
+/* the one chevron (Taste, pre-flight 3): a stroked SVG, 16px in full ink (14px in quiet fold labels); dir r, l, d */
+function chev(dir,px){ px=px||16; var r={r:0,d:90,l:180,u:270}[dir||'r']; return '<svg class="chev" width="'+px+'" height="'+px+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+r+'deg)"><path d="M9 6l6 6-6 6"/></svg>'; }
 var PLACEGRADS=['v','m','g','to','cy','pk','pe','p','rc','y','ct','rp','ry','ik'];
 /* the places palette (Nov 30): near-solids (one color, a touch of shade) for the few places that matter, the dark one for the rest,
    the original gradients, and the psychedelic set from the canvas. Everything runs north to south; radials glow from the center */
@@ -236,7 +238,7 @@ function renderYear0(){
   var h=el('div','heads');h.style.gridTemplateColumns=COLS;h.appendChild(el('div'));
   for(var i=1;i<=NC;i++)h.appendChild(el('div'));
   function someFold(lab){   /* the Sometime column folds to a sliver: a quiet ‹ to fold, › to open */
-    var b=el('button','sfold'); b.innerHTML=(lab&&!S.set.someMin?'Sometime ':'')+'<span class="sar" aria-hidden="true">'+(S.set.someMin?'›':'‹')+'</span>';
+    var b=el('button','sfold'); b.innerHTML=(lab&&!S.set.someMin?'Sometime ':'')+'<span class="sar" aria-hidden="true">'+chev(S.set.someMin?'r':'l',14)+'</span>';
     b.title=S.set.someMin?'Show the Sometime column':'Fold the Sometime column'; b.setAttribute('aria-expanded',!S.set.someMin); b.setAttribute('aria-label',b.title);
     b.onclick=function(e){ e.stopPropagation(); S.set.someMin=!S.set.someMin; save(); renderYear(); }; return b; }
   var sl=el('div','sl'), sb=someFold(true);

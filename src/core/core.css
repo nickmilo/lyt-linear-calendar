@@ -236,9 +236,9 @@ body.resizing,body.resizing *{cursor:ew-resize!important}
 .heads .sl{text-align:left;padding-left:4px;font-weight:600}
 .sfold{border:0;background:none;padding:2px 4px;font:inherit;font-size:10px;font-weight:600;color:var(--faint);display:inline-flex;align-items:center;gap:4px}
 .sfold:hover{color:var(--title);background:var(--band)}
-.sfold .sar{font-size:12px;line-height:1;opacity:.7}
+.sfold .sar{display:inline-flex;line-height:1;color:var(--ink)}
 .sfold:hover .sar{opacity:1}
-.mrow.ystart>.sfold.yfold{position:absolute;right:0;top:-30px;height:28px;padding:0 0 0 8px;justify-content:flex-start;color:var(--bg);opacity:.45;background:none;z-index:1}
+.mrow.ystart>.sfold.yfold{position:absolute;right:0;top:-30px;height:28px;padding:0 0 0 8px;justify-content:flex-start;color:var(--bg);opacity:.8;background:none;z-index:1}
 .mrow.ystart>.sfold.yfold:hover{opacity:1;background:none}
 .some.mini{padding:4px 0;align-items:center;cursor:pointer;gap:4px}
 .some.mini .sch{border:0;padding:2px;justify-content:center}
@@ -468,7 +468,7 @@ body.alt .lseg{cursor:copy}
 .mrow.yodd .mname{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 /* efforts (Nov 30) */
 .etag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:0 4px;margin-right:5px;border:1px solid currentColor;border-radius:3px;line-height:1.35;vertical-align:1px;opacity:.8;white-space:nowrap}
-.effcaret{border:0;background:none;padding:0 2px;margin-left:-4px;font-size:11px;color:var(--muted);width:auto;height:auto}
+.effcaret{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin:-4px -6px -4px 0;color:var(--ink);cursor:pointer}
 .effcaret:hover{color:var(--ink)}
 .chip.effchip{font-size:12px;padding:3px 9px}
 .chip.effchip.solo{background:var(--ink);color:var(--bg)}
@@ -499,10 +499,10 @@ body.alt .lseg{cursor:copy}
 .prvg .l{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
 .prvg .segrow{display:flex;flex-wrap:wrap;gap:0}.prvg .segrow button{border:1px solid var(--edge);background:none;padding:6px 10px;font-size:13px;margin:0 -1px -1px 0;color:var(--ink)}
 .prvg .segrow button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.prvyr{display:flex;align-items:center;gap:6px}.prvyr button{border:1px solid var(--edge);background:none;width:30px;height:30px;color:var(--ink)}.prvyr span{min-width:52px;text-align:center;font-weight:800;font-size:16px}
+.prvyr{display:flex;align-items:center;gap:6px}.prvyr button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--edge);background:none;width:30px;height:30px;color:var(--ink);padding:0}.prvyr span{min-width:52px;text-align:center;font-weight:800;font-size:16px}
 .prvgo{margin-top:auto;padding:10px 14px;font-size:15px}
 .gtitle{display:flex;align-items:center;gap:6px}.gtitle h2{margin:0}
-.gstep{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;width:26px;height:28px;padding:0}
+.gstep{display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink);width:28px;height:28px;padding:0}
 .gstep:hover{color:var(--ink);background:var(--band)}
 .plopen{border:0;background:none;color:var(--accent);font-size:12px;font-weight:600;padding:2px 4px;margin-left:8px;cursor:pointer}
 .plopen:hover{background:var(--band)}
@@ -518,3 +518,8 @@ body.alt .lseg{cursor:copy}
 .plseg{display:block;height:100%;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:700;color:#fff;padding:2px 4px;line-height:14px;text-shadow:0 0 2px rgba(0,0,0,.35)}
 .plleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px;color:var(--muted)}.plleg .pli{display:inline-flex;align-items:center;gap:6px}
 .plleg .psw{width:12px;height:12px;display:inline-block}
+.prvts{display:flex;align-items:center;gap:10px}.prvts input{flex:1;accent-color:var(--accent)}.prvtv{min-width:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.prvpt{margin-top:4px}
+.expath{display:block;white-space:normal;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:inherit}
+.expath .exdir{color:var(--muted)}.expath .exsep{color:var(--faint);padding:0 5px}
+.expath .exfile{display:block;margin-top:3px;font-weight:700;color:var(--title);font-size:1.05em}.expath .exext{font-weight:400;color:var(--faint)}
