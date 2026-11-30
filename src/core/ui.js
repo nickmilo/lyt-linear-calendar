@@ -12,18 +12,18 @@ function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', 
   var L='fill="none" stroke="#1f1d1e" stroke-width=".7"';
   /* small, in the corners, so the calendar leads (Nick, Nov 30: the first pass said the shapes mattered more than the calendar) */
   out+='<path d="M14,26 C22,22 24,14 24,0" '+L+'/>';
-  out+='<circle cx="9" cy="30" r="7" '+paint('#6c2f90','#5aa9e6',1,0,0,1)+'/>';
+  out+='<circle cx="9" cy="30" r="7" '+paint('#6c2f90','#13b6e3',1,0,0,1)+'/>';
   out+='<path d="M'+(W-120)+',22 L'+(W-6)+',22" '+L+'/>';
   out+='<rect x="'+(W-120)+'" y="15" width="14" height="14" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
-  out+='<circle cx="'+(W-90)+'" cy="22" r="7" '+paint('#ffcf34','#f58f6a',0,0,0,1)+'/>';
+  out+='<circle cx="'+(W-90)+'" cy="22" r="7" '+paint('#ed3982','#ffcf34',0,1,0,0)+'/>';
   out+='<path d="M'+(W-52)+',8 C'+(W-36)+',8 '+(W-28)+',14 '+(W-28)+',26" '+L+'/>';
-  out+='<circle cx="'+(W-58)+'" cy="8" r="6" '+paint('#7cd2f6','#5aa9e6',0,0,0,1)+'/>';
-  out+='<polygon points="'+(W-28)+',24 '+(W-21)+',36 '+(W-35)+',36" '+paint('#3fc6ee','#6c2f90',0,0,0,1)+'/>';
+  out+='<circle cx="'+(W-58)+'" cy="8" r="6" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
+  out+='<polygon points="'+(W-28)+',24 '+(W-21)+',36 '+(W-35)+',36" '+paint('#13b6e3','#6c2f90',0,0,0,1)+'/>';
   var y=H-14; out+='<path d="M4,'+y+' L10,'+y+'" '+L+'/>';
-  out+='<circle cx="16" cy="'+y+'" r="6" '+paint('#7cd2f6','#03ae4b',0,0,1,1)+'/>';
-  out+='<circle cx="28" cy="'+y+'" r="6" '+paint('#ffcf34','#f58f6a',0,1,1,0)+'/>';
+  out+='<circle cx="16" cy="'+y+'" r="6" '+paint('#03ae4b','#7cd2f6',1,1,0,0)+'/>';
+  out+='<circle cx="28" cy="'+y+'" r="6" '+paint('#ed3982','#ffcf34',1,0,0,1)+'/>';
   out+='<path d="M'+(W-20)+','+(y-2)+' C'+(W-12)+','+(y-1)+' '+(W-8)+','+(y+2)+' '+(W-6)+','+(y+8)+'" '+L+'/>';
-  out+='<polygon points="'+(W-20)+','+(y-9)+' '+(W-20)+','+(y+5)+' '+(W-32)+','+(y-2)+'" '+paint('#5aa9e6','#6c2f90',1,0,0,0)+'/>';
+  out+='<polygon points="'+(W-20)+','+(y-9)+' '+(W-20)+','+(y+5)+' '+(W-32)+','+(y-2)+'" '+paint('#13b6e3','#6c2f90',1,0,0,0)+'/>';
   return '<svg class="pr-cover" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+'</defs>'+out+'</svg>'; }
 /* the calendar's own styles for the print frame. In Obsidian only ours and our fonts: the app's own styles, copied into a bare page, left the preview blank (Nov 30) */
 function printCss(){ var all=[].slice.call(document.querySelectorAll('style,link[rel="stylesheet"]'));
@@ -42,7 +42,7 @@ function printDoc(o){ var bw=!!o.bw;
   var P='@page{size:'+(A4?'A4':'letter')+' landscape;margin:8mm}html,body{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}'+
     '.pr-sheet{position:relative;width:'+W+'px;height:'+H+'px;overflow:hidden;background:#fff;color:#1f1d1e;--bg:#fff!important;--ink:#1f1d1e!important;--title:#1f1d1e!important;--muted:#6b6b6b!important;--faint:#9a9a9a!important;--line:#dedede!important;--edge:#cfcfcf!important;--band:#f6f6f6!important;--weekend:'+(bw?'#f3f3f3':'#f6f5f8')+'!important;--sel:transparent!important}'+
     '.pr-cover{position:absolute;left:0;top:0;pointer-events:none}'+
-    '.pr-head{position:absolute;left:0;top:6px;height:40px;display:flex;align-items:baseline;gap:10px;padding-left:26px}'+
+    '.pr-head{position:absolute;left:0;top:6px;height:40px;display:flex;align-items:baseline;gap:10px;padding-left:40px}'+
     '.pr-head b{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1}.pr-head span{font-size:12px;font-weight:600;color:#666}'+
     '.pr-body{position:absolute;left:0;right:0;top:46px;bottom:30px}.pr-body .year{min-width:0!important;width:100%;transform-origin:0 0}'+
     '.pr-foot{position:absolute;left:42px;bottom:7px;display:flex;align-items:center;gap:14px;font-size:10px;color:#555}.pr-foot b{font-size:11px;font-weight:800;color:#1f1d1e;margin-right:4px}'+
@@ -65,6 +65,17 @@ function fillFrame(f,D){ var d=f.contentDocument, root=PF.root, te=PF.themeEl;
   d.addEventListener('keydown',function(e){ if(e.key==='Escape')closePrint(); });
   fit(); if(d.fonts&&d.fonts.ready)d.fonts.ready.then(fit); return d; }
 /* Print opens a preview first (Nick, Nov 30: system print dialogs are lacking), with the choices beside it; Print hands the finished page to the system */
+/* In Obsidian a frame's print() prints the whole window, which came out blank (Nov 30). So there the sheet goes into the window itself,
+   and while printing everything else is hidden; the PDF takes the sheet's name */
+function printInWindow(O,f){ var D=printDoc(O), old=document.getElementById('lytlc-print'); if(old)old.remove();
+  var yr=f.contentDocument&&f.contentDocument.querySelector('.pr-body .year'), tf=yr?yr.style.transform:'', wd=yr?yr.style.width:'';
+  var box=document.createElement('div'); box.id='lytlc-print'; var host=document.createElement('div'); host.className=PF.root.className; if(PF.root.getAttribute('style'))host.setAttribute('style',PF.root.getAttribute('style'));
+  host.style.position='static'; host.style.overflow='visible'; host.style.height='auto'; host.insertAdjacentHTML('beforeend',D.body); box.appendChild(host);
+  var py=host.querySelector('.pr-body .year'); if(py){ py.style.transform=tf; py.style.width=wd; }
+  var st=document.createElement('style'); st.id='lytlc-print-css'; st.textContent='#lytlc-print{display:none}@media print{body>*:not(#lytlc-print):not(#lc-mkdefs){display:none!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}#lytlc-print{display:block!important}'+D.P+'}';
+  document.head.appendChild(st); document.body.appendChild(box); var t0=document.title; document.title=D.y+' LYT Linear Calendar';
+  var done=function(){ document.title=t0; box.remove(); st.remove(); window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done); window.print(); setTimeout(function(){ if(document.getElementById('lytlc-print')===box&&!matchMedia('print').matches)done(); },60000); }
 var prv=null;
 function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } }   /* keeps the choices for next time */
 function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.set.print||{}; O={bw:!!O.bw,blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
@@ -83,7 +94,7 @@ function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.
   group('Ink',[[false,'Color'],[true,'Black and white']],'bw');
   group('On the page',[[false,'My calendar'],[true,'Blank, to write on']],'blank');
   group('Paper',[['letter','Letter'],['a4','A4']],'paper');
-  var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
+  var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ if(PF.root===document.body){ f.contentWindow.focus(); f.contentWindow.print(); } else printInWindow(O,f); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
   side.appendChild(el('div','small','Print opens your system\u2019s print window, for the printer or to save a PDF. The shapes along the edges come with it: your page prints just as you see it here.'));
   requestAnimationFrame(draw); }
 
