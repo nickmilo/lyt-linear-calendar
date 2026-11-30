@@ -39,6 +39,9 @@ var PF = { root: null, layer: null, themeEl: null, scroller: null, scrollEl: nul
     if (f) { var o = document.createElement('button'); o.className = 'popen'; o.textContent = 'Open the full note'; o.title = path; o.onclick = function () { PLUGIN.app.workspace.getLeaf('tab').openFile(f); }; box.appendChild(o); }
     function unq(x) { x = x.trim(); if (/^".*"$/.test(x)) { try { return JSON.parse(x); } catch (e) {} } return x; }
   },
+  /* Plan, Reflection and the year note's fields show rendered, by Obsidian's own Markdown renderer */
+  renderMd: function (md, el, src) { var path = FILE[src] || '', MR = obsidian.MarkdownRenderer; el.classList.add('markdown-rendered');
+    try { if (MR.render) MR.render(PLUGIN.app, md, el, path, VIEW || PLUGIN); else MR.renderMarkdown(md, el, path, VIEW || PLUGIN); } catch (e) { el.textContent = md; } },
   openFile: function (id) { var f = FILE[id] && PLUGIN.app.vault.getAbstractFileByPath(FILE[id]); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); },
   /* Auto: Play when Obsidian is light, LYT Mode when it is dark */
   themeName: function (t) { if (t === 'play' || t === 'paper' || t === 'dark') return t; return document.body.classList.contains('theme-dark') ? 'dark' : 'play'; } };
@@ -62,12 +65,36 @@ function ours(p) { return WROTE[p] && Date.now() - WROTE[p] < 2500; }
 function hasDates(fm) { if (!fm) return false; var k = [pkey('start'), 'start', pkey('month'), 'month'];
   return k.some(function (x) { var v = fm[x]; return v != null && /^\d{4}-\d{2}/.test(String(v)); }); }
 /* read every dated note, the year notes and the Life Trends threads */
+/* Category colors and shapes live in a note beside the events, so every device (and anyone reading the vault) sees the same ones */
+var CATS_NOTE = 'Linear Calendar categories.md', CSNAP = null;
+function catsPath() { return FOLDER + '/' + CATS_NOTE; }
+function catsText() {
+  return 'The categories of the LYT Linear Calendar and the mark each one draws. The calendar reads this note on every device: change a category in the calendar or here.\n\n' +
+    '| Category | Mark | Looks like |\n| --- | --- | --- |\n' +
+    S.cats.map(function (c) { return '| ' + c.name.replace(/\|/g, '/') + ' | `' + c.mark + '` | ' + markName(c.mark) + ' |'; }).join('\n') + '\n';
+}
+function readCats(text) {
+  var out = [];
+  text.split('\n').forEach(function (l) { if (!/^\s*\|/.test(l)) return; var c = l.split('|').slice(1, -1).map(function (x) { return x.trim(); });
+    if (c.length < 2 || /^-+$/.test(c[0].replace(/[:\s]/g, '')) || /^category$/i.test(c[0])) return;
+    var mk = c[1].replace(/`/g, '').trim(); if (!c[0] || !mk) return; out.push({ name: c[0], mark: mk }); });
+  return out;
+}
+async function readCatsNote(app) {
+  var f = app.vault.getAbstractFileByPath(catsPath()); if (!f) return;
+  var list; try { list = readCats(await app.vault.cachedRead(f)); } catch (e) { return; }
+  if (!list.length) return;
+  var next = list.map(function (c) { var old = S.cats.filter(function (k) { return k.name.toLowerCase() === c.name.toLowerCase(); })[0]; return { id: old ? old.id : uid(), name: c.name, mark: c.mark }; });
+  S.cats.forEach(function (k) { if (!next.some(function (c) { return c.name.toLowerCase() === k.name.toLowerCase(); })) next.push(k); });
+  S.cats = next; CSNAP = catsText();
+}
 async function readVault(app) {
+  await readCatsNote(app);
   var notes = [], years = {}, trends = [], file = {}, pathid = {}, snap = {}, secs = {}, ysnap = {}, tfile = {}, tsnap = {};
   var oldT = {}; Object.keys(TFILE).forEach(function (id) { oldT[TFILE[id]] = id; });
   var list = app.vault.getMarkdownFiles().filter(function (f) {
     var fm = (app.metadataCache.getFileCache(f) || {}).frontmatter;
-    return hasDates(fm) || (inFolder(f.path) && (/^\d{4} Linear$/.test(f.basename) || (/\/Trends\//.test('/' + f.path.slice(FOLDER.length)) && fm && fm.stretches)));
+    return hasDates(fm) || (inFolder(f.path) && (/^\d{4} Linear(?: Calendar)?$/.test(f.basename) || (/\/Trends\//.test('/' + f.path.slice(FOLDER.length)) && fm && fm.stretches)));
   });
   for (var i = 0; i < list.length; i++) {
     var f = list[i], text;
@@ -160,6 +187,10 @@ var SYNC = {
       }
       SNAP[n.id] = snapNote(n);
     }
+    /* the categories note follows the calendar's categories (written once there is a note to sit beside) */
+    var ct = catsText();
+    if (ct !== CSNAP && (S.notes.length || vault.getAbstractFileByPath(catsPath()))) { var cp = catsPath(), cf = vault.getAbstractFileByPath(cp); mine(cp);
+      if (cf) await vault.modify(cf, ct); else { await ensureFolder(cp); await vault.create(cp, ct); } CSNAP = ct; }
     /* deleted in the calendar: the note goes to the trash (Obsidian's or the system's, as set in Obsidian) */
     for (var id of Object.keys(FILE)) { if (live[id]) continue;
       var df = vault.getAbstractFileByPath(FILE[id]); if (df) { mine(df.path); await fmgr.trashFile(df); }

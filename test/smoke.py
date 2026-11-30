@@ -42,6 +42,7 @@ function deco(el){ el.empty=function(){ el.textContent=''; }; el.addClass=functi
 var obs={ItemView:class{constructor(leaf){this.leaf=leaf;this.app=app;this.contentEl=deco(document.createElement('div'));this.contentEl.className='view-content';document.querySelector('.workspace-leaf-content').appendChild(this.contentEl);VIEWREF.v=this;} registerEvent(){} },
   Notice:class{constructor(m){window.__notice=m;}},
   PluginSettingTab:class{constructor(a,p){this.app=a;this.plugin=p;this.containerEl=deco(document.createElement('div'));}}, Setting:class{constructor(){} setName(){return this} setDesc(){return this} addDropdown(){return this} addToggle(){return this} addText(){return this}},
+  MarkdownRenderer:{render:async function(app,md,el){ var ul=null; md.split('\n').forEach(function(l){ var m=l.match(/^- (.*)/); if(m){ if(!ul){ul=document.createElement('ul');el.appendChild(ul);} var li=document.createElement('li'); li.textContent=m[1]; ul.appendChild(li);} else if(l.trim()){ ul=null; var q=document.createElement('p'); q.textContent=l; el.appendChild(q);} }); }},
   Plugin:class{constructor(a){this.app=a;} async loadData(){return {folder:'Linear'};} async saveData(d){window.__saved=d;} registerView(t,f){window.__view=f;} addRibbonIcon(){} addCommand(c){window.__cmd=c;} addSettingTab(t){window.__tab=t;} }};
 window.__app=app; window.__obs=obs; window.__F=F;
 """
@@ -61,6 +62,7 @@ with sync_playwright() as p:
   def box(sel):
     bb=pg.locator(sel).first.bounding_box(); return bb['x']+bb['width']/2, bb['y']+bb['height']/2
   def settle(ms=1400): pg.wait_for_timeout(ms)
+  def edit(sel): pg.evaluate("(s)=>{ var t=document.querySelector(s); if(t&&t.hidden&&t.nextSibling)t.nextSibling.click(); }", sel)
   check('the web app’s header: year, Life Trends, toolbar icons', pg.locator('.lytlc header #ylab').count()==1 and pg.locator('#lifeBtn').count()==1 and pg.locator('#setbar button').count()>=4)
   check('the categories bar', pg.locator('#cats .chip').count()>=5)
   check('pop-ups and cards sit in a layer outside the pane', pg.evaluate("document.querySelector('.lytlc-layer #setdd')!==null&&document.querySelector('.lytlc-layer #panel')!==null"))
@@ -114,7 +116,7 @@ with sync_playwright() as p:
   # edit the plan of a note that has other sections
   pg.locator('.seg', has_text='Dentist').first.click(); pg.wait_for_timeout(200)
   pg.locator('.pop button', has_text='Open details').click(); pg.wait_for_timeout(200)
-  pg.fill('#f-plan','Bring forms and the card.'); pg.locator('#f-plan').blur(); settle()
+  edit('#f-plan'); pg.fill('#f-plan','Bring forms and the card.'); pg.locator('#f-plan').blur(); settle()
   t=text('Calendar/Dentist.md') or ''
   check('editing the Plan writes only that section', 'Bring forms and the card.' in t and '## Notes\nKeep this.' in t and 'up: "[[Home]]"' in t)
   check('a note outside Linear stays where it is', 'Calendar/Dentist.md' in pg.evaluate("Object.keys(window.__F)"))
@@ -138,10 +140,23 @@ with sync_playwright() as p:
   pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
   # year note
   pg.click('#yearNote'); pg.wait_for_timeout(200)
-  ta=pg.locator('aside textarea').first; ta.fill('Write the book. Ship the plugin.'); ta.blur(); settle()
+  edit('#y-intentions'); ta=pg.locator('#y-intentions'); ta.fill('Write the book. Ship the plugin.'); ta.blur(); settle()
   t=text('Linear/2027 Linear.md') or ''
   check('the year note’s Intentions are written', 'Ship the plugin.' in t)
   pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+  # Plan renders as Markdown until you click into it
+  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.get_by_text('Open details').click(); pg.wait_for_timeout(300)
+  edit('#f-plan'); pg.fill('#f-plan','Pack:\n- skis\n- boots'); pg.locator('#f-plan').blur(); pg.wait_for_timeout(200)
+  check('Plan shows rendered once you leave it', pg.locator('aside .mdview li').count()==2 and pg.locator('#f-plan').is_hidden())
+  pg.locator('aside .mdview').first.click(); pg.wait_for_timeout(100)
+  check('clicking the rendered Plan opens the text to edit', pg.locator('#f-plan').is_visible() and pg.evaluate("document.activeElement.id")=='f-plan')
+  pg.locator('#f-plan').blur(); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+  # the categories note: written beside the events, and read back when it changes
+  ct=text('Linear/Linear Calendar categories.md') or ''
+  check('the categories note lists each category with its mark', '| Travel |' in ct and '`' in ct)
+  pg.evaluate("()=>{ var f=window.__F['Linear/Linear Calendar categories.md']; f.text=f.text.replace(/\\| Travel \\| `[^`]*`/,'| Travel | `t xo`'); window.__fire('meta','changed',f); }"); settle(1600)
+  check('a mark changed in the categories note shows in the calendar', pg.evaluate("document.querySelectorAll('#cats .mk.xo').length")>0)
+  # a year note with the new name reads too
   # keys only when the calendar is the active tab
   pg.evaluate("window.__inactive=true"); y0=pg.text_content('#ylab'); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(100)
   check('keys are left alone when another tab is active', pg.text_content('#ylab')==y0)

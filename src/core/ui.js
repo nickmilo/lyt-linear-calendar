@@ -251,7 +251,7 @@ function openNote(id,fresh){
 
   [['plan','Plan','What it is, what to prepare'],['reflection','Reflection','After it happens: what stood out?']].forEach(function(q){
     var ff=el('div','fld');var lb=el('label','',q[1]);var ta=el('textarea');ta.id='f-'+q[0];lb.htmlFor=ta.id;ta.placeholder=q[2];ta.value=n[q[0]]||'';
-    ta.oninput=function(){n[q[0]]=ta.value;save();pv();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);
+    ta.oninput=function(){n[q[0]]=ta.value;save();pv();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);rich(ta,n.id);
   });
 
   /* the web app shows the Markdown it will export; a platform that lives next to the notes (Obsidian) draws the properties instead */
@@ -287,7 +287,7 @@ function openYear(){
   p.appendChild(el('div','small','The note for the whole year. It exports as '+yearNote(Y)+'.md, so it never clashes with a '+Y+' note you already have.'));
   [['intentions','Intentions','Themes, hopes and anchors for '+Y],['reflection','Reflection','Looking back on '+Y]].forEach(function(q){
     var ff=el('div','fld');var lb=el('label','',q[1]);var ta=el('textarea');ta.id='y-'+q[0];lb.htmlFor=ta.id;ta.placeholder=q[2];ta.value=yn[q[0]]||'';ta.style.minHeight='160px';
-    ta.oninput=function(){yn[q[0]]=ta.value;save();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);
+    ta.oninput=function(){yn[q[0]]=ta.value;save();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);rich(ta,'year:'+Y);
   });
   p.classList.add('open');renderYear();
 }
@@ -447,6 +447,19 @@ function itemPop(n,x,y,fresh){
   p._rebuild=function(){ if(!find(n.id))return; var L=p.style.left, T=p.style.top; itemPop(n,parseFloat(L),parseFloat(T),fresh); };
   keepIn(p,x,y);
   nm.focus();nm.select();
+}
+/* Where the platform can render Markdown (Obsidian), a field shows its text rendered and turns back into
+   plain text while you type in it: click (or Enter) to edit, and it renders again when you leave it */
+function rich(ta,src){
+  if(!PF.renderMd)return;
+  var v=el('div','mdview');v.tabIndex=0;v.setAttribute('role','button');v.setAttribute('aria-label','Edit '+(ta.previousSibling&&ta.previousSibling.textContent||'text'));
+  ta.parentNode.insertBefore(v,ta.nextSibling);
+  function show(){ if(!ta.value.trim()){ v.hidden=true; ta.hidden=false; return; } v.textContent=''; PF.renderMd(ta.value,v,src); v.hidden=false; ta.hidden=true; }
+  function edit(){ v.hidden=true; ta.hidden=false; ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); }
+  v.addEventListener('click',function(e){ if(e.target.closest('a'))return; e.preventDefault(); edit(); });
+  v.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); edit(); } });
+  ta.addEventListener('blur',show);
+  show();
 }
 var setTab=null;
 function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear();};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
