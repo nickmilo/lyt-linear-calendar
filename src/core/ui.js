@@ -241,7 +241,7 @@ function renderCats0(){
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
   var ids=S.cats.map(function(k){ return k.id; }).concat(['__none']), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
   var cur=!S.hidden.length?'on':allGone?'off':allHid?'hid':'', ag=el('span','allcats'); ag.appendChild(el('span','al','All'));
-  [['on','On'],['hid','Hidden'],['off','Off']].forEach(function(o){ var b=el('button','alb'+(cur===o[0]?' on':''),o[1]); b.setAttribute('aria-pressed',cur===o[0]);
+  [['on','On'],['hid','Muted'],['off','Off']].forEach(function(o){ var b=el('button','alb'+(cur===o[0]?' on':''),o[1]); b.setAttribute('aria-pressed',cur===o[0]);
     b.onclick=function(){ S.hidden=o[0]==='on'?[]:ids.slice(); S.set.gone=o[0]==='off'?ids.slice():[]; save(); renderCats(); renderYear(); }; ag.appendChild(b); });
   c.appendChild(ag);
   S.cats.forEach(function(k){
@@ -684,7 +684,13 @@ function closeCat(){ if(!cpEl)return; cpEl.remove();cpEl=null;pickNote=null;rend
 function catPop(c,x,y){
   if(cpEl){cpEl.remove();cpEl=null;}
   var p=el('div','pop cat');p.style.zIndex=90;p.setAttribute('role','dialog');p.setAttribute('aria-label','Edit category');
-  var hd=el('div','row');hd.appendChild(el('div','l','Edit category'));var cb=closeBtn();cb.style.marginLeft='auto';cb.style.width='32px';cb.style.height='32px';cb.onclick=closeCat;hd.appendChild(cb);p.appendChild(hd);
+  var hd=el('div','row');hd.appendChild(el('div','l','Edit category'));
+  /* this category's state, on the same line (Nick, Nov 30): the current one is marked; the others read as what they would do */
+  var st=el('span','catstate'); function drawState(){ st.textContent=''; var h=S.hidden.indexOf(c.id)>=0, g=(S.set.gone||[]).indexOf(c.id)>=0, cur=!h?'on':g?'off':'muted';
+    [['on','On','Turn on'],['muted','Muted','Mute'],['off','Off','Turn off']].forEach(function(o){ var b=el('button','alb'+(cur===o[0]?' on':''),cur===o[0]?o[1]:o[2]); b.setAttribute('aria-pressed',cur===o[0]);
+      b.onclick=function(e){ e.stopPropagation(); var H=S.hidden.filter(function(x){return x!==c.id}), G=(S.set.gone||[]).filter(function(x){return x!==c.id}); if(o[0]!=='on')H.push(c.id); if(o[0]==='off')G.push(c.id); S.hidden=H; S.set.gone=G; save(); renderCats(); renderYear(); drawState(); }; st.appendChild(b); }); }
+  drawState(); hd.appendChild(st);
+  var cb=closeBtn();cb.style.marginLeft='auto';cb.style.width='32px';cb.style.height='32px';cb.onclick=closeCat;hd.appendChild(cb);p.appendChild(hd);
   var nm=el('input');nm.value=c.name;nm.setAttribute('aria-label','Category name');
   nm.oninput=function(){c.name=nm.value;save();renderCats();};
   nm.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();closeCat();}};

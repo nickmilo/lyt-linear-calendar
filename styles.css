@@ -555,6 +555,11 @@
 .lytlc:not(#lytlc-x) .kindrow .l{width:56px;flex:none}
 .lytlc:not(#lytlc-x) .kindrow .kind{padding:3px 7px;font-size:12px;gap:5px}
 .lytlc:not(#lytlc-x) .kindrow .kind .mk{flex:none;width:11px;height:11px}
+.lytlc:not(#lytlc-x) .catstate{display:inline-flex;margin-left:12px;border:1px solid var(--edge);font-size:12px}
+.lytlc:not(#lytlc-x) .catstate .alb{border:0;background:none;padding:3px 8px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.lytlc:not(#lytlc-x) .catstate .alb+.alb{border-left:1px solid var(--line)}
+.lytlc:not(#lytlc-x) .catstate .alb:hover{color:var(--ink);background:var(--band)}
+.lytlc:not(#lytlc-x) .catstate .alb.on{color:var(--bg);background:var(--ink)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
