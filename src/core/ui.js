@@ -1321,7 +1321,7 @@ ON(window,'resize',relayout);
 $('printBtn').onclick=function(e){ e.stopPropagation(); openPrint(); };
 $('placesBtn').onclick=function(){ S.set.places=!S.set.places; if(S.set.view==='life')setView('year'); save(); renderYear(); };
 $('lifeBtn').onclick=function(){ setView(S.set.view==='life'?'year':'life'); };
-$('advBtn').onclick=function(e){ e.stopPropagation(); advMenu(); };
+$('advBtn').onclick=function(e){ e.stopPropagation(); setView(S.set.view==='lived'?'year':'lived'); };   /* one view for now, so one click (Nick, Nov 30); a menu returns when there are more */
 /* in Where you've lived, the calendar's own controls (year, Whole, Half, year note) take you back to the calendar and then do their job (Nov 30) */
 ON(PF.root,'click',function(e){ if(S.set.view!=='lived'||!e.target.closest)return; if(e.target.closest('#shape,.yr,#yearNote'))setView('year'); },true);
 ON(document,'pointerdown',function(e){ if(amenu&&!(e.target.closest&&e.target.closest('.ymenu,#advBtn')))closeAdvMenu(); },true);
