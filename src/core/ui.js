@@ -25,9 +25,14 @@ function renderCats(){
   S.cats.forEach(function(k){
     var b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':''));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));
-    b.title='Show or hide '+k.name+' · drag to reorder · right-click to edit';
+    b.title='Show or hide '+k.name+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' · drag to reorder · right-click to edit';
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
-    b.onclick=function(){if(chipDrag.just){chipDrag.just=false;return;}var i=S.hidden.indexOf(k.id);if(i>=0)S.hidden.splice(i,1);else S.hidden.push(k.id);save();renderCats();renderYear();};
+    b.onclick=function(e){if(chipDrag.just){chipDrag.just=false;return;}
+      /* Cmd/Ctrl-click (Nov 30): show only this category; the same click again brings every category back */
+      if(e&&(e.metaKey||e.ctrlKey)){ var others=S.cats.filter(function(x){return x.id!==k.id}).map(function(x){return x.id});
+        var solo=S.hidden.indexOf(k.id)<0&&others.every(function(id){return S.hidden.indexOf(id)>=0});
+        S.hidden=solo?[]:others; save();renderCats();renderYear(); return; }
+      var i=S.hidden.indexOf(k.id);if(i>=0)S.hidden.splice(i,1);else S.hidden.push(k.id);save();renderCats();renderYear();};
     c.appendChild(b);
   });
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
