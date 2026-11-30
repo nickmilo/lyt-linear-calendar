@@ -271,7 +271,7 @@ function markName(m){var k=m.split(' ');var c2=mcol(k[k.length-1]);var xo=c2==='
 /* the year note: "2026 Linear Calendar" (older exports used "2026 Linear", which still reads back) */
 function yearNote(y){ return y+' Linear Calendar'; }
 var PROPDEF=[
-  {id:'up',key:'up',lyt:1,hint:'links to the year note'},
+  {id:'up',key:'up',lyt:1,val:'[[{year} Linear Calendar]]',hint:'{year} becomes the item’s year'},
   {id:'related',key:'related',lyt:1,hint:'left empty'},
   {id:'created',key:'created',lyt:1,hint:'the export date'},
   {id:'collections',key:'collections',lyt:1,val:'[[Linear Calendar]]',hint:'comma-separate several'},
@@ -285,6 +285,8 @@ function propsFor(preset){ return PROPDEF.map(function(d){ return {id:d.id,key:d
 function exDefaults(){ return {preset:'basic',props:propsFor('basic'),extra:[],perCat:{},catAs:'text',catNotes:true,names:JSON.parse(JSON.stringify(NAMEPAT)),folders:'flat',ics:false}; }
 function exo(){ var e=S.set.ex; if(!e||!e.props){ e=S.set.ex=exDefaults(); }
   PROPDEF.forEach(function(d){ if(!e.props.some(function(p){return p.id===d.id}))e.props.push({id:d.id,key:d.key,val:d.val||'',on:!d.lyt}); });
+  e.props.forEach(function(p){ if(p.id==='up'&&!p.val)p.val='[[{year} Linear Calendar]]'; });   /* up gained a value (Nov 29): it links to the year note unless you say otherwise */
+  e.ics=false;   /* calendar files are switched off for now (Nov 29) */
   e.names=e.names||JSON.parse(JSON.stringify(NAMEPAT)); e.extra=e.extra||[]; e.perCat=e.perCat||{};
   if(e.extra.length){ e.extra.forEach(function(x){ e.props.push({id:'x'+uid(),key:x.key,val:x.value,on:true,extra:true}); }); e.extra=[]; }
   return e; }
@@ -314,7 +316,7 @@ function noteText(n){
     var cur=fmv[k]; if(Array.isArray(cur)){ (Array.isArray(v)?v:[v]).forEach(function(x){ if(x!==''&&cur.indexOf(x)<0)cur.push(x); }); } else if(cur===''||cur==null)fmv[k]=v; }
   e.props.forEach(function(p){ if(!p.on)return; var k=(p.key||'').trim(); if(!k)return;
     switch(p.id){
-      case 'up': put(k,EX.year!==false?['[['+yearNote(tokens(n).year)+']]']:''); break;
+      case 'up': put(k,EX.year!==false?(p.val||'[[{year} Linear Calendar]]').replace(/\{year\}/g,tokens(n).year).split(',').map(function(x){return x.trim()}).filter(Boolean):''); break;
       case 'related': put(k,''); break;
       case 'created': put(k,TODAY); break;
       case 'collections': put(k,(p.val||'').split(',').map(function(x){return x.trim()}).filter(Boolean)); break;

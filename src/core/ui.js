@@ -276,7 +276,7 @@ function openNote(id,fresh){
 
   /* where the platform can put the note's own editor in the panel (Obsidian), the note is edited right there: properties, Plan, Reflection and anything else in it */
   var ed=false;
-  if(PF.noteEditor){ var fe=el('div','fld');fe.appendChild(el('div','l','Note'));var slot=el('div','noteslot');fe.appendChild(slot);p.appendChild(fe); ed=PF.noteEditor(n,slot); if(!ed)fe.remove(); }
+  if(PF.noteEditor){ var fe=el('div','fld');fe.appendChild(labWithGear('Note'));var slot=el('div','noteslot');fe.appendChild(slot);p.appendChild(fe); ed=PF.noteEditor(n,slot); if(!ed)fe.remove(); }
   if(!ed)  [['plan','Plan','What it is, what to prepare'],['reflection','Reflection','After it happens: what stood out?']].forEach(function(q){
     var ff=el('div','fld');var lb=el('label','',q[1]);var ta=el('textarea');ta.id='f-'+q[0];lb.htmlFor=ta.id;ta.placeholder=q[2];ta.value=n[q[0]]||'';
     ta.oninput=function(){n[q[0]]=ta.value;save();pv();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);rich(ta,n.id);
@@ -286,8 +286,8 @@ function openNote(id,fresh){
   var fp=el('div','fld'), pv;
   if(ed){ pv=function(){}; }
   else {
-    if(PF.notePreview){ fp.appendChild(el('div','l','Properties')); var pbox=el('div','props'); fp.appendChild(pbox); pv=function(){ PF.notePreview(n,pbox); }; }
-  else { fp.appendChild(el('div','l','In Obsidian, this becomes')); var pre=el('pre','pre num'); fp.appendChild(pre); pv=function(){ pre.textContent='Linear/'+fileName(n,{})+'\n'+noteText(n); }; }
+    if(PF.notePreview){ fp.appendChild(labWithGear('Properties')); var pbox=el('div','props'); fp.appendChild(pbox); pv=function(){ PF.notePreview(n,pbox); }; }
+  else { fp.appendChild(labWithGear('In Obsidian, this becomes')); var pre=el('pre','pre num'); fp.appendChild(pre); pv=function(){ pre.textContent='Linear/'+fileName(n,{})+'\n'+noteText(n); }; }
   p.appendChild(fp);
   }
   pv();
@@ -465,11 +465,7 @@ function itemPop(n,x,y,fresh){
   if(!fresh&&PF.openFile&&PF.hasFile(n.id)){ var of=el('button','','Open note');of.title='Open the note in a new tab';of.onclick=function(){ closePop(); PF.openFile(n.id); }; acts.appendChild(act(of,IC.open)); }
   p.appendChild(acts);
   var ac=null, acRow=null;
-  if(!fresh&&n.start){ ac=el('button','','Add to calendar…'); ac.title='Send a copy to Google, Outlook or Apple Calendar (one way, no sync)';
-    acRow=el('div','row acts calrow'); acRow.hidden=true;
-    [['Google',function(){ window.open(gcalUrl(n),'_blank','noopener'); }],['Outlook',function(){ window.open(outlookUrl(n),'_blank','noopener'); }],['Apple / other (.ics)',function(){ download(new Blob([icsFile([n])],{type:'text/calendar'}),clean(n.title)+'.ics'); toast('Open the .ics to add it to your calendar'); }]].forEach(function(o){ var b=el('button','act',o[0]); b.onclick=o[1]; acRow.appendChild(b); });
-    ac.onclick=function(){ acRow.hidden=!acRow.hidden; ac.setAttribute('aria-expanded',!acRow.hidden); };
-    acts.appendChild(ac); acts.after(acRow); }
+  /* Add to calendar (Google, Outlook, .ics) is switched off for now (Nov 29); gcalUrl, outlookUrl and icsFile stay in the core */
   IC.cal='<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/>';
   act(op,IC.open);
   if(!fresh){ act(du,IC.dup); if(sm)act(sm,IC.some); if(ac)act(ac,IC.cal); act(dl,IC.del); }
@@ -493,6 +489,11 @@ function rich(ta,src){
   ta.addEventListener('blur',show);
   show();
 }
+/* a small gear beside "Note" or "Properties": straight to the settings that decide which properties a note gets */
+function propsGear(){ var g=el('button','ghost icon gear');g.title='Note properties';g.setAttribute('aria-label','Note properties settings');
+  g.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+  g.onclick=function(e){ e.stopPropagation(); openSettings('export'); }; return g; }
+function labWithGear(t){ var r=el('div','l lgear'); r.appendChild(document.createTextNode(t)); r.appendChild(propsGear()); return r; }
 var setTab=null;
 function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear();};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
 var TABS=[['cats','Categories'],['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
@@ -506,13 +507,10 @@ function exportTab(p){
   top.appendChild(ex); top.appendChild(el('div','small','A Linear folder of Markdown notes for your vault, written the way you set below.')); if(PF.canExport)p.appendChild(top);
   else p.appendChild(el('div','small','How new notes are written in your vault’s '+PF.folder()+' folder. Notes you already have keep their names and places.'));
 
-  var preview=el('pre','pre num exprev');
-  function upd(){ save(); var out=[], seen={}, picks=[], kinds={};
-    S.notes.forEach(function(n){ var k=kindOf(n); if(!kinds[k]&&(n.title||'').trim()){kinds[k]=1;picks.push(n);} });
-    if(!picks.length)picks=[{id:'x',title:'Dentist',start:Y+'-03-14',category:(S.cats[0]||{}).id||''}];
-    picks.slice(0,3).forEach(function(n){ out.push('Linear/'+fileName(n,seen)+'\n'+noteText(n).split('\n## Plan')[0].trim()); });
-    if(e.ics)out.push('Linear.ics  (beside the Linear folder)');
-    preview.textContent=out.join('\n\n'); }
+  var preview=el('pre','pre num exprev'), exKind=S.set.exKind||'one';
+  var SAMPLE={one:{id:'x1',title:'Dentist',start:Y+'-03-14',category:(S.cats[0]||{}).id||''},span:{id:'x2',title:'Ski trip',start:Y+'-02-08',end:Y+'-02-13',category:(S.cats[0]||{}).id||''},some:{id:'x3',title:'Paint the porch',month:Y+'-06',category:(S.cats[0]||{}).id||''}};
+  function upd(){ save(); var n=S.notes.filter(function(x){ return kindOf(x)===exKind&&(x.title||'').trim(); })[0]||SAMPLE[exKind];
+    preview.textContent=(PF.canExport?'Linear':PF.folder())+'/'+(e.folders==='year'?tokens(n).year+'/':'')+fileName(n,{})+'\n'+noteText(n).split('\n## Plan')[0].trim(); }
   function custom(){ if(e.preset!=='custom'){ e.preset='custom'; segs.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='custom')}); } }
   function seg(opts,cur,on){ var r=el('div','row segrow'); opts.forEach(function(o){ var b=el('button',cur===o[0]?'on':'',o[1]); b.dataset.v=o[0]; b.onclick=function(){ on(o[0]); }; r.appendChild(b); }); return r; }
 
@@ -534,7 +532,7 @@ function exportTab(p){
     c.onchange=function(){ pr.on=c.checked; custom(); upd(); };
     var k=el('input');k.value=pr.key;k.placeholder='property';k.setAttribute('aria-label','Property name'+(d.key?' for '+d.key:''));k.oninput=function(){ pr.key=k.value; custom(); upd(); };
     r.appendChild(c); r.appendChild(k);
-    if(pr.id==='collections'||extra){ var w=el('div','row');w.style.gap='4px';w.style.flexWrap='nowrap';var v=el('input');v.value=pr.val||'';v.placeholder=extra?'value':'';v.setAttribute('aria-label',extra?'Value':'Collections');v.oninput=function(){ pr.val=v.value; custom(); upd(); }; w.appendChild(v);
+    if(pr.id==='collections'||pr.id==='up'||extra){ var w=el('div','row');w.style.gap='4px';w.style.flexWrap='nowrap';var v=el('input');v.value=pr.val||'';v.placeholder=extra?'value':'';v.setAttribute('aria-label',extra?'Value':pr.id==='up'?'Up':'Collections');if(pr.id==='up')v.title='{year} becomes the item’s year';v.oninput=function(){ pr.val=v.value; custom(); upd(); }; w.appendChild(v);
       if(extra){ var rm=closeBtn();rm.style.width='28px';rm.style.height='28px';rm.setAttribute('aria-label','Remove property');rm.onclick=function(){ e.props.splice(pi,1); save(); openSettings(); }; w.appendChild(rm); }
       r.appendChild(w); }
     else r.appendChild(el('span','small',d.hint||''));
@@ -572,13 +570,18 @@ function exportTab(p){
   fn.appendChild(el('div','small','Pieces you can use: {date} {start} {end} {month} {year} {title} {category}'));
   p.appendChild(fn);
 
-  /* folders and the calendar file */
-  var ff=el('div','fld');ff.appendChild(el('div','l','Folders'));
-  ff.appendChild(seg([['flat','All in Linear'],['year','By year']],e.folders==='year'?'year':'flat',function(v){e.folders=v;save();openSettings();}));
-  var il=el('label','chk');var ic=el('input');ic.type='checkbox';ic.checked=!!e.ics;ic.onchange=function(){e.ics=ic.checked;upd();};il.appendChild(ic);il.appendChild(document.createTextNode('Add Linear.ics beside the folder: every dated item, ready for Google, Apple or Outlook Calendar'));ff.appendChild(il);
+  /* where the notes go: the folder, shown as a path you can click to change (Obsidian), and an optional folder per year */
+  var ff=el('div','fld');ff.appendChild(el('div','l','Folder'));
+  var fr=el('div','row');fr.style.alignItems='center';fr.style.gap='10px';
+  if(PF.pickFolder){ var fb=el('button','pathbtn num',PF.folder());fb.title='Choose another folder';fb.onclick=function(){ PF.pickFolder(function(){ openSettings('export'); }); };fr.appendChild(fb); }
+  else fr.appendChild(el('span','num','Linear/'));
+  ff.appendChild(fr);
+  var yl=el('label','chk');var yc=el('input');yc.type='checkbox';yc.checked=e.folders==='year';yc.onchange=function(){ e.folders=yc.checked?'year':'flat'; upd(); };yl.appendChild(yc);yl.appendChild(document.createTextNode('A folder for each year inside it'));ff.appendChild(yl);
   p.appendChild(ff);
 
-  var fx=el('div','fld');fx.appendChild(el('div','l','Example'));fx.appendChild(preview);p.appendChild(fx);
+  var fx=el('div','fld');fx.appendChild(el('div','l','Example'));
+  fx.appendChild(seg([['one','Single date'],['span','Span'],['some','Sometime']],exKind,function(v){ exKind=S.set.exKind=v; fx.querySelectorAll('.segrow button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v);}); upd(); }));
+  fx.appendChild(preview);p.appendChild(fx);
   upd();
 }
 function dataTab(p){

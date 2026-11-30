@@ -46,6 +46,8 @@ var PF = { root: null, layer: null, themeEl: null, scroller: null, scrollEl: nul
      split of our own that isn't part of the workspace layout (the Hover Editor technique, as Maps of the Ideaverse does it). It floats
      over a slot in the panel rather than inside it, so the calendar's styles never reach Obsidian's editor */
   noteEditor: function (n, slot) { return edShow(n, slot); },
+  /* the folder new notes go to, picked from the vault's folders the way Obsidian's own settings do it */
+  pickFolder: function (done) { if (!PLUGIN || !obsidian.FuzzySuggestModal) return; new FolderPick(PLUGIN.app, function (path) { FOLDER = path; save(); if (VIEW) { readVault(PLUGIN.app).then(refresh); } if (done) done(); }).open(); },
   openFile: function (id) { var f = FILE[id] && PLUGIN.app.vault.getAbstractFileByPath(FILE[id]); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); },
   /* Auto: Play when Obsidian is light, LYT Mode when it is dark */
   themeName: function (t) { if (t === 'play' || t === 'paper' || t === 'dark') return t; return document.body.classList.contains('theme-dark') ? 'dark' : 'play'; } };
@@ -267,6 +269,12 @@ function untip(box, labels) {
 }
 function refresh() { if (!VIEW) return; renderCats(); renderYear(); if (typeof shapeSync === 'function') shapeSync(); }
 
+class FolderPick extends (obsidian.FuzzySuggestModal || class {}) {
+  constructor(app, cb) { super(app); this.cb = cb; this.setPlaceholder && this.setPlaceholder('Choose the folder for new notes'); }
+  getItems() { return this.app.vault.getAllLoadedFiles().filter(function (f) { return f.children && f.path && f.path !== '/'; }); }
+  getItemText(f) { return f.path; }
+  onChooseItem(f) { this.cb(f.path); }
+}
 class LinearCalendarView extends obsidian.ItemView {
   constructor(leaf, plugin) { super(leaf); this.plugin = plugin; this.timer = null; }
   getViewType() { return VIEW_TYPE; }

@@ -6,7 +6,7 @@
 .lytlc:not(#lytlc-x) input,.lytlc:not(#lytlc-x) textarea,.lytlc:not(#lytlc-x) select{height:auto;min-height:0;border-radius:0;box-shadow:none;font-weight:inherit;letter-spacing:normal}
 .lytlc:not(#lytlc-x) input:focus,.lytlc:not(#lytlc-x) textarea:focus,.lytlc:not(#lytlc-x) select:focus,.lytlc:not(#lytlc-x) input:hover,.lytlc:not(#lytlc-x) textarea:hover{box-shadow:none}
 .lytlc:not(#lytlc-x) input[type=checkbox]{width:auto;height:auto;padding:0;margin:3px 3px 3px 4px;border:0;background:none;-webkit-appearance:checkbox;appearance:auto}
-.lytlc:not(#lytlc-x) input[type=checkbox]:checked::after,.lytlc:not(#lytlc-x) input[type=checkbox]::before{content:none;display:none}
+.lytlc:not(#lytlc-x) input[type=checkbox]:checked::after{content:none;display:none}   /* Obsidian's own tick; the calendar draws its own with ::before */
 /* Obsidian pins the date picker's icon over the left edge of the field; put it back at the end of the field, where the web app has it */
 .lytlc:not(#lytlc-x) input[type=date]{position:static}
 .lytlc:not(#lytlc-x) input[type=date]::-webkit-calendar-picker-indicator{position:static;inset:auto;width:auto;height:auto;margin:0 0 0 6px;padding:0;opacity:.6;cursor:pointer}
@@ -261,6 +261,11 @@
 .lytlc:not(#lytlc-x) .setdd .prow.nrow{grid-template-columns:90px 1fr}
 .lytlc:not(#lytlc-x) .setdd .prow input:not([type=checkbox]),.lytlc:not(#lytlc-x) .setdd .pcrow textarea{padding:4px 7px;font-size:13px}
 .lytlc:not(#lytlc-x) .setdd .prow .small{line-height:1.25}
+.lytlc:not(#lytlc-x) .lgear{display:flex;align-items:center;gap:4px}
+.lytlc:not(#lytlc-x) .lgear .gear{width:22px;height:22px;color:var(--muted);opacity:.7}
+.lytlc:not(#lytlc-x) .lgear .gear:hover{opacity:1;color:var(--ink)}
+.lytlc:not(#lytlc-x) .pathbtn{background:none;border:0;padding:2px 0;font-size:14px;color:var(--ink);border-bottom:1.5px dotted var(--muted);cursor:pointer}
+.lytlc:not(#lytlc-x) .pathbtn:hover{border-bottom-color:var(--ink)}
 .lytlc:not(#lytlc-x) .setdd .pchk{-webkit-appearance:none;appearance:none;margin:0;width:16px;height:16px;border:1.5px solid var(--edge);background:var(--bg);display:inline-grid;place-content:center;cursor:pointer}
 .lytlc:not(#lytlc-x) .setdd .pchk:checked{background:var(--accent);border-color:var(--accent)}
 .lytlc:not(#lytlc-x) .setdd .pchk:checked::before{content:'';width:4px;height:8px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
