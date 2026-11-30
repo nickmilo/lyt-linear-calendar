@@ -443,9 +443,10 @@ function itemPop(n,x,y,fresh){
   nm.oninput=function(){n.title=nm.value;save();renderYear();};
   nm.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();closePop();}};
   p.appendChild(nm);
-  var cp=el('div','catpick');
+  var cp=el('div','catpick');   /* the category sits right under the name: you name a thing, say what kind it is, then act on it */
   S.cats.forEach(function(c){var b=el('button','chip'+(n.category===c.id?' on':''));b.dataset.cat=c.id;b.appendChild(mk(c.mark));b.appendChild(document.createTextNode(c.name));
     b.onclick=function(){n.category=n.category===c.id?'':c.id;if(n.category)S.lastCat=c.id;save();renderYear();cp.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x.dataset.cat===n.category);});};cp.appendChild(b);});
+  p.appendChild(cp);
   var acts=el('div','row acts');
   if(fresh){ var addb=el('button','primary');addb.appendChild(document.createTextNode('Add'));addb.appendChild(el('span','kbd','↵'));addb.style.display='flex';addb.style.gap='8px';addb.style.alignItems='center';addb.onclick=closePop;acts.appendChild(addb); }
   function act(b,ic){ b.classList.add('act'); var sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 24 24'); sv.setAttribute('aria-hidden','true'); sv.innerHTML=ic; b.insertBefore(sv,b.firstChild); return b; }
@@ -453,7 +454,7 @@ function itemPop(n,x,y,fresh){
     dup:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     some:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 16h4"/>',
     del:'<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>'};
-  var op=el('button','',fresh?'More…':'Open details');op.title='Dates, Plan and Reflection in a larger card';op.onclick=function(){ if(popEl)delete popEl.dataset.fresh; closePop();openNote(n.id);};
+  var op=el('button','','Expand');op.title='Open the larger card: dates, category and the note';op.onclick=function(){ if(popEl)delete popEl.dataset.fresh; closePop();openNote(n.id);};
   var du=el('button','','Duplicate');du.title=n.start?'A copy right after this one':'A copy in the same month';
   du.onclick=function(){ var cpy=JSON.parse(JSON.stringify(n)); cpy.id=uid(); if(n.start){ var len=n.end?diff(n.start,n.end):0; cpy.start=addDays(n.end||n.start,1); if(n.end)cpy.end=addDays(cpy.start,len); } S.notes.push(cpy); save(); toast('Duplicated '+(n.title||'Untitled')); closePop(); };
   var sm=null;
@@ -470,8 +471,8 @@ function itemPop(n,x,y,fresh){
     ac.onclick=function(){ acRow.hidden=!acRow.hidden; ac.setAttribute('aria-expanded',!acRow.hidden); };
     acts.appendChild(ac); acts.after(acRow); }
   IC.cal='<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/>';
-  if(!fresh){ act(op,IC.open); act(du,IC.dup); if(sm)act(sm,IC.some); if(ac)act(ac,IC.cal); act(dl,IC.del); }
-  cp.classList.add('sec'); p.appendChild(cp);
+  act(op,IC.open);
+  if(!fresh){ act(du,IC.dup); if(sm)act(sm,IC.some); if(ac)act(ac,IC.cal); act(dl,IC.del); }
   if(!fresh){ var dr=el('div','row sec');dr.appendChild(dl);p.appendChild(dr); }
   PF.layer.appendChild(p);popEl=p;
   p._id=n.id; p._t=Date.now();

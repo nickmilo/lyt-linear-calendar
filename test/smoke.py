@@ -117,7 +117,7 @@ with sync_playwright() as p:
   check('and the file name follows', cur and '2027-02-10' in cur[0])
   # edit the plan of a note that has other sections
   pg.locator('.seg', has_text='Dentist').first.click(); pg.wait_for_timeout(200)
-  pg.locator('.pop button', has_text='Open details').click(); pg.wait_for_timeout(200)
+  pg.locator('.pop button', has_text='Expand').click(); pg.wait_for_timeout(200)
   edit('#f-plan'); pg.fill('#f-plan','Bring forms and the card.'); pg.locator('#f-plan').blur(); settle()
   t=text('Calendar/Dentist.md') or ''
   check('editing the Plan writes only that section', 'Bring forms and the card.' in t and '## Notes\nKeep this.' in t and 'up: "[[Home]]"' in t)
@@ -131,7 +131,7 @@ with sync_playwright() as p:
   pg.evaluate("()=>{ var f=window.__F['Linear/2027-03-20 Ski trip.md']; f.text=f.text.replace('start: 2027-03-20','start: 2027-04-20').replace('end: 2027-03-24','end: 2027-04-24'); window.__fire('meta','changed',f); }"); settle(900)
   check('an edit in Obsidian redraws the calendar', pg.locator('.mrow[data-m="3"] .seg', has_text='Ski trip').count()>=1)
   # the item panel draws properties, not raw Markdown
-  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.get_by_text('Open details').click(); pg.wait_for_timeout(300)
+  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.locator('.pop button', has_text='Expand').click(); pg.wait_for_timeout(300)
   pk=pg.locator('aside .props .pk').all_text_contents()
   check('the item panel shows properties ('+', '.join(pk)+')', 'start' in pk and 'end' in pk and pg.locator('aside pre.pre').count()==0)
   pg.locator('aside .props').scroll_into_view_if_needed(); pg.screenshot(path='/tmp/props.png')
@@ -147,7 +147,7 @@ with sync_playwright() as p:
   check('the year note’s Intentions are written', 'Ship the plugin.' in t)
   pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
   # Plan renders as Markdown until you click into it
-  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.get_by_text('Open details').click(); pg.wait_for_timeout(300)
+  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.locator('.pop button', has_text='Expand').click(); pg.wait_for_timeout(300)
   edit('#f-plan'); pg.fill('#f-plan','Pack:\n- skis\n- boots'); pg.locator('#f-plan').blur(); pg.wait_for_timeout(200)
   check('Plan shows rendered once you leave it', pg.locator('aside .mdview li').count()==2 and pg.locator('#f-plan').is_hidden())
   pg.locator('aside .mdview').first.click(); pg.wait_for_timeout(100)
@@ -155,7 +155,7 @@ with sync_playwright() as p:
   pg.locator('#f-plan').blur(); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
   # with Obsidian's editor available, the note itself is edited in the panel
   pg.evaluate("window.__edOn=true")
-  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.get_by_text('Open details').click(); pg.wait_for_timeout(500)
+  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.locator('.pop button', has_text='Expand').click(); pg.wait_for_timeout(500)
   er=pg.evaluate("(()=>{ var h=document.querySelector('.lytlc-ed'), s=document.querySelector('aside .noteslot'); if(!h||!s)return null; var a=h.getBoundingClientRect(), b=s.getBoundingClientRect(); return [Math.round(a.left-b.left),Math.round(a.top-b.top),Math.round(a.width-b.width), !!document.querySelector('#f-plan'), window.__edFile]; })()")
   check('the note opens in an editor over its slot in the panel ('+str(er)+')', er is not None and abs(er[0])<=1 and abs(er[1])<=1 and abs(er[2])<=1 and not er[3] and er[4] and er[4].endswith('Ski trip.md'))
   pg.click('.lytlc-ed .fake-editor'); pg.wait_for_timeout(300)
