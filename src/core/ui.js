@@ -13,23 +13,21 @@ function printMenu(b){ if(pmenu){ closePrintMenu(); return; } closeYearMenu(); v
 function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', out='';
   function grad(c0,c1,x1,y1,x2,y2){ id++; defs+='<linearGradient id="pg'+id+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"><stop offset="0" stop-color="'+c0+'"/><stop offset="1" stop-color="'+c1+'"/></linearGradient>'; return 'url(#pg'+id+')'; }
   function paint(c0,c1,x1,y1,x2,y2){ return bw?'fill="#fff" stroke="#1f1d1e" stroke-width="1.4"':'fill="'+grad(c0,c1,x1,y1,x2,y2)+'"'; }
-  var L='fill="none" stroke="#1f1d1e" stroke-width="1"';
-  /* top: a half circle off the left edge with a line curving up off the page; a square and a circle on a line that runs off the right;
-     a circle off the top edge curving down to a triangle */
-  out+='<path d="M24,30 C44,20 46,8 46,-2" '+L+'/>';
-  out+='<circle cx="0" cy="36" r="17" '+paint('#6c2f90','#5aa9e6',1,0,0,1)+'/>';
-  out+='<path d="M600,34 L'+W+',34" '+L+'/>';
-  out+='<rect x="600" y="16" width="34" height="34" '+paint('#ffcf34','#ed3982',0,0,0,1)+'/>';
-  out+='<circle cx="672" cy="33" r="17" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
-  out+='<path d="M790,1 C850,1 872,22 872,50" '+L+'/>';
-  out+='<circle cx="776" cy="1" r="15" '+paint('#f58f6a','#ffcf34',0,0,0,1)+'/>';
-  out+='<polygon points="872,46 889,74 855,74" '+paint('#3fc6ee','#6c2f90',0,0,0,1)+'/>';
-  /* bottom: a line from the left edge into two circles (the byline's), a left-pointing triangle whose line curves off the bottom right */
-  var y=H-22; out+='<path d="M0,'+y+' L22,'+y+'" '+L+'/>';
-  out+='<circle cx="34" cy="'+y+'" r="12" '+paint('#7cd2f6','#03ae4b',0,0,1,1)+'/>';
-  out+='<circle cx="58" cy="'+y+'" r="12" '+paint('#ffcf34','#ed3982',0,1,1,0)+'/>';
-  out+='<path d="M'+(W-46)+','+(y-4)+' C'+(W-22)+','+(y-2)+' '+(W-8)+','+(y+8)+' '+W+','+(y+22)+'" '+L+'/>';
-  out+='<polygon points="'+(W-46)+','+(y-18)+' '+(W-46)+','+(y+10)+' '+(W-70)+','+(y-4)+'" '+paint('#5aa9e6','#6c2f90',1,0,0,0)+'/>';
+  var L='fill="none" stroke="#1f1d1e" stroke-width=".7"';
+  /* small, in the corners, so the calendar leads (Nick, Nov 30: the first pass said the shapes mattered more than the calendar) */
+  out+='<path d="M7,26 C14,22 15,14 15,-1" '+L+'/>';
+  out+='<circle cx="0" cy="30" r="8" '+paint('#6c2f90','#5aa9e6',1,0,0,1)+'/>';
+  out+='<path d="M'+(W-120)+',22 L'+W+',22" '+L+'/>';
+  out+='<rect x="'+(W-120)+'" y="15" width="14" height="14" '+paint('#ffcf34','#ed3982',0,0,0,1)+'/>';
+  out+='<circle cx="'+(W-90)+'" cy="22" r="7" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
+  out+='<path d="M'+(W-52)+',0 C'+(W-34)+',0 '+(W-28)+',10 '+(W-28)+',24" '+L+'/>';
+  out+='<circle cx="'+(W-58)+'" cy="0" r="6" '+paint('#f58f6a','#ffcf34',0,0,0,1)+'/>';
+  out+='<polygon points="'+(W-28)+',22 '+(W-21)+',34 '+(W-35)+',34" '+paint('#3fc6ee','#6c2f90',0,0,0,1)+'/>';
+  var y=H-14; out+='<path d="M0,'+y+' L10,'+y+'" '+L+'/>';
+  out+='<circle cx="16" cy="'+y+'" r="6" '+paint('#7cd2f6','#03ae4b',0,0,1,1)+'/>';
+  out+='<circle cx="28" cy="'+y+'" r="6" '+paint('#ffcf34','#ed3982',0,1,1,0)+'/>';
+  out+='<path d="M'+(W-20)+','+(y-2)+' C'+(W-10)+','+(y-1)+' '+(W-4)+','+(y+4)+' '+W+','+(y+12)+'" '+L+'/>';
+  out+='<polygon points="'+(W-20)+','+(y-9)+' '+(W-20)+','+(y+5)+' '+(W-32)+','+(y-2)+'" '+paint('#5aa9e6','#6c2f90',1,0,0,0)+'/>';
   return '<svg class="pr-cover" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+'</defs>'+out+'</svg>'; }
 function printYear(bw){
   var keep={scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=Y||S.year;
@@ -42,10 +40,10 @@ function printYear(bw){
   var P='@page{size:landscape;margin:8mm}html,body{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}'+
     '.pr-sheet{position:relative;width:'+W+'px;height:'+H+'px;overflow:hidden;background:#fff;color:#1f1d1e;--bg:#fff!important;--ink:#1f1d1e!important;--title:#1f1d1e!important;--muted:#6b6b6b!important;--faint:#9a9a9a!important;--line:#dedede!important;--edge:#cfcfcf!important;--band:#f6f6f6!important;--weekend:'+(bw?'#f3f3f3':'#f6f5f8')+'!important;--sel:transparent!important}'+
     '.pr-cover{position:absolute;left:0;top:0;pointer-events:none}'+
-    '.pr-head{position:absolute;left:0;top:6px;height:60px;display:flex;align-items:baseline;gap:14px;padding-left:40px}'+
-    '.pr-head b{font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1}.pr-head span{font-size:15px;font-weight:600;color:#555}'+
-    '.pr-body{position:absolute;left:0;right:0;top:84px;bottom:46px}.pr-body .year{min-width:0!important;width:100%;transform-origin:0 0}'+
-    '.pr-foot{position:absolute;left:78px;bottom:13px;display:flex;align-items:center;gap:18px;font-size:11px;color:#444}.pr-foot b{font-size:15px;font-weight:800;color:#1f1d1e;margin-right:6px}'+
+    '.pr-head{position:absolute;left:0;top:6px;height:40px;display:flex;align-items:baseline;gap:10px;padding-left:26px}'+
+    '.pr-head b{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1}.pr-head span{font-size:12px;font-weight:600;color:#666}'+
+    '.pr-body{position:absolute;left:0;right:0;top:46px;bottom:30px}.pr-body .year{min-width:0!important;width:100%;transform-origin:0 0}'+
+    '.pr-foot{position:absolute;left:42px;bottom:7px;display:flex;align-items:center;gap:14px;font-size:10px;color:#555}.pr-foot b{font-size:11px;font-weight:800;color:#1f1d1e;margin-right:4px}'+
     '.pr-foot .pr-li{display:inline-flex;align-items:center;gap:5px}.pr-foot .mk{width:10px;height:10px}'+
     '.pr-sheet .some .add,.pr-sheet .sfold .sar,.pr-sheet .yfold,.pr-sheet .plegend{display:none!important}.pr-sheet .sfold{pointer-events:none}'+
     '.pr-sheet .year,.pr-sheet .pr-body,.pr-sheet main{overflow:hidden!important;scrollbar-width:none}.pr-sheet ::-webkit-scrollbar{display:none}.pr-sheet .seg.old{opacity:1!important}.pr-sheet .day.today{background:transparent!important;font-weight:inherit}.pr-sheet .day.today .num{box-shadow:none!important;padding:0;margin:0}'+
