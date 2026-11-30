@@ -403,3 +403,19 @@ body.alt .lseg{cursor:copy}
 .morecats{position:absolute;z-index:30;display:flex;flex-wrap:wrap;gap:6px;max-width:220px;padding:8px;background:var(--bg);border:1px solid var(--edge);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .morecats[hidden]{display:none}
 .chip.more{border-style:dotted}
+
+/* the Year menu and the year at a glance (Nov 30) */
+.ymenu{position:fixed;z-index:45;display:flex;flex-direction:column;min-width:220px;padding:6px;background:var(--bg);border:1px solid var(--edge);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.ymenu .ymi{text-align:left;border:0;background:none;padding:7px 10px;font-size:14px;color:var(--ink)}
+.ymenu .ymi:hover,.ymenu .ymi:focus-visible{background:var(--band)}
+.ymenu .ymi.quiet{color:var(--muted);font-size:13px}
+.ymenu .ymi.link{text-decoration:underline dotted;text-underline-offset:3px}
+.gbar{display:grid;grid-template-columns:80px 1fr 96px;align-items:center;gap:8px;margin:4px 0}
+.gtrack{height:10px;background:var(--band);position:relative}
+.gfill{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.gbar.unknown .gfill{background:var(--muted)}
+.gname{font-weight:600}
+.gnum{font-size:12px;color:var(--muted);text-align:right}
+.gstr{max-height:220px;overflow:auto;font-size:13px}
+.gst{padding:2px 0}
+.gcat{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;margin:3px 0}

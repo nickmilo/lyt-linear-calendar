@@ -346,6 +346,59 @@ function openYear(){
   unanchor(); p.classList.add('open');renderYear();
 }
 
+
+/* ---------- the Year menu (Nov 30): the year note, the year at a glance, and one review note you pick per year ---------- */
+var ymenu=null;
+function closeYearMenu(){ if(ymenu){ ymenu.remove(); ymenu=null; $('yearNote').setAttribute('aria-expanded','false'); } }
+function yearMenu(){
+  if(ymenu){ closeYearMenu(); return; }
+  var b=$('yearNote'), r=b.getBoundingClientRect(), m=el('div','ymenu'); m.setAttribute('role','menu');
+  function item(label,fn,cls){ var x=el('button','ymi'+(cls?' '+cls:''),label); x.setAttribute('role','menuitem'); x.onclick=function(e){ e.stopPropagation(); closeYearMenu(); fn(); }; m.appendChild(x); return x; }
+  item(yearNote(Y),openYear);
+  item(Y+' at a glance',openGlance);
+  if(PF.pickNote){
+    var rv=(S.set.review||{})[Y];
+    if(rv){ item(rv.replace(/^.*\//,'').replace(/\.md$/,''),function(){ PF.openPath(rv); },'link'); item('Change review note…',pickReview,'quiet'); }
+    else item('Choose a review note for '+Y+'…',pickReview,'quiet');
+  }
+  m.style.left=Math.round(r.left)+'px'; m.style.top=Math.round(r.bottom+6)+'px';
+  PF.layer.appendChild(m); ymenu=m; b.setAttribute('aria-expanded','true');
+  var f=m.querySelector('button'); if(f)f.focus();
+}
+function pickReview(){ PF.pickNote(function(path){ S.set.review=S.set.review||{}; S.set.review[Y]=path; save(); toast('Review note for '+Y+' set'); }); }
+
+function openGlance(){
+  closeSettings(); dropEmpty(); pickedId=null; panelMode='glance'; $('panel').dataset.mode='glance'; $('panel').scrollTop=0;
+  $('yearNote').classList.add('on');
+  var p=$('panel'); p.textContent='';
+  var hd=el('div','ph'); hd.appendChild(el('h2','',Y+' at a glance')); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePanel; hd.appendChild(x); p.appendChild(hd);
+  var days=whereDays(Y), n=days.length, tally={}, unknown=0;
+  days.forEach(function(d){ if(d.place) tally[d.place]=(tally[d.place]||0)+1; else unknown++; });
+  var w=el('div','fld'); w.appendChild(el('div','l','Where you were'));
+  w.appendChild(el('div','small','From your flights: you are where you last landed, until a later Location note says otherwise.'));
+  var rows=Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; });
+  if(unknown) rows.push('');
+  rows.forEach(function(k){ var c=k?tally[k]:unknown, r=el('div','gbar'+(k?'':' unknown'));
+    r.appendChild(el('span','gname',k||'Not known')); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; t.appendChild(f); r.appendChild(t);
+    r.appendChild(el('span','gnum num',c+' d · '+Math.round(c/n*100)+'%')); w.appendChild(r); });
+  p.appendChild(w);
+  /* stretches: the same days, read as a list */
+  var st=el('div','fld'); st.appendChild(el('div','l','Stretches')); var ul=el('div','gstr');
+  var run=null; days.concat([{day:'',place:'\u0000'}]).forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; return; } if(run&&run.p){ var li=el('div','gst num'); var sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); }; li.textContent=sd(run.from)+(run.to!==run.from?' – '+sd(run.to):'')+'  ·  '+run.p; ul.appendChild(li); } run={p:d.place,from:d.day,to:d.day}; });
+  st.appendChild(ul); p.appendChild(st);
+  /* travel */
+  var legs=S.notes.filter(function(n){ return n.start&&n.start.slice(0,4)==String(Y)&&travelish(n)&&rt(n); });
+  var tdays={}; legs.forEach(function(n){ tdays[n.start]=1; });
+  var tv=el('div','fld'); tv.appendChild(el('div','l','Travel')); tv.appendChild(el('div','num',legs.length+' flights on '+Object.keys(tdays).length+' days')); p.appendChild(tv);
+  /* days per category */
+  var cd={}, ys=Y+'-01-01', ye=Y+'-12-31';
+  S.notes.forEach(function(n){ if(!n.start||!n.category)return; var a=n.start>ys?n.start:ys, b=(n.end||n.start)<ye?(n.end||n.start):ye; if(a>b)return;
+    var k=Math.round((Date.parse(b)-Date.parse(a))/864e5)+1; cd[n.category]=(cd[n.category]||0)+k; });
+  var cf=el('div','fld'); cf.appendChild(el('div','l','Days per category'));
+  S.cats.forEach(function(c){ if(!cd[c.id])return; var r=el('div','gcat'); r.appendChild(mk(c.mark)); r.appendChild(el('span','',c.name)); r.appendChild(el('span','gnum num',cd[c.id]+' d')); cf.appendChild(r); });
+  p.appendChild(cf);
+  unanchor(); p.classList.add('open'); renderYear();
+}
 /* ---------- settings ---------- */
 var openPick=null, pickNote=null, panelMode=null;
 function markGrid(c,onPick,noteKey){
@@ -888,6 +941,7 @@ ON(document,'pointerdown',function(e){
 });
 
 ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key==='Escape'&&mc){ e.stopImmediatePropagation(); e.preventDefault(); mc.remove(); } },true);
+ON(document,'pointerdown',function(e){ if(ymenu&&!(e.target.closest&&e.target.closest('.ymenu,#yearNote')))closeYearMenu(); },true);
 ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.morecats,.chip.more'))return; [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); },true);   /* a click elsewhere closes More… */
 ON(document,'pointerdown',function(e){ var mc=PF.root.querySelector('.mcal'); if(mc&&!e.target.closest('.mcal,.dbtn'))mc.remove(); },true);
 ON(document,'contextmenu',function(e){
@@ -912,7 +966,7 @@ ON(document,'pointerdown',function(e){
 /* Escape belongs to the calendar while you're in it (Nov 30): it closes what's open and goes no further,
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
-function escKey(){ var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+function escKey(){ if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;
@@ -929,7 +983,7 @@ ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||scrollBusy||drag||Date.now
   if(PF.sy()+PF.vh()>doc.scrollHeight-900){ SCR.to+=12; if(SCR.to-SCR.from>59){ var cut=yearRow(Math.floor(SCR.from/12)+1), h0=cut?cut.getBoundingClientRect().top:0; SCR.from+=12; renderYear(); var cut2=yearRow(Math.floor(SCR.from/12)); if(cut2)PF.scroller.scrollBy(0,cut2.getBoundingClientRect().top-h0); } else renderYear(); }
   else if(PF.sy()<600){ var first=PF.root.querySelector('.mrow'), t0=first?first.getBoundingClientRect().top:0, key=first?first.dataset.k:null; SCR.from-=12; if(SCR.to-SCR.from>59)SCR.to-=12; renderYear(); var again=key&&PF.root.querySelector('.mrow[data-k="'+key+'"]'); if(again)PF.scroller.scrollBy(0,again.getBoundingClientRect().top-t0); }
 }); },{passive:true});
-$('yearNote').onclick=function(){ if($('panel').classList.contains('open')&&!pickedId&&$('panel').querySelector('h2')&&$('panel').querySelector('h2').textContent.indexOf('Linear')>0)closePanel(); else openYear(); };
+$('yearNote').onclick=function(e){ e.stopPropagation(); yearMenu(); };
 if(!PF.canExport){ var xb=$('setbar').querySelector('[data-tab="export"]'); if(xb){ xb.title='Note properties'; xb.setAttribute('aria-label','Note properties'); } }
 ON($('setbar'),'click',function(e){ var b=e.target.closest('button'); if(!b)return; if($('setdd').classList.contains('open')&&setTab===b.dataset.tab)closeSettings(); else openSettings(b.dataset.tab); });
 $('settingsBtn').onclick=function(){ if($('setdd').classList.contains('open'))closeSettings(); else openSettings(); };

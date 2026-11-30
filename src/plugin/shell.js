@@ -48,6 +48,9 @@ var PF = { root: null, layer: null, themeEl: null, scroller: null, scrollEl: nul
   noteEditor: function (n, slot) { return edShow(n, slot); },
   /* the folder new notes go to, picked from the vault's folders the way Obsidian's own settings do it */
   pickFolder: function (done) { if (!PLUGIN || !obsidian.FuzzySuggestModal) return; new FolderPick(PLUGIN.app, function (path) { FOLDER = path; save(); if (VIEW) { readVault(PLUGIN.app).then(refresh); } if (done) done(); }).open(); },
+  /* the Year menu's review note: pick any note in the vault, open it in a tab */
+  pickNote: function (done) { if (!PLUGIN || !obsidian.FuzzySuggestModal) return; new NotePick(PLUGIN.app, done).open(); },
+  openPath: function (path) { var f = PLUGIN && PLUGIN.app.vault.getAbstractFileByPath(path); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); else if (PLUGIN) new obsidian.Notice('Can\u2019t find ' + path); },
   openFile: function (id) { var f = FILE[id] && PLUGIN.app.vault.getAbstractFileByPath(FILE[id]); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); },
   /* Auto: Play when Obsidian is light, LYT Mode when it is dark */
   themeName: function (t) { if (t === 'play' || t === 'paper' || t === 'dark') return t; return document.body.classList.contains('theme-dark') ? 'dark' : 'play'; } };
@@ -288,6 +291,12 @@ function untip(box, labels) {
 }
 function refresh() { if (!VIEW) return; renderCats(); renderYear(); if (typeof shapeSync === 'function') shapeSync(); }
 
+class NotePick extends (obsidian.FuzzySuggestModal || class {}) {
+  constructor(app, cb) { super(app); this.cb = cb; this.setPlaceholder && this.setPlaceholder('Choose the review note for this year'); }
+  getItems() { return this.app.vault.getMarkdownFiles(); }
+  getItemText(f) { return f.path; }
+  onChooseItem(f) { this.cb(f.path); }
+}
 class FolderPick extends (obsidian.FuzzySuggestModal || class {}) {
   constructor(app, cb) { super(app); this.cb = cb; this.setPlaceholder && this.setPlaceholder('Choose the folder for new notes'); }
   getItems() { return this.app.vault.getAllLoadedFiles().filter(function (f) { return f.children && f.path && f.path !== '/'; }); }

@@ -141,7 +141,7 @@ with sync_playwright() as p:
   check('settings tab reads Note properties, with Minimal, LYT Style and Custom', pg.locator('#setdd .sdh').text_content()=='Note properties' and all(pg.locator('#setdd button', has_text=x).count()>=1 for x in ['Minimal','LYT Style','Custom']))
   pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
   # year note
-  pg.click('#yearNote'); pg.wait_for_timeout(200)
+  pg.click('#yearNote'); pg.click('.ymenu .ymi >> nth=0'); pg.wait_for_timeout(200)
   edit('#y-intentions'); ta=pg.locator('#y-intentions'); ta.fill('Write the book. Ship the plugin.'); ta.blur(); settle()
   t=text('Linear/2027 Linear.md') or ''
   check('the year note’s Intentions are written', 'Ship the plugin.' in t)

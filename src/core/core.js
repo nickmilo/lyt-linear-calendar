@@ -52,6 +52,25 @@ function route(t){ var m=(t||'').match(/^\s*([^»>→–—«←<]{1,24}?)\s*(<-
 /* "NYC to HLN" counts as a leg too, but only for travel (a Travel category or a triangle mark), so "Talk to Sam" stays one line */
 function travelish(n){ var c=cat(n.category); return !!c&&(/^travel$/i.test((c.name||'').trim())||c.mark.split(' ')[0]==='t'); }
 function rt(n){ var r=route(n.title); if(r)return r; if(!travelish(n))return null; var m=(n.title||'').match(/^\s*([^»>→–—«←<]{1,24}?)\s+to\s+([^»>→–—«←<]{1,24}?)\s*$/i); return m?[m[1],m[2],'r']:null; }
+/* ---------- where was I (Nov 30): flights decide, Location notes fill in ----------
+   Every flight lands you at its destination; every Location note puts you in its place from its start.
+   Each day takes the most recent of those (a Location note wins a same-day tie: it names the place more
+   closely, Beyul rather than ASE), so a guessed Location note is corrected
+   by a later flight, and a drive or move after landing is told by a later Location note. */
+var PLACEOF={LAX:'LA',BUR:'LA',LGB:'LA',SNA:'LA',ONT:'LA',JFK:'NYC',LGA:'NYC',EWR:'NYC',HLN:'MT',BZN:'MT',GTF:'MT',MSO:'MT',FCA:'MT',BTM:'MT',BIL:'MT',Montana:'MT',BOI:'Boise'};
+function placeOf(x){ x=(x||'').replace(/\s*\(?\b(drive|driving|car|train|bus)\b\)?\s*$/i,'').trim(); return PLACEOF[x]||PLACEOF[x.toUpperCase()]||x; }
+function isLocation(n){ var c=cat(n.category); return !!c&&/locat|place|where/i.test(c.name||''); }
+function whereEvents(){ var ev=[];
+  S.notes.forEach(function(n){ if(!n.start)return;
+    var r=travelish(n)&&rt(n); if(r){ ev.push({d:n.start,p:placeOf(r[2]==='l'?r[0]:r[1]),k:0}); return; }
+    if(isLocation(n)&&(n.title||'').trim()) ev.push({d:n.start,p:placeOf(n.title),k:1}); });
+  return ev.sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:a.k-b.k; }); }
+/* one entry per day of year y: the place, or '' when nothing says */
+function whereDays(y){ var ev=whereEvents(), out=[], i=0, cur='', d=new Date(Date.UTC(y,0,1));
+  while(d.getUTCFullYear()===y){ var k=d.toISOString().slice(0,10);
+    while(i<ev.length&&ev[i].d<=k){ cur=ev[i].p; i++; }
+    out.push({day:k,place:cur}); d.setUTCDate(d.getUTCDate()+1); }
+  return out; }
 /* the arrow in the name sets the leg: NYC > HLN points up (out), NYC < HLN points down (back) */
 function legMark(n,m){ var k=m.split(' '), c=cat(n.category), leg=rt(n)&&n.start&&(!n.end||n.end===n.start)&&(k[0]==='t'||(c&&/^travel$/i.test((c.name||'').trim())));
   if(!leg)return mk(m); var e=mk('t '+k[k.length-1],null,true); e.classList.add(rt(n)[2]==='l'?'ret':'out'); return e; }
