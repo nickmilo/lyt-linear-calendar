@@ -519,11 +519,11 @@ body.alt .lseg{cursor:copy}
 .plrow{display:flex;align-items:center;gap:8px;margin:2px 0}.ply{width:36px;font-size:11px;color:var(--muted);text-align:right}
 .plbar{flex:1;display:flex;height:18px;background:var(--band)}.plbar.none{opacity:.4}
 .plseg{display:block;height:100%;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:700;color:#fff;padding:2px 4px;line-height:14px;text-shadow:0 0 2px rgba(0,0,0,.35)}
-.plleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px;color:var(--muted)}.plleg .pli{display:inline-flex;align-items:center;gap:6px}
+.plleg{position:relative;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px;color:var(--muted)}.plleg .pli{display:inline-flex;align-items:center;gap:6px}
 .plleg .psw{width:12px;height:12px;display:inline-block}
 .prvts{display:flex;align-items:center;gap:10px}.prvts input{flex:1;accent-color:var(--accent)}.prvtv{min-width:34px;font-weight:700;font-variant-numeric:tabular-nums}
 .prvpt{margin-top:4px}
-.expath{display:block;white-space:normal;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:inherit}
+.expath{display:block;white-space:normal;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:var(--font);font-size:13px;letter-spacing:0}
 .expath .exdir{color:var(--muted)}.expath .exsep{color:var(--faint);padding:0 5px}
 .expath .exfile{display:block;margin-top:3px;font-weight:700;color:var(--title);font-size:1.05em}.expath .exext{font-weight:400;color:var(--faint)}
 .year.livedv{padding:6px 0 30px}
@@ -534,3 +534,4 @@ body.alt .lseg{cursor:copy}
 .livedview .cats{display:none}
 .allcats{border:0;background:none;padding:3px 6px;margin:0 4px 0 -2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
 .allcats:hover{color:var(--ink);background:var(--band)}
+.plleg .pli{cursor:pointer;border-radius:0;padding:1px 3px}.plleg .pli:hover{background:var(--band);color:var(--ink)}

@@ -511,14 +511,14 @@
 .lytlc:not(#lytlc-x) .plbar{flex:1;display:flex;height:18px;background:var(--band)}
 .lytlc:not(#lytlc-x) .plbar.none{opacity:.4}
 .lytlc:not(#lytlc-x) .plseg{display:block;height:100%;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:700;color:#fff;padding:2px 4px;line-height:14px;text-shadow:0 0 2px rgba(0,0,0,.35)}
-.lytlc:not(#lytlc-x) .plleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px;color:var(--muted)}
+.lytlc:not(#lytlc-x) .plleg{position:relative;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px;color:var(--muted)}
 .lytlc:not(#lytlc-x) .plleg .pli{display:inline-flex;align-items:center;gap:6px}
 .lytlc:not(#lytlc-x) .plleg .psw{width:12px;height:12px;display:inline-block}
 .lytlc:not(#lytlc-x) .prvts{display:flex;align-items:center;gap:10px}
 .lytlc:not(#lytlc-x) .prvts input{flex:1;accent-color:var(--accent)}
 .lytlc:not(#lytlc-x) .prvtv{min-width:34px;font-weight:700;font-variant-numeric:tabular-nums}
 .lytlc:not(#lytlc-x) .prvpt{margin-top:4px}
-.lytlc:not(#lytlc-x) .expath{display:block;white-space:normal;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:inherit}
+.lytlc:not(#lytlc-x) .expath{display:block;white-space:normal;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:var(--font);font-size:13px;letter-spacing:0}
 .lytlc:not(#lytlc-x) .expath .exdir{color:var(--muted)}
 .lytlc:not(#lytlc-x) .expath .exsep{color:var(--faint);padding:0 5px}
 .lytlc:not(#lytlc-x) .expath .exfile{display:block;margin-top:3px;font-weight:700;color:var(--title);font-size:1.05em}
@@ -532,6 +532,8 @@
 .lytlc:not(#lytlc-x) .livedview .cats{display:none}
 .lytlc:not(#lytlc-x) .allcats{border:0;background:none;padding:3px 6px;margin:0 4px 0 -2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
 .lytlc:not(#lytlc-x) .allcats:hover{color:var(--ink);background:var(--band)}
+.lytlc:not(#lytlc-x) .plleg .pli{cursor:pointer;border-radius:0;padding:1px 3px}
+.lytlc:not(#lytlc-x) .plleg .pli:hover{background:var(--band);color:var(--ink)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
