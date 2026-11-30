@@ -125,7 +125,20 @@ var SCR=null;
 function monthsToDraw(){ if(!S.set.scroll){ SCR=null; var a=[]; for(var m=0;m<12;m++)a.push([Y,m]); return a; }
   if(!SCR)SCR={from:(S.year-1)*12,to:(S.year+1)*12+11};
   var a=[]; for(var i=SCR.from;i<=SCR.to;i++)a.push([Math.floor(i/12),i%12]); return a; }
-function renderYear(){
+/* ---------- holidays (Nov 30): a Holidays category, off by default and kept behind More…, with the standard
+   US holidays drawn for every year. They are drawn, not stored: no notes, nothing exported, nothing to click.
+   Your own notes in the Holidays category sit beside them. */
+function holCat(){ for(var i=0;i<S.cats.length;i++) if(/^holidays?$/i.test((S.cats[i].name||'').trim())) return S.cats[i]; return null; }
+function nthDow(y,m,dow,n){ var d=new Date(Date.UTC(y,m,1)); var off=(dow-d.getUTCDay()+7)%7; if(n>0) return new Date(Date.UTC(y,m,1+off+7*(n-1))); var last=new Date(Date.UTC(y,m+1,0)); return new Date(Date.UTC(y,m,last.getUTCDate()-((last.getUTCDay()-dow+7)%7))); }
+function holidays(y){ var iso=function(d){ return d.toISOString().slice(0,10); }, p=function(m,d){ return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'); };
+  return [['New Year’s Day',p(1,1)],['Memorial Day',iso(nthDow(y,4,1,-1))],['Independence Day',p(7,4)],['Labor Day',iso(nthDow(y,8,1,1))],['Thanksgiving',iso(nthDow(y,10,4,4))],['Christmas',p(12,25)]]; }
+function holidayNotes(){ var c=holCat(); if(!c) return []; var ys={}; monthsToDraw().forEach(function(mm){ ys[mm[0]]=1; });
+  var mine={}; S.notes.forEach(function(n){ if(n.category===c.id&&n.start) mine[n.start]=1; });
+  var out=[]; Object.keys(ys).forEach(function(y){ holidays(+y).forEach(function(h){ if(!mine[h[1]]) out.push({id:'hol-'+h[1],title:h[0],start:h[1],category:c.id,virtual:true}); }); });
+  return out; }
+function renderYear(){ if(S.set.view!=='life'&&(!S.set.scroll||Y==null))Y=S.year; var real=S.notes, hn=S.set.view==='life'?[]:holidayNotes(); if(!hn.length){ renderYear0(); return; }
+  S.notes=real.concat(hn); try{ renderYear0(); } finally{ S.notes=real; } }
+function renderYear0(){
   if(S.set.view==='life'){ renderLife(); return; }
   $('year').classList.remove('life');
   hovDate=null; hovId=null;

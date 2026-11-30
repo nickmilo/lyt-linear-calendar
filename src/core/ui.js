@@ -22,9 +22,11 @@ function applySet(){
    under it. The chips keep their own clicks; one that is chosen (or Cmd-clicked) is promoted to the visible row */
 var MAXCATS=7;
 function catsOverflow(box,chips,keep){
-  if(chips.length<=MAXCATS) return;
-  var vis=chips.slice(0,MAXCATS), rest=chips.slice(MAXCATS);
-  rest.slice().forEach(function(c){ if(keep&&keep(c)){ var last=vis.pop(); rest.splice(rest.indexOf(c),1); rest.push(last); vis.push(c); } });
+  var hc=holCat(), always=chips.filter(function(c){ return hc&&c.dataset.cat===hc.id&&!(keep&&keep(c)); });   /* Holidays always waits behind More… */
+  var main=chips.filter(function(c){ return always.indexOf(c)<0; });
+  if(main.length<=MAXCATS&&!always.length) return;
+  var vis=main.slice(0,MAXCATS), rest=main.slice(MAXCATS).concat(always);
+  rest.slice().forEach(function(c){ if(keep&&keep(c)&&always.indexOf(c)<0&&vis.length>=MAXCATS){ var last=vis.pop(); rest.splice(rest.indexOf(c),1); rest.push(last); vis.push(c); } });
   rest.sort(function(a,b){ return chips.indexOf(a)-chips.indexOf(b); });
   var more=el('button','chip more','More…'); more.setAttribute('aria-haspopup','true'); more.setAttribute('aria-expanded','false');
   var pop=el('div','morecats'); pop.hidden=true; pop.setAttribute('role','group'); pop.setAttribute('aria-label','More categories');
@@ -773,7 +775,9 @@ function setHdr(){ var hb=PF.root.querySelector('header').getBoundingClientRect(
 function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); if(nw)$('year').style.setProperty('--ho',Math.max(0,(nw.getBoundingClientRect().width/2-5.5))+'px'); }
 
 /* ---------- start: wire the interface to the page (the platform calls this once its markup is in place) ---------- */
-function initUI(){
+/* the Holidays category arrives once, switched off (Nov 30) */
+function ensureHolidays(){ if(S.set.holAdded) return; S.set.holAdded=true; if(!holCat()){ S.cats.push({id:'hol',name:'Holidays',mark:'c m'}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
+function initUI(){ ensureHolidays();
 ON(document,'pointerdown',function(e){ LASTPT={x:e.clientX,y:e.clientY}; },true);
 ON(window,'resize',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); });
 ON(PF.scroller||window,'scroll',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); },{passive:true});
