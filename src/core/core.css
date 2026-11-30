@@ -486,5 +486,6 @@ body.alt .lseg{cursor:copy}
 .qhelp{width:16px;height:16px;border:1px solid var(--faint);border-radius:50%;background:none;color:var(--muted);font-size:10px;font-weight:700;line-height:14px;padding:0;margin-left:4px;vertical-align:1px;cursor:pointer}
 .qhelp:hover,.qhelp[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
 .qtext{margin:2px 0 6px}
-.effsug .esnew{border-top:1px solid var(--line)}
+.effsug .esnew{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
 .effsug .esnew .en{color:var(--muted)}
+#year,#year *{overflow-anchor:none}   /* the calendar keeps its own place when years load; the browser's anchoring fights it */

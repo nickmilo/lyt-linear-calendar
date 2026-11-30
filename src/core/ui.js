@@ -585,12 +585,12 @@ function itemPop(n,x,y,fresh,ar){
     ein.placeholder=(n.effort&&n.effort.length)?'add another…':'none · type a name'; }
   function addEff(v){ v=(v||'').replace(/^\[\[|\]\]$/g,'').trim(); if(!v)return; n.effort=(n.effort||[]).filter(function(y){return y!==v}).concat([v]); ein.value=''; hideSug(); save(); renderYear(); renderCats(); drawEff(); ein.focus(); }
   function hideSug(){ sug.textContent=''; sugL=[]; sugI=-1; effSugClose=null; }
-  function markSug(){ [].forEach.call(sug.children,function(x,i){ x.classList.toggle('on',i===sugI); }); }
+  function markSug(){ [].forEach.call(sug.querySelectorAll('.esi:not(.esnew)'),function(x,i){ x.classList.toggle('on',i===sugI); }); }
   function showSug(){ var q=ein.value.trim(); sugL=q?effortSuggest(q,n.effort||[]):[]; sug.textContent=''; sugI=sugL.length?0:-1;
     sugL.forEach(function(x,i){ var r=el('div','esi'); r.appendChild(el('span','en',x.name)); if(x.where)r.appendChild(el('span','ew',x.where));
       r.onmousedown=function(e){ e.preventDefault(); addEff(x.name); }; r.onmouseenter=function(){ sugI=i; markSug(); }; sug.appendChild(r); });
     if(q&&!sugL.some(function(x){ return x.name.toLowerCase()===q.toLowerCase(); })){ var nw=el('div','esi esnew'); nw.appendChild(el('span','en','Add \u201c'+q+'\u201d')); nw.appendChild(el('span','ew','\u21e7\u21b5'));
-      nw.title='A new effort with just this name; no note is made'; nw.onmousedown=function(e){ e.preventDefault(); addEff(q); }; sug.appendChild(nw); }
+      nw.title='A new effort with just this name; no note is made'; nw.onmousedown=function(e){ e.preventDefault(); addEff(q); }; sug.insertBefore(nw,sug.firstChild); }   /* first, so it's in sight without scrolling */
     markSug(); effSugClose=sug.children.length?hideSug:null; }
   ein.oninput=showSug; ein.onblur=function(){ setTimeout(function(){ if(document.activeElement!==ein)hideSug(); },120); };
   ein.onkeydown=function(e){
@@ -1098,11 +1098,17 @@ function yearPick(){
 ON(document,'pointerdown',function(e){ if(ypick&&!(e.target.closest&&e.target.closest('.ypick,#ylab')))closeYearPick(); },true);
 $('prev').onclick=function(){ goYear(Y-1,true); };
 $('next').onclick=function(){ goYear(Y+1,true); };
+/* more years load only while you're the one scrolling (wheel, trackpad, keys, the scroll bar), so nothing can keep loading
+   and scrolling on its own (Nov 30: a runaway downward scroll in Obsidian) */
+var userScrollT=0; function userScrolled(){ userScrollT=Date.now(); }
+['wheel','touchmove','keydown'].forEach(function(t){ ON(PF.scrollEl,t,userScrolled,{passive:true}); });
+ON(PF.scrollEl,'pointerdown',userScrolled,{passive:true}); ON(PF.scrollEl,'pointermove',function(e){ if(e.buttons)userScrolled(); },{passive:true});
+ON(window,'blur',function(){ var D=chipDrag; if(D&&D.el){ chipDrag={}; PF.root.classList.remove('moving'); D.el.classList.remove('lifting'); D.el.style.transform=''; if(D.on){ renderCats(); } } });
 ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||scrollBusy||drag||Date.now()<holdScroll)return; scrollBusy=true; requestAnimationFrame(function(){ scrollBusy=false;
   var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0, rows=PF.root.querySelectorAll('.mrow:not(.h2)'), top=null;
   for(var i=0;i<rows.length;i++){ if(rows[i].getBoundingClientRect().bottom>hdr+40){ top=rows[i]; break; } }
   if(top&&+top.dataset.y!==Y){ Y=+top.dataset.y; S.year=Y; $('ylab').textContent=Y; save(); }
-  var doc=PF.themeEl;
+  var doc=PF.themeEl; if(Date.now()-userScrollT>1500)return;
   if(PF.sy()+PF.vh()>doc.scrollHeight-900){ SCR.to+=12; if(SCR.to-SCR.from>59){ var cut=yearRow(Math.floor(SCR.from/12)+1), h0=cut?cut.getBoundingClientRect().top:0; SCR.from+=12; renderYear(); var cut2=yearRow(Math.floor(SCR.from/12)); if(cut2)PF.scroller.scrollBy(0,cut2.getBoundingClientRect().top-h0); } else renderYear(); }
   else if(PF.sy()<600){ var first=PF.root.querySelector('.mrow'), t0=first?first.getBoundingClientRect().top:0, key=first?first.dataset.k:null; SCR.from-=12; if(SCR.to-SCR.from>59)SCR.to-=12; renderYear(); var again=key&&PF.root.querySelector('.mrow[data-k="'+key+'"]'); if(again)PF.scroller.scrollBy(0,again.getBoundingClientRect().top-t0); }
 }); },{passive:true});

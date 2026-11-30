@@ -19,3 +19,5 @@
 .lytlc-ed .view-content{padding:0}
 
 .lytlc-pick-dir{color:var(--text-muted);font-size:var(--font-ui-smaller)}
+
+.lytlc{overflow-anchor:none}
