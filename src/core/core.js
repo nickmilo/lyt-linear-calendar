@@ -33,7 +33,7 @@ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function cat(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return S.cats[i];return null}
 /* single days can be marked a landmark (peak), milestone (flag) or occasion (gift), drawn in their category's gradient (Nov 30) */
-var KINDS={landmark:{shape:'peak',name:'Landmark'},milestone:{shape:'flag',name:'Milestone'},occasion:{shape:'gift',name:'Occasion'}};
+var KINDS={landmark:{shape:'peak',name:'Landmark'},milestone:{shape:'spark',name:'Milestone'},occasion:{shape:'gift',name:'Occasion'}};
 function dayKind(n){ if(!n.start||(n.end&&n.end!==n.start))return null; for(var k in KINDS)if(n[k])return k; return null; }
 function markOf(n){var c=cat(n.category), m=c?c.mark:'none'; var kd=dayKind(n); if(kd){ var k=mcol(m.split(' ').pop()); return KINDS[kd].shape+' '+(MKG[k]?k:'g'); } return m}   /* a landmark day draws as a peak in its category's gradient (Nov 30) */
 /* marks are inline SVG (Obsidian's lint rules out clip-path): shape from the first token, gradient from the last */
@@ -54,10 +54,8 @@ function mk(m,extra,leg){ var NS='http://www.w3.org/2000/svg', k=(m||'none').spl
     [['rect',{x:12,y:44,width:76,height:54}],['rect',{x:6,y:30,width:88,height:18}],['path',{d:'M50 30C40 6 18 12 28 28C34 34 50 30 50 30ZM50 30C60 6 82 12 72 28C66 34 50 30 50 30Z'}]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkshape'); e.setAttribute('fill',fillv); sv.appendChild(e); });
     [['rect',{x:44,y:30,width:12,height:68}],['rect',{x:12,y:48,width:76,height:6}]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkcap'); e.setAttribute('fill','#fff'); sv.appendChild(e); });
     return sv; }
-  if(shape==='flag'){   /* milestone (Nov 30): a shorter triangle with a flag on top */
-    var tr=document.createElementNS(NS,'polygon'); tr.setAttribute('points','50,40 96,98 4,98'); tr.setAttribute('class','mkshape'); if(MKG[col])tr.setAttribute('fill','url(#lc-gv-'+col+')'); sv.appendChild(tr);
-    var pole=document.createElementNS(NS,'path'); pole.setAttribute('d','M50 42V3'); pole.setAttribute('class','mkpole'); pole.setAttribute('stroke','currentColor'); pole.setAttribute('stroke-width','7'); pole.setAttribute('stroke-linecap','round'); sv.appendChild(pole);
-    var fl=document.createElementNS(NS,'polygon'); fl.setAttribute('points','53,3 90,13 53,24'); fl.setAttribute('class','mkshape'); if(MKG[col])fl.setAttribute('fill','url(#lc-g-'+col+')'); sv.appendChild(fl); return sv; }
+  if(shape==='flag'||shape==='spark'){   /* milestone (Nick, Nov 30: the sparkle): a four-point star; old flag marks draw as it too */
+    var sp=document.createElementNS(NS,'path'); sp.setAttribute('d','M50 3C55 38 62 45 97 50C62 55 55 62 50 97C45 62 38 55 3 50C38 45 45 38 50 3Z'); sp.setAttribute('class','mkshape'); if(MKG[col])sp.setAttribute('fill','url(#lc-g-'+col+')'); sv.appendChild(sp); return sv; }
   if(shape==='peak'){ var mt=document.createElementNS(NS,'polygon'); mt.setAttribute('points','50,2 98,98 2,98'); mt.setAttribute('class','mkshape'); if(MKG[col])mt.setAttribute('fill','url(#lc-gv-'+col+')'); sv.appendChild(mt);
     var cap=document.createElementNS(NS,'polygon'); cap.setAttribute('points','50,26 67,61 59,55 50,64 41,54 33,61');   /* inside the peak, so a rim of the gradient outlines the white on a white page */ cap.setAttribute('class','mkcap'); cap.setAttribute('fill','#fff'); sv.appendChild(cap); return sv; }
   var sh=shape==='c'?document.createElementNS(NS,'circle'):shape==='t'?document.createElementNS(NS,'polygon'):document.createElementNS(NS,'rect');
@@ -438,7 +436,7 @@ function icsEvent(n){ var d=calDates(n), now=new Date().toISOString().replace(/[
   var c=cat(n.category); if(c)L.push('CATEGORIES:'+icsEsc(c.name)); if(calText(n))L.push('DESCRIPTION:'+icsEsc(calText(n))); L.push('END:VEVENT'); return L; }
 function icsFile(list){ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LYT Linear Calendar//EN','CALSCALE:GREGORIAN']; list.forEach(function(n){ L=L.concat(icsEvent(n)); }); L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n'; }
 var MKNAME={v:'violet to blue',m:'magenta to yellow',g:'green to sky blue',p:'amethyst to violet',y:'gold with purple',cy:'cyan with pink',pk:'pink with cyan',ct:'Citrus',ik:'Ink',xo:'X\u2019s and O\u2019s',to:'terracotta and ochre',rp:'pink',rc:'CyberCyan',ry:'warm yellow',pe:'Poison dart frog'};
-function markName(m){var k=m.split(' ');var c2=mcol(k[k.length-1]);var xo=c2==='xo';var sh=k[0]==='c'?(xo?'O':'Circle'):k[0]==='t'?'Triangle':k[0]==='peak'?'Peak':k[0]==='flag'?'Flag':k[0]==='gift'?'Gift':(xo?'X':'Square');return sh+', '+(MKNAME[c2]||'green to sky blue')}
+function markName(m){var k=m.split(' ');var c2=mcol(k[k.length-1]);var xo=c2==='xo';var sh=k[0]==='c'?(xo?'O':'Circle'):k[0]==='t'?'Triangle':k[0]==='peak'?'Peak':k[0]==='flag'||k[0]==='spark'?'Sparkle':k[0]==='gift'?'Gift':(xo?'X':'Square');return sh+', '+(MKNAME[c2]||'green to sky blue')}
 /* ---------- Markdown ---------- */
 /* ---------- export format: properties, file names, folders (Settings → Export) ---------- */
 /* the year note: "2026 Linear Calendar" (older exports used "2026 Linear", which still reads back) */
