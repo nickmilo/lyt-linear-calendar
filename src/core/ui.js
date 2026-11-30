@@ -25,13 +25,18 @@ function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', 
   out+='<path d="M'+(W-20)+','+(y-2)+' C'+(W-12)+','+(y-1)+' '+(W-8)+','+(y+2)+' '+(W-6)+','+(y+8)+'" '+L+'/>';
   out+='<polygon points="'+(W-20)+','+(y-9)+' '+(W-20)+','+(y+5)+' '+(W-32)+','+(y-2)+'" '+paint('#5aa9e6','#6c2f90',1,0,0,0)+'/>';
   return '<svg class="pr-cover" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+'</defs>'+out+'</svg>'; }
+/* the calendar's own styles for the print frame. In Obsidian only ours and our fonts: the app's own styles, copied into a bare page, left the preview blank (Nov 30) */
+function printCss(){ var all=[].slice.call(document.querySelectorAll('style,link[rel="stylesheet"]'));
+  if(PF.root===document.body)return all.map(function(x){ return x.outerHTML; }).join('');
+  var ours=all.filter(function(x){ return x.id==='lytlc-fonts'||(x.tagName==='STYLE'&&x.textContent.indexOf('lytlc')>=0)||(x.tagName==='LINK'&&/lyt-linear-calendar/.test(x.href||'')); });
+  return (ours.length>1?ours:all).map(function(x){ return x.outerHTML; }).join(''); }
 /* the sheet as a page of its own; o: {bw, blank, shapes, year, paper} */
 function printDoc(o){ var bw=!!o.bw;
   var keep={sy:PF.sy(),y:Y,scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=o.year;
   S.set.scroll=false; S.set.half=false; S.set.places=false; S.set.view='year'; S.set.condensed=false; S.year=y; Y=y;
   var html; try{ renderYear(); var cl=$('year').cloneNode(true); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); html=cl.outerHTML; }
   finally{ S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=keep.y; holdScroll=Date.now()+600; renderYear(); PF.scroller.scrollTo(0,keep.sy); }
-  var A4=o.paper==='a4', W=A4?1050:990, H=A4?715:730, css=[].map.call(document.querySelectorAll('style,link[rel="stylesheet"]'),function(x){ return x.outerHTML; }).join('');
+  var A4=o.paper==='a4', W=A4?1050:990, H=A4?715:730, css=printCss();
   var defs=document.getElementById('lc-mkdefs'), root=PF.root, te=PF.themeEl;
   var legend=o.blank?'':S.cats.filter(function(c){ return S.hidden.indexOf(c.id)<0&&!c.more; }).map(function(c){ return '<span class="pr-li">'+mk(c.mark).outerHTML+esc(c.name)+'</span>'; }).join('');
   var P='@page{size:'+(A4?'A4':'letter')+' landscape;margin:8mm}html,body{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}'+
@@ -66,7 +71,8 @@ function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.
   var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=document.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
   stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
   v.onclick=function(e){ if(e.target===v)closePrint(); };
-  function draw(){ var D=printDoc(O); f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
+  function draw(){ try{ draw0(); }catch(e){ console.error(e); toast('Preview failed: '+(e&&e.message||e)); } }
+  function draw0(){ var D=printDoc(O); f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
     var k=Math.min((stage.clientWidth-24)/D.W,(stage.clientHeight-24)/D.H); f.style.transform='scale('+k+')'; f.style.margin=((stage.clientHeight-D.H*k)/2)+'px 0 0 '+((stage.clientWidth-D.W*k)/2)+'px';
     S.set.print={bw:O.bw,blank:O.blank,shapes:O.shapes,paper:O.paper}; }
   function group(label,opts,key){ var g=el('div','prvg'); g.appendChild(el('div','l',label)); var r=el('div','segrow');
