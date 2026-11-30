@@ -126,8 +126,22 @@ function readCats(text) {
     var mk = c[1].replace(/`/g, '').trim(); if (!c[0] || !mk) return; out.push({ name: c[0], mark: mk }); });
   return out;
 }
+/* the categories note, found by name wherever it sits (Nov 30): each device keeps its own folder setting, so a
+   laptop still set to an older folder would otherwise never see it. With more than one, the one whose folder holds
+   the most notes wins (a stray copy a device wrote into an empty folder loses), then the newest; and the calendar
+   adopts that note's folder, so every device writes to the same place */
+function findCatsNote(app) {
+  var md = app.vault.getMarkdownFiles(), all = md.filter(function (f) { return f.name === CATS_NOTE; });
+  if (!all.length) return null;
+  var dirOf = function (f) { return f.parent && f.parent.path && f.parent.path !== '/' ? f.parent.path : ''; };
+  var held = function (f) { var d = dirOf(f) + '/'; return md.filter(function (g) { return g.path.indexOf(d) === 0; }).length; };
+  all.sort(function (x, y) { return (held(y) - held(x)) || ((y.stat && y.stat.mtime || 0) - (x.stat && x.stat.mtime || 0)); });
+  var f = all[0], dir = dirOf(f);
+  if (dir && dir !== FOLDER) { FOLDER = dir; save(); }
+  return f;
+}
 async function readCatsNote(app) {
-  var f = app.vault.getAbstractFileByPath(catsPath()); if (!f) return;
+  var f = findCatsNote(app); if (!f) return;
   var list; try { list = readCats(await app.vault.cachedRead(f)); } catch (e) { return; }
   if (!list.length) return;
   var next = list.map(function (c) { var old = S.cats.filter(function (k) { return k.name.toLowerCase() === c.name.toLowerCase(); })[0]; return { id: old ? old.id : uid(), name: c.name, mark: c.mark }; });

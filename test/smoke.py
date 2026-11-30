@@ -21,7 +21,7 @@ function yamlParse(s){ var o={},last=null; s.split('\n').forEach(function(l){ va
   var m=l.match(/^([^:\s][^:]*):\s*(.*)$/); if(!m)return; last=m[1]; var v=m[2].trim(); if(v==='')o[last]=null; else { if(/^"/.test(v)){try{v=JSON.parse(v)}catch(e){}} else if(v==='true')v=true; o[last]=v; } }); return o; }
 function yamlOut(o){ return Object.keys(o).map(function(k){ var v=o[k]; if(Array.isArray(v))return k+':\n'+v.map(function(x){return '  - '+JSON.stringify(x)}).join('\n'); if(v==null)return k+':'; if(typeof v==='string'&&/^\[\[|[:#]/.test(v))return k+': '+JSON.stringify(v); return k+': '+v; }).join('\n'); }
 function fmOf(t){ var m=t.match(/^---\n([\s\S]*?)\n---\n?/); return m?yamlParse(m[1]):null; }
-function mkf(p,t){ var b=p.split('/').pop(); F[p]={path:p,basename:b.replace(/\.md$/,''),extension:'md',name:b,text:t}; return F[p]; }
+function mkf(p,t){ var b=p.split('/').pop(); F[p]={path:p,basename:b.replace(/\.md$/,''),extension:'md',name:b,text:t,parent:{path:p.split('/').slice(0,-1).join('/')||'/'},stat:{mtime:Date.now()}}; return F[p]; } window.__mkf=mkf;
 Object.keys(window.__files).forEach(function(p){ mkf(p,window.__files[p]); });
 var H={}; function on(n){ return function(ev,fn){ (H[n+':'+ev]=H[n+':'+ev]||[]).push(fn); return {}; }; }
 window.__fire=function(n,ev,a,b){ (H[n+':'+ev]||[]).forEach(function(f){f(a,b);}); };
@@ -176,6 +176,12 @@ with sync_playwright() as p:
   pg.evaluate("window.__inactive=false")
   check('Life Trends thread read from its file', pg.evaluate("Object.keys(window.__F).some(p=>p.indexOf('Trends/Work/LYT')>0)") and not any('Trends' in l for l in log()))
   pg.screenshot(path=str(R/'test/smoke-light.png'))
+  # a stray copy of the categories note that another device wrote into an empty folder is ignored,
+  # even though it's newer (Nov 30): the copy beside the calendar's notes wins
+  before=[c['mark'] for c in pg.evaluate("()=>(window.__saved||{}).cats||[]") if c['name']=='Travel']
+  pg.evaluate("()=>{ var t=window.__F['Linear/Linear Calendar categories.md'].text.replace(/\\| Travel \\| `[^`]*`/,'| Travel | `t rc`'); var f=window.__mkf('Stray/Linear Calendar categories.md',t); f.stat.mtime=Date.now()+60000; window.__fire('meta','changed',f); }"); settle(1200)
+  sv=pg.evaluate("()=>window.__saved||{}")
+  check('a stray categories note in an empty folder is ignored', sv.get('folder','Linear')=='Linear' and not any(c['name']=='Travel' and c['mark']=='t rc' for c in sv.get('cats',[])))
   # Escape closes the small card and goes no further, so Obsidian can't also take it and switch tabs (Nov 30)
   if pg.locator('aside.open').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
   pg.evaluate("()=>{ window.__esc=0; document.addEventListener('keydown',function(e){ if(e.key==='Escape')window.__esc++; }); }")
