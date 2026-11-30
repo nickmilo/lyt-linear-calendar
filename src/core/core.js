@@ -243,7 +243,7 @@ function placeColors(){ var root=$('year'), on=!!PF.advanced&&!!S.set.places&&S.
   root.classList.toggle('places',on&&has); placeLegend.k=null;
   if(!on||!has){ placeLegend(); return; } var order=placeOrder(), keys=placeKeys(order), map=placeDays();
   root.querySelectorAll('.day[data-date]').forEach(function(c){ var w=map[c.dataset.date]; if(!w||!w.place)return; var k=keys[w.place];
-    c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=placeBg(k,45); c.classList.add('placed'); c.dataset.place=w.place; c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; });
+    c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=placeBg(k,S.set.placeTint||45); c.classList.add('placed'); c.dataset.place=w.place; c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; });
   placeLegend(); }
 /* the legend sits in the categories bar, so it stays in sight; with scrolling months it names only the places in the months on screen */
 function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.contains('places'), old=bar.querySelector('.plegend');

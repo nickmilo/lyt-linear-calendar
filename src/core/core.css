@@ -561,3 +561,7 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .catstate .alb.on{color:var(--bg);background:var(--ink)}
 .seg[style*='--lc'] .bar i{background:var(--lc);height:2px}
 .seg.hov[style*='--lc'] .bar i,.seg.picked[style*='--lc'] .bar i{height:3px}
+.advsec{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.advhd{display:flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0;font:inherit;font-size:14px;font-weight:800;color:var(--title);cursor:pointer}
+.advhd .chev{flex:none}
+.advrow{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:13px}.advrow input{flex:1;accent-color:var(--accent)}.advv{min-width:38px;text-align:right}

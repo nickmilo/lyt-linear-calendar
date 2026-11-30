@@ -980,6 +980,13 @@ function openSettings(tab){
   var fv=el('div','fld');fv.appendChild(el('div','l','View'));
   [['scroll','Activate scrolling months'],['lineColor','Turn on colorful span lines'],['condensed','Condense events to a single line'],['weekends','Shade the weekends'],['past','Fade past events'],['noNames','Hide all names (marks and lines only)'],['effTagsOff','Hide effort tags']].forEach(CHK(fv));
   p.appendChild(fv);
+  /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
+  if(PF.advanced){ var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
+    ah.innerHTML=chev(S.set.advOpen?'d':'r')+'<span>Advanced</span>'; ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
+    if(S.set.advOpen){ var pr=el('label','advrow'); pr.appendChild(el('span','','Places color strength')); var rg=document.createElement('input'); rg.type='range'; rg.min='10'; rg.max='90'; rg.step='5'; rg.value=String(S.set.placeTint||45);
+      var rv=el('span','num advv',(S.set.placeTint||45)+'%'); rg.oninput=function(){ S.set.placeTint=+rg.value; rv.textContent=rg.value+'%'; renderYear(); }; rg.onchange=function(){ save(); };
+      pr.appendChild(rg); pr.appendChild(rv); adv.appendChild(pr); }
+    p.appendChild(adv); }
 
   }
   else if(setTab==='look'){

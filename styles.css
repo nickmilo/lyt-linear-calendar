@@ -562,6 +562,12 @@
 .lytlc:not(#lytlc-x) .catstate .alb.on{color:var(--bg);background:var(--ink)}
 .lytlc:not(#lytlc-x) .seg[style*='--lc'] .bar i{background:var(--lc);height:2px}
 .lytlc:not(#lytlc-x) .seg.hov[style*='--lc'] .bar i,.lytlc:not(#lytlc-x) .seg.picked[style*='--lc'] .bar i{height:3px}
+.lytlc:not(#lytlc-x) .advsec{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.lytlc:not(#lytlc-x) .advhd{display:flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0;font:inherit;font-size:14px;font-weight:800;color:var(--title);cursor:pointer}
+.lytlc:not(#lytlc-x) .advhd .chev{flex:none}
+.lytlc:not(#lytlc-x) .advrow{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:13px}
+.lytlc:not(#lytlc-x) .advrow input{flex:1;accent-color:var(--accent)}
+.lytlc:not(#lytlc-x) .advv{min-width:38px;text-align:right}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
