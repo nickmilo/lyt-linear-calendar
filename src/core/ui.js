@@ -184,10 +184,30 @@ function newNote(f){
   itemPop(n,r.left,r.bottom+8,true);
 }
 function dropEmpty(keep){ var before=S.notes.length; S.notes=S.notes.filter(function(n){return n.id===keep||(n.title||'').trim()||(n.plan||'').trim()||(n.reflection||'').trim()}); if(S.notes.length!==before)save(); }
+/* No sidebar: an item's card opens beside the item, as tall as the window allows, with a small pointer to it
+   (Nick, Nov 29: option 1 of three; never a centred peek). The year note and settings keep the top-right spot. */
+var LASTPT=null, ANCHOR=null;
+function itemEl(id){ var all=PF.root.querySelectorAll('.seg[data-id="'+id+'"]:not(.ghost),.sch[data-id="'+id+'"],.cellmark .mk[data-id="'+id+'"]'), best=null, bd=1e9;
+  all.forEach(function(x){ var r=x.getBoundingClientRect(); if(!r.width&&!r.height)return; var d=LASTPT?Math.hypot(Math.max(r.left-LASTPT.x,0,LASTPT.x-r.right),Math.max(r.top-LASTPT.y,0,LASTPT.y-r.bottom)):0; if(d<bd){bd=d;best=x;} });
+  return best; }
+function unanchor(){ ANCHOR=null; var p=$('panel'); p.classList.remove('beside'); p.style.removeProperty('left'); p.style.removeProperty('right'); var q=$('panelptr'); if(q)q.remove(); }
+function anchorPanel(id){
+  var p=$('panel'), it=itemEl(id); if(!it){ unanchor(); return; }
+  ANCHOR=id;
+  var r=it.getBoundingClientRect(), b=PF.root.getBoundingClientRect(), w=p.offsetWidth||470, gap=16, m=12, left, side;
+  if(r.right+gap+w<=b.right-m){ left=r.right+gap; side='r'; }
+  else if(r.left-gap-w>=b.left+m){ left=r.left-gap-w; side='l'; }
+  else { var x=LASTPT?LASTPT.x:(r.left+r.right)/2; if(x<(b.left+b.right)/2){ left=Math.min(x+gap,b.right-m-w); side='r'; } else { left=Math.max(x-gap-w,b.left+m); side='l'; } }
+  p.classList.add('beside'); p.style.left=Math.round(left)+'px'; p.style.right='auto';
+  var q=$('panelptr'); if(!q){ q=el('div','panelptr'); q.id='panelptr'; PF.layer.appendChild(q); }
+  var pr=p.getBoundingClientRect(), cy=(r.top+r.bottom)/2;
+  if(cy<pr.top+14||cy>pr.bottom-14){ q.hidden=true; return; }
+  q.hidden=false; q.className='panelptr '+side; q.style.top=Math.round(cy-8)+'px'; q.style.left=Math.round(side==='r'?left-9:left+w-1)+'px';
+}
 function closePanel(){
   var p=$('panel'); var id=pickedId; pickedId=null; delete p.dataset.fresh;
   if(id){ var n=find(id); if(n&&!(n.title||'').trim()&&!(n.plan||'').trim()&&!(n.reflection||'').trim()){ S.notes=S.notes.filter(function(x){return x.id!==id}); save(); } }
-  p.classList.remove('open'); $('yearNote').classList.remove('on'); renderYear();
+  p.classList.remove('open'); $('yearNote').classList.remove('on'); unanchor(); renderYear();
 }
 function openNote(id,fresh){
   $('yearNote').classList.remove('on');
@@ -278,7 +298,7 @@ function openNote(id,fresh){
   del.onclick=function(){ if(del.dataset.sure){ S.notes=S.notes.filter(function(x){return x.id!==n.id}); pickedId=null; save(); $('panel').classList.remove('open'); renderYear(); toast('Deleted'); } else { del.dataset.sure=1; del.textContent='Delete for good?'; } };
   ft.appendChild(ok);ft.appendChild(del);p.appendChild(ft);
 
-  p.classList.add('open'); renderYear(); p.scrollTop=keepScroll;
+  p.classList.add('open'); renderYear(); p.scrollTop=keepScroll; anchorPanel(id);
   if(fresh)t.focus({preventScroll:true});
 }
 
@@ -295,7 +315,7 @@ function openYear(){
     var ff=el('div','fld');var lb=el('label','',q[1]);var ta=el('textarea');ta.id='y-'+q[0];lb.htmlFor=ta.id;ta.placeholder=q[2];ta.value=yn[q[0]]||'';ta.style.minHeight='160px';
     ta.oninput=function(){yn[q[0]]=ta.value;save();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);rich(ta,'year:'+Y);
   });
-  p.classList.add('open');renderYear();
+  unanchor(); p.classList.add('open');renderYear();
 }
 
 /* ---------- settings ---------- */
@@ -657,6 +677,9 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 
 /* ---------- start: wire the interface to the page (the platform calls this once its markup is in place) ---------- */
 function initUI(){
+ON(document,'pointerdown',function(e){ LASTPT={x:e.clientX,y:e.clientY}; },true);
+ON(window,'resize',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); });
+ON(PF.scroller||window,'scroll',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); },{passive:true});
 ON($('cats'),'pointerdown',function(e){
   if(e.button!==0)return; var b=e.target.closest('.chip[data-cat]'); if(!b)return;
   var r=b.getBoundingClientRect();
