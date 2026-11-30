@@ -57,6 +57,23 @@ function rt(n){ var r=route(n.title); if(r)return r; if(!travelish(n))return nul
    Each day takes the most recent of those (a Location note wins a same-day tie: it names the place more
    closely, Beyul rather than ASE), so a guessed Location note is corrected
    by a later flight, and a drive or move after landing is told by a later Location note. */
+/* airport codes, so a hover says what a code was (Nov 30). Every code in Nick's notes, plus the big ones */
+var AIRPORTS={NYC:'New York City',LA:'Los Angeles',MT:'Montana',
+  HLN:'Helena, Montana',LAX:'Los Angeles International',BUR:'Hollywood Burbank, California',BZN:'Bozeman Yellowstone, Montana',AUS:'Austin, Texas',GTF:'Great Falls, Montana',
+  DEN:'Denver International',ATL:'Atlanta Hartsfield–Jackson',ASE:'Aspen, Colorado',SFO:'San Francisco International',RNO:'Reno–Tahoe, Nevada',MEM:'Memphis, Tennessee',
+  LHR:'London Heathrow',LGW:'London Gatwick',BOI:'Boise, Idaho',ABQ:'Albuquerque, New Mexico',SEA:'Seattle–Tacoma',SAT:'San Antonio, Texas',PVR:'Puerto Vallarta, Mexico',
+  MSP:'Minneapolis–St. Paul',DCA:'Washington Reagan National',CHA:'Chattanooga, Tennessee',LAS:'Las Vegas',FCO:'Rome Fiumicino',DFW:'Dallas/Fort Worth',ARN:'Stockholm Arlanda',
+  TPA:'Tampa, Florida',SNA:'Orange County (John Wayne), California',SLC:'Salt Lake City',SJD:'Los Cabos, Mexico',SJC:'San José, California',ROC:'Rochester, New York',
+  PHX:'Phoenix Sky Harbor',ORD:'Chicago O’Hare',OMA:'Omaha, Nebraska',NCE:'Nice, France',MSY:'New Orleans',MSO:'Missoula, Montana',MIA:'Miami International',
+  MCO:'Orlando International',ILM:'Wilmington, North Carolina',ICT:'Wichita, Kansas',GEG:'Spokane, Washington',FCA:'Glacier Park (Kalispell), Montana',EGE:'Eagle County (Vail), Colorado',
+  DXB:'Dubai International',BNA:'Nashville',BIL:'Billings, Montana',BAH:'Bahrain International',AMS:'Amsterdam Schiphol',LGB:'Long Beach, California',BTM:'Butte, Montana',BEG:'Belgrade, Serbia',
+  JFK:'New York JFK',LGA:'New York LaGuardia',EWR:'Newark Liberty',BOS:'Boston Logan',IAD:'Washington Dulles',BWI:'Baltimore/Washington',IAH:'Houston Bush Intercontinental',HOU:'Houston Hobby',
+  CLT:'Charlotte',PHL:'Philadelphia',DTW:'Detroit',SAN:'San Diego',PDX:'Portland, Oregon',HNL:'Honolulu',OGG:'Maui (Kahului)',OAK:'Oakland',SMF:'Sacramento',ONT:'Ontario, California',
+  PSP:'Palm Springs',MDW:'Chicago Midway',STL:'St. Louis',MCI:'Kansas City',CVG:'Cincinnati',PIT:'Pittsburgh',RDU:'Raleigh–Durham',FLL:'Fort Lauderdale',JAC:'Jackson Hole, Wyoming',
+  ANC:'Anchorage',CDG:'Paris Charles de Gaulle',ORY:'Paris Orly',FRA:'Frankfurt',MUC:'Munich',MAD:'Madrid',BCN:'Barcelona',DUB:'Dublin',LIS:'Lisbon',ZRH:'Zurich',IST:'Istanbul',
+  KEF:'Reykjavík Keflavík',CPH:'Copenhagen',OSL:'Oslo',BER:'Berlin',VIE:'Vienna',ATH:'Athens',YYZ:'Toronto Pearson',YVR:'Vancouver',YUL:'Montréal',MEX:'Mexico City',CUN:'Cancún',
+  NRT:'Tokyo Narita',HND:'Tokyo Haneda',ICN:'Seoul Incheon',SIN:'Singapore',HKG:'Hong Kong',SYD:'Sydney',MEL:'Melbourne',AKL:'Auckland',DOH:'Doha',GRU:'São Paulo',EZE:'Buenos Aires',LIM:'Lima',BOG:'Bogotá'};
+function airportName(code){ var k=String(code||'').trim().split(/\s+/)[0].toUpperCase(); return AIRPORTS[k]||''; }
 var PLACEOF={LAX:'LA',BUR:'LA',LGB:'LA',SNA:'LA',ONT:'LA',JFK:'NYC',LGA:'NYC',EWR:'NYC',HLN:'MT',BZN:'MT',GTF:'MT',MSO:'MT',FCA:'MT',BTM:'MT',BIL:'MT',Montana:'MT',BOI:'Boise'};
 function placeOf(x){ x=(x||'').replace(/\s*\(?\b(drive|driving|car|train|bus)\b\)?\s*$/i,'').trim(); return PLACEOF[x]||PLACEOF[x.toUpperCase()]||x; }
 function isLocation(n){ var c=cat(n.category); return !!c&&/locat|place|where/i.test(c.name||''); }
@@ -75,7 +92,7 @@ function whereDays(y){ var ev=whereEvents(), out=[], i=0, cur='', d=new Date(Dat
 function legMark(n,m){ var k=m.split(' '), c=cat(n.category), leg=rt(n)&&n.start&&(!n.end||n.end===n.start)&&(k[0]==='t'||(c&&/^travel$/i.test((c.name||'').trim())));
   if(!leg)return mk(m); var e=mk('t '+k[k.length-1],null,true); e.classList.add(rt(n)[2]==='l'?'ret':'out'); return e; }
 function named(n){ return !S.set.noNames&&!n.hide; }
-function labEl(n){ if(!named(n))return el('span','lab hid'); var r=rt(n), l=el('span','lab'); if(r){ l.classList.add('route'); l.appendChild(el('span','',r[0])); l.appendChild(el('span','',r[1])); l.setAttribute('aria-label',n.title); } else l.textContent=n.title||'Untitled'; return l; }
+function labEl(n){ if(!named(n))return el('span','lab hid'); var r=rt(n), l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ var sp=el('span','',c), nm=airportName(c); if(nm)sp.title=c.trim()+' \u00b7 '+nm; l.appendChild(sp); }); l.setAttribute('aria-label',n.title); } else l.textContent=n.title||'Untitled'; return l; }
 function closeBtn(){var b=el('button','ghost icon close');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('show')},2600)}
 /* a hidden category's second click (Nov 30): even its faint traces go */
@@ -209,7 +226,7 @@ function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.con
     r.querySelectorAll('.day.placed').forEach(function(c){ seen[c.dataset.place]=1; }); });
   var order=placeOrder(), keys=placeKeys(order), list=order.filter(function(p){ return seen[p]; }), k=list.map(function(p){ return p+'='+keys[p]; }).join('|');
   if(old&&placeLegend.k===k&&!old.querySelector('.ppick'))return; if(old&&old.querySelector('.ppick')&&placeLegend.k===k)return; placeLegend.k=k;
-  var lg=el('div','plegend'); list.forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; it.title='Choose a color for '+p;
+  var lg=el('div','plegend'); list.forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; it.title=(airportName(p)?p+' \u00b7 '+airportName(p)+' \u00b7 ':'')+'Choose a color for '+p;
     var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
     it.onclick=it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); placePick(it,p,keys[p]); }; lg.appendChild(it); });
   var ay=el('button','plopen','Across the years \u2192'); ay.onclick=function(e){ e.stopPropagation(); openPlacesLife(); }; lg.appendChild(ay);

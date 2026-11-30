@@ -11,25 +11,25 @@ function renderLived(){ var root=$('year'); root.textContent=''; root.className=
   hd.appendChild(sw); var bk=el('button','plback'); bk.innerHTML=chev('l')+'<span>Calendar</span>'; bk.onclick=function(){ setView('year'); }; hd.appendChild(bk); root.appendChild(hd);
   if(!ev.length){ root.appendChild(el('div','small','No flights or Location notes yet. Add Location notes, or flights in a Travel category, and where you’ve lived appears here.')); return; }
   livedBody(root,mode); }
-function livedBody(box,mode){ var ev=whereEvents();
+function livedBody(box,mode){ var ev=whereEvents(), off=S.set.livedOff||[];   /* places clicked off in the legend: left out, the rest fill the bar */
   var y0=+ev[0].d.slice(0,4), y1=Math.max(new Date().getFullYear(),+ev[ev.length-1].d.slice(0,4)), order=placeOrder(), keys=placeKeys(order), col=function(p){ return p?placePal(keys[p]).c[0]:'transparent'; };
   var years=[]; for(var y=y0;y<=y1;y++)years.push({y:y,days:whereDays(y)});
   var body=el('div','plbody'); box.appendChild(body);
-  var tally={}; years.forEach(function(Y0){ Y0.t={}; Y0.days.forEach(function(d){ if(d.place){ Y0.t[d.place]=(Y0.t[d.place]||0)+1; tally[d.place]=(tally[d.place]||0)+1; } }); });
+  var tally={}; years.forEach(function(Y0){ Y0.t={}; Y0.off=0; Y0.days.forEach(function(d){ if(d.place){ tally[d.place]=(tally[d.place]||0)+1; if(off.indexOf(d.place)>=0){ Y0.off++; return; } Y0.t[d.place]=(Y0.t[d.place]||0)+1; } }); });
   if(mode==='days'){
     var LW=44, avail=Math.max(600,(box.clientWidth||1000)-LW-12), CW=avail/366, RH=18,   /* the same row height in both modes (Nov 30) */ cv=document.createElement('canvas'), W=LW+Math.ceil(366*CW)+8, H=22+years.length*RH, dpr=window.devicePixelRatio||1;
     cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px'; var c=cv.getContext('2d'); c.scale(dpr,dpr);
     var cs=getComputedStyle(box); c.font='600 11px '+cs.fontFamily; c.fillStyle=cs.color;
     MN.forEach(function(m,i){ var d=Math.round((Date.UTC(2001,i,1)-Date.UTC(2001,0,1))/864e5); c.fillText(m,LW+d*CW,12); });
     years.forEach(function(Y0,r){ var top=20+r*RH; c.fillStyle=cs.color; c.fillText(String(Y0.y),2,top+12);
-      Y0.days.forEach(function(d,i){ if(!d.place)return; c.fillStyle=col(d.place); c.fillRect(Math.floor(LW+i*CW),top,Math.ceil(CW),RH-4); }); });
+      Y0.days.forEach(function(d,i){ if(!d.place||off.indexOf(d.place)>=0)return; c.fillStyle=col(d.place); c.fillRect(Math.floor(LW+i*CW),top,Math.ceil(CW),RH-4); }); });
     var tip=el('div','pltip'); tip.hidden=true; var wrap=el('div','plcv'); wrap.appendChild(cv); wrap.appendChild(tip); body.appendChild(wrap);
     cv.onmousemove=function(e){ var r=cv.getBoundingClientRect(), xi=Math.floor((e.clientX-r.left-LW)/CW), yi=Math.floor((e.clientY-r.top-20)/RH), Y0=years[yi], d=Y0&&Y0.days[xi];
       if(!d){ tip.hidden=true; return; } tip.hidden=false; tip.textContent=nice(d.day)+' · '+(d.place||'unknown'); tip.style.left=(e.clientX-r.left+12)+'px'; tip.style.top=(e.clientY-r.top+10)+'px'; };
     cv.onmouseleave=function(){ tip.hidden=true; };
     cv.__place=function(e){ var r=cv.getBoundingClientRect(), xi=Math.floor((e.clientX-r.left-LW)/CW), yi=Math.floor((e.clientY-r.top-20)/RH), Y0=years[yi], d=Y0&&Y0.days[xi]; return d&&d.place; };
   } else {
-    years.forEach(function(Y0){ var row=el('div','plrow'); row.appendChild(el('span','num ply',String(Y0.y))); var bar=el('div','plbar'), tot=Y0.days.length, known=0; Object.keys(Y0.t).forEach(function(p){ known+=Y0.t[p]; });
+    years.forEach(function(Y0){ var row=el('div','plrow'); row.appendChild(el('span','num ply',String(Y0.y))); var bar=el('div','plbar'), tot=Y0.days.length-Y0.off, known=0; Object.keys(Y0.t).forEach(function(p){ known+=Y0.t[p]; });
       /* the bar is the whole year: days no note covers show as an empty stretch first, so a year with little data reads as one (Nov 30: 2004) */
       if(known<tot){ var nd=el('span','plseg plnone'), npc=(tot-known)/tot*100; nd.style.width=npc+'%'; nd.title='No data \u00b7 '+(tot-known)+' days'; if(npc>=9)nd.textContent='no data'; bar.appendChild(nd); }
       order.filter(function(p){ return Y0.t[p]; }).forEach(function(p){ var pc=Y0.t[p]/tot*100, seg=el('span','plseg'); seg.dataset.place=p; seg.style.width=pc+'%'; seg.style.background=col(p);
@@ -37,8 +37,10 @@ function livedBody(box,mode){ var ev=whereEvents();
       if(!known)bar.classList.add('none'); row.appendChild(bar); body.appendChild(row); });
   }
   /* every place here is right-clickable (and clickable) for its color, as in the calendar's legend (Nov 30) */
-  var lg=el('div','plleg'), items={}; order.filter(function(p){ return tally[p]; }).forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; it.title='Choose a color for '+p; var s2=el('span','psw'); s2.style.background=col(p); it.appendChild(s2); it.appendChild(document.createTextNode(p+' · '+tally[p]+' d'));
-    it.onclick=it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); placePick(it,p,keys[p]); }; items[p]=it; lg.appendChild(it); });
+  var lg=el('div','plleg'), items={}; order.filter(function(p){ return tally[p]; }).forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; var s2=el('span','psw'); s2.style.background=col(p); it.appendChild(s2); it.appendChild(document.createTextNode(p+' · '+tally[p]+' d'));
+    if(off.indexOf(p)>=0)it.classList.add('off'); it.title=(airportName(p)?p+' \u00b7 '+airportName(p)+' \u00b7 ':'')+'click to leave out or bring back \u00b7 right-click for its color';
+    it.onclick=function(e){ e.stopPropagation(); var L=S.set.livedOff=S.set.livedOff||[], i=L.indexOf(p); if(i>=0)L.splice(i,1); else L.push(p); save(); renderYear(); };
+    it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); placePick(it,p,keys[p]); }; items[p]=it; lg.appendChild(it); });
   box.appendChild(lg);
   var pickAt=function(p,e){ if(!p||!items[p])return; e.preventDefault(); e.stopPropagation(); placePick(items[p],p,keys[p]); items[p].scrollIntoView({block:'nearest'}); };
   body.oncontextmenu=function(e){ var sg=e.target.closest('.plseg'); if(sg){ pickAt(sg.dataset.place,e); return; } var cv=e.target.closest('canvas'); if(cv&&cv.__place)pickAt(cv.__place(e),e); }; }
@@ -593,13 +595,13 @@ function openGlance(y){ GY=y||Y;
   var rows=Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; });
   if(unknown) rows.push('');
   rows.forEach(function(k){ var c=k?tally[k]:unknown, r=el('div','gbar'+(k?'':' unknown'));
-    r.appendChild(el('span','gname',k||'Not known')); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; t.appendChild(f); r.appendChild(t);
+    var gnm=el('span','gname',k||'Not known'); if(k&&airportName(k))gnm.title=k+' \u00b7 '+airportName(k); r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; t.appendChild(f); r.appendChild(t);
     r.appendChild(el('span','gnum num',c+' d · '+Math.round(c/n*100)+'%')); w.appendChild(r); });
   p.appendChild(w);
   /* stretches: the same days, read as a list */
   var st=el('div','fld'); st.appendChild(el('div','l','Stretches')); var ul=el('div','gstr');
   var run=null; days.concat([{day:'',place:'\u0000'}]).forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; return; } if(run&&run.p){ var li=el('div','gst num'); var sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); }, nd=Math.round((Date.parse(run.to)-Date.parse(run.from))/864e5)+1;
-      li.appendChild(el('span','',sd(run.from)+(run.to!==run.from?' – '+sd(run.to):''))); li.appendChild(el('span','gplace',run.p)); li.appendChild(el('span','gnum',nd+(nd===1?' day':' days'))); ul.appendChild(li); } run={p:d.place,from:d.day,to:d.day}; });
+      li.appendChild(el('span','',sd(run.from)+(run.to!==run.from?' – '+sd(run.to):''))); var gpl=el('span','gplace',run.p); if(airportName(run.p))gpl.title=run.p+' \u00b7 '+airportName(run.p); li.appendChild(gpl); li.appendChild(el('span','gnum',nd+(nd===1?' day':' days'))); ul.appendChild(li); } run={p:d.place,from:d.day,to:d.day}; });
   st.appendChild(ul); p.appendChild(st);
   /* travel */
   var legs=S.notes.filter(function(n){ return n.start&&n.start.slice(0,4)==String(GY)&&travelish(n)&&rt(n); });
