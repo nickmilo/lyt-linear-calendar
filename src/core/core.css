@@ -559,3 +559,5 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .catstate .alb+.alb{border-left:1px solid var(--line)}
 .catstate .alb:hover{color:var(--ink);background:var(--band)}
 .catstate .alb.on{color:var(--bg);background:var(--ink)}
+.seg[style*='--lc'] .bar i{background:var(--lc);height:2px}
+.seg.hov[style*='--lc'] .bar i,.seg.picked[style*='--lc'] .bar i{height:3px}

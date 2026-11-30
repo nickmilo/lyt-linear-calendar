@@ -327,6 +327,7 @@ function renderYear0(){
       b.dataset.id=s.n.id;
       if(S.set.past&&(s.n.end||s.n.start)<TODAY&&!(drag&&drag.id===s.n.id))b.classList.add('old');
       var m2=markOf(s.n);
+      if(S.set.lineColor){ var lg=GRAD[mcol(m2.split(' ').pop())]; if(lg)b.style.setProperty('--lc','linear-gradient(90deg,'+lg[0]+','+lg[1]+')'); }   /* the line takes its ends' colors (Nov 30) */
       b.title=(s.n.title||'Untitled')+' · '+(s.one?nice(s.n.start):nice(s.n.start)+' – '+nice(s.n.end));
       var isRt=s.one&&rt(s.n);
       if(s.one){ if(s.side==='l')b.classList.add('lft'); if(isRt)b.classList.add('rt'); b.appendChild(legMark(s.n,m2)); b.appendChild(labEl(s.n)); }

@@ -560,6 +560,8 @@
 .lytlc:not(#lytlc-x) .catstate .alb+.alb{border-left:1px solid var(--line)}
 .lytlc:not(#lytlc-x) .catstate .alb:hover{color:var(--ink);background:var(--band)}
 .lytlc:not(#lytlc-x) .catstate .alb.on{color:var(--bg);background:var(--ink)}
+.lytlc:not(#lytlc-x) .seg[style*='--lc'] .bar i{background:var(--lc);height:2px}
+.lytlc:not(#lytlc-x) .seg.hov[style*='--lc'] .bar i,.lytlc:not(#lytlc-x) .seg.picked[style*='--lc'] .bar i{height:3px}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
