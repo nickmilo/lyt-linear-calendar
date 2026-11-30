@@ -42,6 +42,7 @@
 .lytlc:not(#lytlc-x) button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .lytlc:not(#lytlc-x) input,.lytlc:not(#lytlc-x) textarea,.lytlc:not(#lytlc-x) select{background:var(--bg);border:1px solid var(--edge);padding:8px 10px;width:100%}
 .lytlc:not(#lytlc-x) textarea{resize:vertical;min-height:84px;line-height:1.5}
+.lytlc:not(#lytlc-x) .noteslot{height:min(460px,55vh);border:1px solid var(--edge);resize:vertical;overflow:hidden}
 .lytlc:not(#lytlc-x) .mdview{border:1px solid var(--edge);background:var(--bg);padding:8px 10px;min-height:84px;line-height:1.5;cursor:text;overflow-wrap:anywhere}
 .lytlc:not(#lytlc-x) .mdview:hover{border-color:var(--ink)}
 .lytlc:not(#lytlc-x) .mdview>*:first-child{margin-top:0}
@@ -386,3 +387,10 @@
 .lytlc:not(#lytlc-x).moving,.lytlc:not(#lytlc-x).moving *{cursor:grabbing}
 .lytlc:not(#lytlc-x).alt .seg,.lytlc:not(#lytlc-x).alt .sch,.lytlc:not(#lytlc-x).alt.moving,.lytlc:not(#lytlc-x).alt.moving *{cursor:copy}
 .lytlc:not(#lytlc-x).resizing,.lytlc:not(#lytlc-x).resizing *{cursor:ew-resize}
+/* the note's own editor, floating over its slot in the item panel (outside .lytlc:not(#lytlc-x), so none of the calendar's styles reach it) */
+.lytlc-ed{position:fixed;left:var(--ed-x);top:var(--ed-y);width:var(--ed-w);height:var(--ed-h);overflow:hidden;z-index:41;background:var(--background-primary);box-sizing:border-box}
+.lytlc-ed.is-off{display:none}
+.lytlc-ed > .workspace-split{position:absolute;left:0;right:0;top:var(--ed-shift);height:var(--ed-full);display:flex;background:var(--background-primary)}
+.lytlc-ed .workspace-leaf{flex:1;height:100%}
+.lytlc-ed .view-header{display:none}
+.lytlc-ed .view-content{padding:0}

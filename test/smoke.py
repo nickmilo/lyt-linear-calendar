@@ -35,7 +35,9 @@ var fileManager={ processFrontMatter:async function(f,fn){ __log.push('fm '+f.pa
   trashFile:async function(f){ __log.push('trash '+f.path); delete F[f.path]; } };
 var VIEWREF={v:null};
 var app={vault:vault,fileManager:fileManager, metadataCache:{getFileCache:function(f){ return {frontmatter:fmOf(f.text)}; },on:on('meta')},
-  workspace:{getLeavesOfType:function(){return [];},getActiveViewOfType:function(){ return window.__inactive?null:VIEWREF.v; },getLeaf:function(){return {setViewState:async function(){},openFile:function(f){window.__opened=f.path;}};},revealLeaf:function(){},on:on('ws')}};
+  workspace:{get rootSplit(){ if(!window.__edOn)return null; function Split(){ this.containerEl=document.createElement('div'); this.containerEl.className='workspace-split'; } return window.__RS||(window.__RS=new Split()); },
+    createLeafInParent:function(sp){ var l=document.createElement('div'); l.className='workspace-leaf'; sp.containerEl.appendChild(l); return {openFile:async function(f){ var e=document.createElement('div'); e.className='fake-editor'; e.contentEditable='true'; e.textContent=f.text; l.appendChild(e); window.__edFile=f.path; }, detach:function(){ l.remove(); window.__edFile=null; }}; },
+    getLeavesOfType:function(){return [];},getActiveViewOfType:function(){ return window.__inactive?null:VIEWREF.v; },getLeaf:function(){return {setViewState:async function(){},openFile:function(f){window.__opened=f.path;}};},revealLeaf:function(){},on:on('ws')}};
 function deco(el){ el.empty=function(){ el.textContent=''; }; el.addClass=function(c){ el.classList.add(c); }; el.setAttr=function(k,v){ el.setAttribute(k,v); };
   el.createEl=function(tag,o){ var x=document.createElement(tag); o=o||{}; if(o.text)x.textContent=o.text; if(o.cls)x.className=o.cls; el.appendChild(x); return deco(x); };
   el.createDiv=function(o){ return el.createEl('div',o); }; return el; }
@@ -151,6 +153,14 @@ with sync_playwright() as p:
   pg.locator('aside .mdview').first.click(); pg.wait_for_timeout(100)
   check('clicking the rendered Plan opens the text to edit', pg.locator('#f-plan').is_visible() and pg.evaluate("document.activeElement.id")=='f-plan')
   pg.locator('#f-plan').blur(); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+  # with Obsidian's editor available, the note itself is edited in the panel
+  pg.evaluate("window.__edOn=true")
+  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.get_by_text('Open details').click(); pg.wait_for_timeout(500)
+  er=pg.evaluate("(()=>{ var h=document.querySelector('.lytlc-ed'), s=document.querySelector('aside .noteslot'); if(!h||!s)return null; var a=h.getBoundingClientRect(), b=s.getBoundingClientRect(); return [Math.round(a.left-b.left),Math.round(a.top-b.top),Math.round(a.width-b.width), !!document.querySelector('#f-plan'), window.__edFile]; })()")
+  check('the note opens in an editor over its slot in the panel ('+str(er)+')', er is not None and abs(er[0])<=1 and abs(er[1])<=1 and abs(er[2])<=1 and not er[3] and er[4] and er[4].endswith('Ski trip.md'))
+  pg.keyboard.press('Escape'); pg.wait_for_timeout(900)
+  check('closing the panel closes the editor', pg.evaluate("!document.querySelector('.lytlc-ed') && !window.__edFile"))
+  pg.evaluate("window.__edOn=false")
   # the categories note: written beside the events, and read back when it changes
   ct=text('Linear/Linear Calendar categories.md') or ''
   check('the categories note lists each category with its mark', '| Travel |' in ct and '`' in ct)

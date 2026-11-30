@@ -33,6 +33,7 @@ button.ghost{border-color:transparent}
 button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 input,textarea,select{background:var(--bg);border:1px solid var(--edge);padding:8px 10px;width:100%}
 textarea{resize:vertical;min-height:84px;line-height:1.5}
+.noteslot{height:min(460px,55vh);border:1px solid var(--edge);resize:vertical;overflow:hidden}
 .mdview{border:1px solid var(--edge);background:var(--bg);padding:8px 10px;min-height:84px;line-height:1.5;cursor:text;overflow-wrap:anywhere}
 .mdview:hover{border-color:var(--ink)}
 .mdview>*:first-child{margin-top:0}.mdview>*:last-child{margin-bottom:0}

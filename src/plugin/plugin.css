@@ -10,3 +10,10 @@
 .lytlc.moving,.lytlc.moving *{cursor:grabbing}
 .lytlc.alt .seg,.lytlc.alt .sch,.lytlc.alt.moving,.lytlc.alt.moving *{cursor:copy}
 .lytlc.resizing,.lytlc.resizing *{cursor:ew-resize}
+/* the note's own editor, floating over its slot in the item panel (outside .lytlc, so none of the calendar's styles reach it) */
+.lytlc-ed{position:fixed;left:var(--ed-x);top:var(--ed-y);width:var(--ed-w);height:var(--ed-h);overflow:hidden;z-index:41;background:var(--background-primary);box-sizing:border-box}
+.lytlc-ed.is-off{display:none}
+.lytlc-ed > .workspace-split{position:absolute;left:0;right:0;top:var(--ed-shift);height:var(--ed-full);display:flex;background:var(--background-primary)}
+.lytlc-ed .workspace-leaf{flex:1;height:100%}
+.lytlc-ed .view-header{display:none}
+.lytlc-ed .view-content{padding:0}

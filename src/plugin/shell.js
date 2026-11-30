@@ -42,10 +42,49 @@ var PF = { root: null, layer: null, themeEl: null, scroller: null, scrollEl: nul
   /* Plan, Reflection and the year note's fields show rendered, by Obsidian's own Markdown renderer */
   renderMd: function (md, el, src) { var path = FILE[src] || '', MR = obsidian.MarkdownRenderer; el.classList.add('markdown-rendered');
     try { if (MR.render) MR.render(PLUGIN.app, md, el, path, VIEW || PLUGIN); else MR.renderMarkdown(md, el, path, VIEW || PLUGIN); } catch (e) { el.textContent = md; } },
+  /* the note itself, in a real Obsidian editor (Live Preview, properties, other plugins), inside the item panel. The leaf lives in a
+     split of our own that isn't part of the workspace layout (the Hover Editor technique, as Maps of the Ideaverse does it). It floats
+     over a slot in the panel rather than inside it, so the calendar's styles never reach Obsidian's editor */
+  noteEditor: function (n, slot) { return edShow(n, slot); },
   openFile: function (id) { var f = FILE[id] && PLUGIN.app.vault.getAbstractFileByPath(FILE[id]); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); },
   /* Auto: Play when Obsidian is light, LYT Mode when it is dark */
   themeName: function (t) { if (t === 'play' || t === 'paper' || t === 'dark') return t; return document.body.classList.contains('theme-dark') ? 'dark' : 'play'; } };
 function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+var ED = null;
+function edClose() { if (!ED) return; cancelAnimationFrame(ED.raf); try { ED.leaf.detach(); } catch (e) {} ED.host.remove(); ED = null; }
+function edShow(n, slot) {
+  var app = PLUGIN && PLUGIN.app, path = FILE[n.id], f = path && app && app.vault.getAbstractFileByPath(path);
+  var W = app && app.workspace;
+  if (!f || !W || !W.rootSplit || typeof W.createLeafInParent !== 'function') { edClose(); return false; }
+  if (!ED || ED.id !== n.id) {
+    edClose();
+    try {
+      var Split = W.rootSplit.constructor, split = new Split(W, 'vertical');
+      split.getRoot = function () { return W.rootSplit; }; split.getContainer = function () { return W.rootSplit; };
+      var host = document.body.appendChild(document.createElement('div')); host.className = 'lytlc-ed'; host.appendChild(split.containerEl);
+      var leaf = W.createLeafInParent(split, 0);
+      ED = { id: n.id, path: path, split: split, leaf: leaf, host: host, slot: slot, raf: 0 };
+      leaf.openFile(f, { state: { mode: 'source', source: false }, active: false });
+    } catch (e) { console.error('LYT Linear Calendar: the note editor could not open', e); edClose(); return false; }
+  }
+  ED.slot = slot; edTick(); return true;
+}
+/* keep the editor over its slot while the panel scrolls, moves or rebuilds; close it once the slot is gone or the panel shuts */
+function edTick() {
+  if (!ED) return; cancelAnimationFrame(ED.raf);
+  var s = ED.slot, aside = s && s.isConnected && s.closest('aside'), panel = aside && aside.classList.contains('open') ? aside : null;
+  /* a panel that is still opening (or rebuilding) gets a moment before the editor lets go */
+  if (!panel) { ED.host.classList.add('is-off'); if (!aside || (ED.off = ED.off || Date.now(), Date.now() - ED.off > 400)) { edClose(); return; } ED.raf = requestAnimationFrame(edTick); return; }
+  ED.off = 0;
+  var r = s.getBoundingClientRect(), pr = panel.getBoundingClientRect(), top = Math.max(r.top, pr.top), bot = Math.min(r.bottom, pr.bottom), h = ED.host;
+  if (bot - top < 4) h.classList.add('is-off'); else {
+    h.classList.remove('is-off');
+    h.style.setProperty('--ed-x', r.left + 'px'); h.style.setProperty('--ed-y', top + 'px'); h.style.setProperty('--ed-w', r.width + 'px');
+    h.style.setProperty('--ed-h', (bot - top) + 'px'); h.style.setProperty('--ed-full', r.height + 'px'); h.style.setProperty('--ed-shift', (r.top - top) + 'px');
+  }
+  ED.raf = requestAnimationFrame(edTick);
+}
 
 /* settings live in the plugin's data; the notes live in the vault */
 var saveTimer = null;
@@ -269,7 +308,7 @@ class LinearCalendarView extends obsidian.ItemView {
     if (VIEW !== this) return;
     clearTimeout(this.timer); clearTimeout(SYNC.timer); await SYNC.run();
     if (this.ac) this.ac.abort(); if (this.mo) this.mo.disconnect(); if (this.tips) this.tips.disconnect(); if (this.layer) this.layer.remove();
-    VIEW = null; SYNC.ready = false; PF.signal = null;
+    edClose(); VIEW = null; SYNC.ready = false; PF.signal = null;
   }
 }
 

@@ -8,7 +8,7 @@
      PF.openExport(), PF.vh() (visible height), optional PF.openFile(id)/PF.hasFile(id), PF.folder() */
 /* every listener goes through ON, so a platform can remove them all at once, and keys only count while the app is active */
 function ON(t,type,fn,opt){ var o=typeof opt==='object'&&opt?opt:{capture:!!opt}; if(PF.signal)o.signal=PF.signal;
-  var f=(type==='keydown'||type==='keyup')?function(e){ if(PF.active&&!PF.active())return; return fn.call(this,e); }:fn; t.addEventListener(type,f,o); }
+  var f=(type==='keydown'||type==='keyup')?function(e){ if(PF.active&&!PF.active())return; if(e.target&&e.target.closest&&e.target.closest('.lytlc-ed'))return; /* typing in the note's own editor is the editor's */ return fn.call(this,e); }:fn; t.addEventListener(type,f,o); }
 
 /* ---------- apply settings ---------- */
 function applySet(){
@@ -249,16 +249,22 @@ function openNote(id,fresh){
   cp.appendChild(addc);
   fc.appendChild(cp);p.appendChild(fc);
 
-  [['plan','Plan','What it is, what to prepare'],['reflection','Reflection','After it happens: what stood out?']].forEach(function(q){
+  /* where the platform can put the note's own editor in the panel (Obsidian), the note is edited right there: properties, Plan, Reflection and anything else in it */
+  var ed=false;
+  if(PF.noteEditor){ var fe=el('div','fld');fe.appendChild(el('div','l','Note'));var slot=el('div','noteslot');fe.appendChild(slot);p.appendChild(fe); ed=PF.noteEditor(n,slot); if(!ed)fe.remove(); }
+  if(!ed)  [['plan','Plan','What it is, what to prepare'],['reflection','Reflection','After it happens: what stood out?']].forEach(function(q){
     var ff=el('div','fld');var lb=el('label','',q[1]);var ta=el('textarea');ta.id='f-'+q[0];lb.htmlFor=ta.id;ta.placeholder=q[2];ta.value=n[q[0]]||'';
     ta.oninput=function(){n[q[0]]=ta.value;save();pv();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);rich(ta,n.id);
   });
 
   /* the web app shows the Markdown it will export; a platform that lives next to the notes (Obsidian) draws the properties instead */
   var fp=el('div','fld'), pv;
-  if(PF.notePreview){ fp.appendChild(el('div','l','Properties')); var pbox=el('div','props'); fp.appendChild(pbox); pv=function(){ PF.notePreview(n,pbox); }; }
+  if(ed){ pv=function(){}; }
+  else {
+    if(PF.notePreview){ fp.appendChild(el('div','l','Properties')); var pbox=el('div','props'); fp.appendChild(pbox); pv=function(){ PF.notePreview(n,pbox); }; }
   else { fp.appendChild(el('div','l','In Obsidian, this becomes')); var pre=el('pre','pre num'); fp.appendChild(pre); pv=function(){ pre.textContent='Linear/'+fileName(n,{})+'\n'+noteText(n); }; }
   p.appendChild(fp);
+  }
   pv();
   var hn=el('label','chk');hn.style.marginTop='14px';var hc=el('input');hc.type='checkbox';hc.checked=!!n.hide;
   hc.onchange=function(){ if(hc.checked)n.hide=true; else delete n.hide; save(); renderYear(); pv(); };
