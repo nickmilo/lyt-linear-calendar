@@ -530,8 +530,11 @@
 .lytlc:not(#lytlc-x) .plback{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);background:none;padding:5px 10px 5px 6px;font-size:13px;color:var(--ink)}
 .lytlc:not(#lytlc-x) .plback:hover{background:var(--band)}
 .lytlc:not(#lytlc-x) .ymenu .ymi.cur{font-weight:700}
-.lytlc:not(#lytlc-x) .allcats{border:0;background:none;padding:3px 6px;margin:0 4px 0 -2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
-.lytlc:not(#lytlc-x) .allcats:hover{color:var(--ink);background:var(--band)}
+.lytlc:not(#lytlc-x) .allcats{display:inline-flex;align-items:center;gap:1px;margin:0 6px 0 -2px;font-size:12px;color:var(--muted)}
+.lytlc:not(#lytlc-x) .allcats .al{margin-right:3px;font-weight:600}
+.lytlc:not(#lytlc-x) .allcats .alb{border:0;background:none;padding:3px 5px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.lytlc:not(#lytlc-x) .allcats .alb:hover{color:var(--ink);background:var(--band)}
+.lytlc:not(#lytlc-x) .allcats .alb.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
 .lytlc:not(#lytlc-x) .plleg .pli{cursor:pointer;border:0;border-radius:0;background:none;box-shadow:none;height:auto;padding:1px 3px;font:inherit;color:inherit}
 .lytlc:not(#lytlc-x) .plleg .pli.off{opacity:.35}
 .lytlc:not(#lytlc-x) .plegend .pli{box-shadow:none;height:auto}

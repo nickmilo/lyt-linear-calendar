@@ -238,9 +238,12 @@ function renderCats(){ renderCats0(); placeLegend.k=null; placeLegend(); }
 function renderCats0(){
   var c=$('cats');c.textContent='';
   c.appendChild(el('span','lbl','Categories'));
-  /* All off / All on (Nov 30): a clear calendar in one click, everything back in one more */
-  var allOff=S.cats.length&&S.cats.every(function(k){ return S.hidden.indexOf(k.id)>=0; }), ab=el('button','allcats',allOff?'All on':'All off');
-  ab.title=allOff?'Show every category':'Hide every category'; ab.onclick=function(){ S.hidden=allOff?[]:S.cats.map(function(k){ return k.id; }); if(allOff)S.set.gone=[]; save(); renderCats(); renderYear(); }; c.appendChild(ab);
+  /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
+  var ids=S.cats.map(function(k){ return k.id; }), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
+  var cur=!S.hidden.length?'on':allGone?'off':allHid?'hid':'', ag=el('span','allcats'); ag.appendChild(el('span','al','All:'));
+  [['on','On'],['hid','Hidden'],['off','Off']].forEach(function(o){ var b=el('button','alb'+(cur===o[0]?' on':''),o[1]); b.setAttribute('aria-pressed',cur===o[0]);
+    b.onclick=function(){ S.hidden=o[0]==='on'?[]:ids.slice(); S.set.gone=o[0]==='off'?ids.slice():[]; save(); renderCats(); renderYear(); }; ag.appendChild(b); });
+  c.appendChild(ag);
   S.cats.forEach(function(k){
     var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':''));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));
@@ -250,7 +253,7 @@ function renderCats0(){
       /* Cmd/Ctrl-click (Nov 30): show only this category; the same click again brings every category back */
       if(e&&(e.metaKey||e.ctrlKey)){ var others=S.cats.filter(function(x){return x.id!==k.id}).map(function(x){return x.id});
         var solo=S.hidden.indexOf(k.id)<0&&others.every(function(id){return S.hidden.indexOf(id)>=0});
-        S.hidden=solo?[]:others; save();renderCats();renderYear(); return; }
+        S.hidden=solo?[]:others; S.set.gone=solo?[]:others.slice(); save();renderCats();renderYear(); return; }   /* the rest go fully off, traces too (Nov 30) */
       /* a click is plain on and off (Nick, Nov 30: three steps got in the way); Option-click hides it with no traces at all */
       var i=S.hidden.indexOf(k.id), G=S.set.gone=S.set.gone||[], gi=G.indexOf(k.id);
       if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push(k.id); if(e&&e.altKey&&gi<0)G.push(k.id); }
