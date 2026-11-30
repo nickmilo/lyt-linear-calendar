@@ -17,3 +17,5 @@
 .lytlc-ed .workspace-leaf{flex:1;height:100%}
 .lytlc-ed .view-header{display:none}
 .lytlc-ed .view-content{padding:0}
+
+.lytlc-pick-dir{color:var(--text-muted);font-size:var(--font-ui-smaller)}

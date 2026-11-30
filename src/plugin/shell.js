@@ -291,11 +291,22 @@ function untip(box, labels) {
 }
 function refresh() { if (!VIEW) return; renderCats(); renderYear(); if (typeof shapeSync === 'function') shapeSync(); }
 
-class NotePick extends (obsidian.FuzzySuggestModal || class {}) {
-  constructor(app, cb) { super(app); this.cb = cb; this.setPlaceholder && this.setPlaceholder('Choose the review note for this year'); }
-  getItems() { return this.app.vault.getMarkdownFiles(); }
-  getItemText(f) { return f.path; }
-  onChooseItem(f) { this.cb(f.path); }
+/* the Year menu's review note: notes ranked by their name, not their path (Nov 30), so typing 2026 puts a
+   note called "2026" first, then names starting with 2026, then everything else that matches */
+class NotePick extends (obsidian.SuggestModal || class {}) {
+  constructor(app, cb) { super(app); this.cb = cb; this.setPlaceholder && this.setPlaceholder('Type a note name'); this.limit = 60; }
+  getSuggestions(q) {
+    q = (q || '').trim().toLowerCase(); var files = this.app.vault.getMarkdownFiles();
+    if (!q) return files.sort(function (a, b) { return b.stat.mtime - a.stat.mtime; }).slice(0, 60);
+    var out = [];
+    files.forEach(function (f) { var n = f.basename.toLowerCase(), p = f.path.toLowerCase(), r;
+      if (n === q) r = 0; else if (n.indexOf(q) === 0) r = 1; else if (n.indexOf(q) >= 0) r = 2; else if (p.indexOf(q) >= 0) r = 3; else return;
+      out.push({ f: f, r: r, l: n.length }); });
+    out.sort(function (a, b) { return a.r - b.r || a.l - b.l || a.f.path.localeCompare(b.f.path); });
+    return out.slice(0, 60).map(function (x) { return x.f; });
+  }
+  renderSuggestion(f, el) { el.createDiv({ text: f.basename }); var d = f.parent && f.parent.path !== '/' ? f.parent.path : ''; if (d) el.createEl('small', { text: d, cls: 'lytlc-pick-dir' }); }
+  onChooseSuggestion(f) { this.cb(f.path); }
 }
 class FolderPick extends (obsidian.FuzzySuggestModal || class {}) {
   constructor(app, cb) { super(app); this.cb = cb; this.setPlaceholder && this.setPlaceholder('Choose the folder for new notes'); }
