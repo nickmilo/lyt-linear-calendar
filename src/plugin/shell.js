@@ -112,7 +112,12 @@ function catsPath() { return FOLDER + '/' + CATS_NOTE; }
 function catsText() {
   return 'The categories of the LYT Linear Calendar and the mark each one draws. The calendar reads this note on every device: change a category in the calendar or here.\n\n' +
     '| Category | Mark | Looks like |\n| --- | --- | --- |\n' +
-    S.cats.map(function (c) { return '| ' + c.name.replace(/\|/g, '/') + ' | `' + c.mark + '` | ' + markName(c.mark) + ' |'; }).join('\n') + '\n';
+    S.cats.map(function (c) { return '| ' + c.name.replace(/\|/g, '/') + ' | `' + c.mark + '` | ' + markName(c.mark) + ' |'; }).join('\n') + '\n' +
+    /* a legend for the Mark column (Nov 30). It's a list, not a table, so the calendar never reads it as categories */
+    '\n## Legend\n\nEach mark is a shape letter followed by a colour code.\n\n' +
+    '- **Shapes:** `c` is a circle, `t` is a triangle, and no letter means a square.\n' +
+    '- **X\u2019s and O\u2019s:** `xo` alone draws an X, `c xo` draws an O, and `t xo` draws a triangle.\n' +
+    '- **Colours:**\n' + Object.keys(MKNAME).map(function (k) { return '    - `' + k + '` ' + MKNAME[k]; }).join('\n') + '\n';
 }
 function readCats(text) {
   var out = [];
