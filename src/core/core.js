@@ -78,7 +78,13 @@ function named(n){ return !S.set.noNames&&!n.hide; }
 function labEl(n){ if(!named(n))return el('span','lab hid'); var r=rt(n), l=el('span','lab'); if(r){ l.classList.add('route'); l.appendChild(el('span','',r[0])); l.appendChild(el('span','',r[1])); l.setAttribute('aria-label',n.title); } else l.textContent=n.title||'Untitled'; return l; }
 function closeBtn(){var b=el('button','ghost icon close');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('show')},2600)}
-function visible(n){return !n.category||S.hidden.indexOf(n.category)<0}
+function visible(n){ if(n.category&&S.hidden.indexOf(n.category)>=0)return false;
+  var he=S.set.hiddenEff||[]; if(n.effort&&n.effort.length&&he.length&&n.effort.every(function(x){return he.indexOf(x)>=0}))return false;
+  return true; }
+/* the efforts in use, each under the category most of its items carry */
+function effortsAll(){ var tally={}; S.notes.forEach(function(n){ (n.effort||[]).forEach(function(x){ var t=tally[x]||(tally[x]={}); t[n.category||'']=(t[n.category||'']||0)+1; }); });
+  return Object.keys(tally).sort().map(function(x){ var t=tally[x], best=Object.keys(t).sort(function(a,b){return t[b]-t[a]})[0]; return {name:x,cat:best}; }); }
+function effortsOf(cid){ return effortsAll().filter(function(e){ return e.cat===cid; }).map(function(e){ return e.name; }); }
 
 /* ---------- year grid ---------- */
 var Y;
@@ -136,8 +142,16 @@ function holidayNotes(){ var c=holCat(); if(!c||S.hidden.indexOf(c.id)>=0) retur
   var mine={}; S.notes.forEach(function(n){ if(n.category===c.id&&n.start) mine[n.start]=1; });
   var out=[]; Object.keys(ys).forEach(function(y){ holidays(+y).forEach(function(h){ if(!mine[h[1]]) out.push({id:'hol-'+h[1],title:h[0],start:h[1],category:c.id,virtual:true}); }); });
   return out; }
-function renderYear(){ if(S.set.view!=='life'&&(!S.set.scroll||Y==null))Y=S.year; var real=S.notes, hn=S.set.view==='life'?[]:holidayNotes(); if(!hn.length){ renderYear0(); return; }
-  S.notes=real.concat(hn); try{ renderYear0(); } finally{ S.notes=real; } }
+function renderYear(){ if(S.set.view!=='life'&&(!S.set.scroll||Y==null))Y=S.year; var real=S.notes, hn=S.set.view==='life'?[]:holidayNotes(); if(!hn.length){ renderYear0(); effortMarks(); return; }
+  S.notes=real.concat(hn); try{ renderYear0(); } finally{ S.notes=real; } effortMarks(); }
+/* efforts on the calendar (Nov 30): a small tag before the name (Display can hide the tags), and Cmd-click an
+   effort to show it alone: everything else fades but keeps its place */
+function effortMarks(){ if(S.set.view==='life')return; var solo=S.set.effSolo, root=$('year'); root.classList.toggle('effsolo',!!solo);
+  S.notes.forEach(function(n){ if(!n.effort||!n.effort.length)return;
+    PF.root.querySelectorAll('#year [data-id="'+n.id+'"]').forEach(function(x){ x.classList.add('eff'); if(solo&&n.effort.indexOf(solo)>=0)x.classList.add('effon');
+      if(S.set.effTagsOff||S.set.noNames)return; var lab=x.querySelector('.lab'); if(!lab||lab.querySelector('.etag'))return;
+      var t=n.effort[0], one=x.classList.contains('one'), txt=one?t.split(/\s+/).map(function(w){return w[0]}).join('').slice(0,3):(t.length>12?t.slice(0,11)+'…':t);
+      var tg=document.createElement('span'); tg.className='etag'; tg.textContent=txt; tg.title='Effort: '+n.effort.join(', '); lab.insertBefore(tg,lab.firstChild); }); }); }
 function renderYear0(){
   if(S.set.view==='life'){ renderLife(); return; }
   $('year').classList.remove('life');
@@ -323,7 +337,7 @@ function exo(){ var e=S.set.ex; if(!e||!e.props){ e=S.set.ex=exDefaults(); }
   e.names=e.names||JSON.parse(JSON.stringify(NAMEPAT)); e.extra=e.extra||[]; e.perCat=e.perCat||{};
   if(e.extra.length){ e.extra.forEach(function(x){ e.props.push({id:'x'+uid(),key:x.key,val:x.value,on:true,extra:true}); }); e.extra=[]; }
   return e; }
-function pkey(id){ var p=exo().props.filter(function(x){return x.id===id})[0]; return (p&&(p.key||'').trim())||PROPDEF.filter(function(d){return d.id===id})[0].key; }
+function pkey(id){ var p=exo().props.filter(function(x){return x.id===id})[0], d=PROPDEF.filter(function(d){return d.id===id})[0]; return (p&&(p.key||'').trim())||(d?d.key:id); }
 function kindOf(n){ return !n.start?'some':(n.end&&n.end!==n.start?'span':'one'); }
 function clean(s){return (s||'Untitled').replace(/\s*(->|>)\s*/g,' » ').replace(/\s*(<-|<)\s*/g,' « ').replace(/[\\\/:*?"<>|#^\[\]]/g,' ').replace(/\s+/g,' ').trim()||'Untitled'}
 function tokens(n){ var c=cat(n.category), st=n.start||'', mo=n.month||st.slice(0,7);
@@ -359,6 +373,7 @@ function noteText(n){
       case 'category': if(c)put(k,[e.catAs==='link'?'[['+clean(c.name)+']]':c.name]); break;   /* a list, as Nick prefers (Nov 29); text from older notes still reads */
       case 'hide': if(n.hide)put(k,'true'); break;
       default: if(p.extra){ var xv=(p.val||'').trim(); put(k,/^\[\[.*\]\]$/.test(xv)?JSON.stringify(xv):(xv?yv(xv):'')); } } });
+  if(n.effort&&n.effort.length)put('effort',n.effort.map(function(x){ return '[['+x+']]'; }));
   var more=(c&&e.perCat[c.id]?parseExtra(e.perCat[c.id]):[]);
   more.forEach(function(x){ var k=(x.key||'').trim(), v=(x.value||'').trim(); if(!k)return;
     if(Array.isArray(fmv[k])){ put(k,v.replace(/^"(.*)"$/,'$1')); return; }   /* adds to a list, like collections */
@@ -449,6 +464,9 @@ function parseMd(name,text){
     if(!c){ var used=S.cats.map(function(k){return k.mark}); c={id:uid(),name:fc,mark:MARKS.filter(function(x){return used.indexOf(x)<0})[0]||MARKS[0]}; S.cats.push(c);} cid=c.id; }
   var n={id:uid(),title:title,category:cid,plan:plan||'',reflection:refl||''};
   if(String(fh).toLowerCase()==='true')n.hide=true;
+  /* efforts (Nov 30): effort is a list of links (or plain names) on the note; a link needn't have a note behind it */
+  var fef=fm[pkey('effort')]!=null?fm[pkey('effort')]:fm.effort;
+  if(fef!=null&&fef!==''){ var efl=(Array.isArray(fef)?fef:[fef]).map(function(x){ return String(x).replace(/^\[\[([^\]|]*)(\|[^\]]*)?\]\]$/,'$1').trim(); }).filter(Boolean); if(efl.length)n.effort=efl; }
   if(start){n.start=start; if(/^\d{4}-\d{2}-\d{2}$/.test(fe||'')&&fe>start)n.end=fe;} else n.month=month;
   return n;
 }

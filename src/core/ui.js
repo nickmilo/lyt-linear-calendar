@@ -53,6 +53,16 @@ function renderCats(){
         S.hidden=solo?[]:others; save();renderCats();renderYear(); return; }
       var i=S.hidden.indexOf(k.id);if(i>=0)S.hidden.splice(i,1);else S.hidden.push(k.id);save();renderCats();renderYear();};
     c.appendChild(b);
+    var efs=effortsOf(k.id);
+    if(efs.length){ var open=!!(S.set.effOpen||{})[k.id], cr=el('button','effcaret',open?'▾':'▸'); cr.title=(open?'Hide':'Show')+' the efforts in '+k.name; cr.setAttribute('aria-expanded',String(open));
+      cr.onclick=function(){ S.set.effOpen=S.set.effOpen||{}; S.set.effOpen[k.id]=!open; save(); renderCats(); }; c.appendChild(cr);
+      if(open) efs.forEach(function(x){ var he=S.set.hiddenEff||[], solo=S.set.effSolo;
+        var eb=el('button','chip effchip'+(he.indexOf(x)>=0?' off':'')+(solo===x?' solo':''),'↳ '+x); eb.dataset.eff=x;
+        eb.title=x+' · click to show or hide · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show it alone';
+        eb.onclick=function(e){ if(e.metaKey||e.ctrlKey){ S.set.effSolo=S.set.effSolo===x?null:x; }
+          else { var h=S.set.hiddenEff=S.set.hiddenEff||[], i=h.indexOf(x); if(i>=0)h.splice(i,1); else h.push(x); }
+          save(); renderCats(); renderYear(); };
+        c.appendChild(eb); }); }
   });
   catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
@@ -399,6 +409,10 @@ function openGlance(){
   var cf=el('div','fld'); cf.appendChild(el('div','l','Days per category'));
   S.cats.forEach(function(c){ if(!cd[c.id])return; var r=el('div','gcat'); r.appendChild(mk(c.mark)); r.appendChild(el('span','',c.name)); r.appendChild(el('span','gnum num',cd[c.id]+' d')); cf.appendChild(r); });
   p.appendChild(cf);
+  var ed={}; S.notes.forEach(function(n){ if(!n.start||!n.effort)return; var a=n.start>ys?n.start:ys, b=(n.end||n.start)<ye?(n.end||n.start):ye; if(a>b)return;
+    var k=Math.round((Date.parse(b)-Date.parse(a))/864e5)+1; n.effort.forEach(function(x){ ed[x]=(ed[x]||0)+k; }); });
+  if(Object.keys(ed).length){ var ef=el('div','fld'); ef.appendChild(el('div','l','Days per effort'));
+    Object.keys(ed).sort(function(a,b){return ed[b]-ed[a]}).forEach(function(x){ var r=el('div','gcat'); r.appendChild(el('span','','↳')); r.appendChild(el('span','',x)); r.appendChild(el('span','gnum num',ed[x]+' d')); ef.appendChild(r); }); p.appendChild(ef); }
   unanchor(); p.classList.add('open'); renderYear();
 }
 /* ---------- settings ---------- */
@@ -537,6 +551,15 @@ function itemPop(n,x,y,fresh,ar){
     b.onclick=function(){n.category=n.category===c.id?'':c.id;if(n.category)S.lastCat=c.id;save();renderYear();cp.querySelectorAll('.chip[data-cat]').forEach(function(x){x.classList.toggle('on',x.dataset.cat===n.category);});};cp.appendChild(b);});
   catsOverflow(cp,[].slice.call(cp.querySelectorAll('.chip[data-cat]')),function(x){ return x.dataset.cat===n.category; });
   p.appendChild(cp);
+  /* the effort: optional, any name; it's written as a link whether or not the note exists */
+  var er=el('div','effrow'); er.appendChild(el('span','l','Effort'));
+  var ebox=el('div','effbox'), ein=el('input'); ein.placeholder=(n.effort&&n.effort.length)?'add another…':'none · type a name'; ein.setAttribute('aria-label','Effort');
+  var dl=el('datalist'); dl.id='efflist'; effortsAll().forEach(function(x){ var o=document.createElement('option'); o.value=x.name; dl.appendChild(o); }); ein.setAttribute('list','efflist');
+  function drawEff(){ [].slice.call(ebox.querySelectorAll('.effchip')).forEach(function(x){x.remove()});
+    (n.effort||[]).forEach(function(x){ var ch=el('button','chip effchip','↳ '+x+' ×'); ch.title='Take '+x+' off this item'; ch.onclick=function(e){ e.stopPropagation(); n.effort=n.effort.filter(function(y){return y!==x}); if(!n.effort.length)delete n.effort; save(); renderYear(); renderCats(); drawEff(); }; ebox.insertBefore(ch,ein); });
+    ein.placeholder=(n.effort&&n.effort.length)?'add another…':'none · type a name'; }
+  ein.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); var v=ein.value.replace(/^\[\[|\]\]$/g,'').trim(); if(!v)return; n.effort=(n.effort||[]).filter(function(y){return y!==v}).concat([v]); ein.value=''; save(); renderYear(); renderCats(); drawEff(); } };
+  ebox.appendChild(ein); ebox.appendChild(dl); er.appendChild(ebox); p.appendChild(er); drawEff();
   var acts=el('div','row acts');
   if(fresh){ var addb=el('button','primary');addb.appendChild(document.createTextNode('Add'));addb.appendChild(el('span','kbd','↵'));addb.style.display='flex';addb.style.gap='8px';addb.style.alignItems='center';addb.onclick=closePop;acts.appendChild(addb); }
   function act(b,ic){ b.classList.add('act'); var sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 24 24'); sv.setAttribute('aria-hidden','true'); sv.innerHTML=ic; b.insertBefore(sv,b.firstChild); return b; }
@@ -714,7 +737,7 @@ function openSettings(tab){
   }
   else if(setTab==='cal'){
   var fv=el('div','fld');fv.appendChild(el('div','l','View'));
-  [['scroll','Scrolling months (run across years)'],['condensed','Condensed (labels on the line)'],['weekends','Shade weekends'],['past','Fade past events'],['noNames','Hide all names (marks and lines only)']].forEach(CHK(fv));
+  [['scroll','Scrolling months (run across years)'],['condensed','Condensed (labels on the line)'],['weekends','Shade weekends'],['past','Fade past events'],['noNames','Hide all names (marks and lines only)'],['effTagsOff','Hide effort tags']].forEach(CHK(fv));
   p.appendChild(fv);
 
   }

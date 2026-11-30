@@ -182,6 +182,13 @@ with sync_playwright() as p:
   pg.evaluate("()=>{ var t=window.__F['Linear/Linear Calendar categories.md'].text.replace(/\\| Travel \\| `[^`]*`/,'| Travel | `t rc`'); var f=window.__mkf('Stray/Linear Calendar categories.md',t); f.stat.mtime=Date.now()+60000; window.__fire('meta','changed',f); }"); settle(1200)
   sv=pg.evaluate("()=>window.__saved||{}")
   check('a stray categories note in an empty folder is ignored', sv.get('folder','Linear')=='Linear' and not any(c['name']=='Travel' and c['mark']=='t rc' for c in sv.get('cats',[])))
+  # efforts (Nov 30): an effort set in the small card is written as a link list; one in a vault note is read back
+  pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(250)
+  pg.fill('.pop .effbox input','LYT Book'); pg.keyboard.press('Enter'); pg.wait_for_timeout(150); pg.keyboard.press('Escape'); settle()
+  t=[v for k,v in pg.evaluate("()=>Object.fromEntries(Object.entries(window.__F).map(([k,f])=>[k,f.text]))").items() if 'Ski trip' in k][0]
+  check('an effort is written as a link', 'effort:' in t and '[[LYT Book]]' in t)
+  pg.evaluate("()=>{ var f=window.__mkf('Linear/2027-08-03 Launch week.md','---\\nstart: 2027-08-03\\nend: 2027-08-07\\ncategory:\\n  - Work\\neffort:\\n  - \"[[LYT Book]]\"\\n---\\n'); window.__fire('meta','changed',f); }"); settle(1200)
+  check('an effort in a note is read', pg.locator('.seg', has_text='Launch week').locator('.etag').count()>=1)
   # Escape closes the small card and goes no further, so Obsidian can't also take it and switch tabs (Nov 30)
   if pg.locator('aside.open').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
   pg.evaluate("()=>{ window.__esc=0; document.addEventListener('keydown',function(e){ if(e.key==='Escape')window.__esc++; }); }")

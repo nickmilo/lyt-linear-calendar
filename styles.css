@@ -426,6 +426,16 @@
 .lytlc:not(#lytlc-x) .mrow.ystart .myr{display:none}
 .lytlc:not(#lytlc-x) .mrow.yodd{box-shadow:inset 4px 0 0 var(--accent)}
 .lytlc:not(#lytlc-x) .mrow.yodd .mname{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.lytlc:not(#lytlc-x) .etag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:0 4px;margin-right:5px;border:1px solid currentColor;border-radius:3px;line-height:1.35;vertical-align:1px;opacity:.8;white-space:nowrap}
+.lytlc:not(#lytlc-x) .effcaret{border:0;background:none;padding:0 2px;margin-left:-4px;font-size:11px;color:var(--muted);width:auto;height:auto}
+.lytlc:not(#lytlc-x) .effcaret:hover{color:var(--ink)}
+.lytlc:not(#lytlc-x) .chip.effchip{font-size:12px;padding:3px 9px}
+.lytlc:not(#lytlc-x) .chip.effchip.solo{background:var(--ink);color:var(--bg)}
+.lytlc:not(#lytlc-x) #year.effsolo .seg:not(.effon),.lytlc:not(#lytlc-x) #year.effsolo .cellmark .mk:not(.effon){opacity:.13}
+.lytlc:not(#lytlc-x) .effrow{display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:13px}
+.lytlc:not(#lytlc-x) .effrow .l{width:48px;flex:none}
+.lytlc:not(#lytlc-x) .effbox{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--edge);padding:4px 6px;min-width:0}
+.lytlc:not(#lytlc-x) .effbox input{flex:1;min-width:90px;border:0;padding:2px;background:none;font-size:13px}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

@@ -445,3 +445,14 @@ body.alt .lseg{cursor:copy}
 .mrow.ystart .myr{display:none}
 .mrow.yodd{box-shadow:inset 4px 0 0 var(--accent)}
 .mrow.yodd .mname{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+/* efforts (Nov 30) */
+.etag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:0 4px;margin-right:5px;border:1px solid currentColor;border-radius:3px;line-height:1.35;vertical-align:1px;opacity:.8;white-space:nowrap}
+.effcaret{border:0;background:none;padding:0 2px;margin-left:-4px;font-size:11px;color:var(--muted);width:auto;height:auto}
+.effcaret:hover{color:var(--ink)}
+.chip.effchip{font-size:12px;padding:3px 9px}
+.chip.effchip.solo{background:var(--ink);color:var(--bg)}
+#year.effsolo .seg:not(.effon),#year.effsolo .cellmark .mk:not(.effon){opacity:.13}
+.effrow{display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:13px}
+.effrow .l{width:48px;flex:none}
+.effbox{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--edge);padding:4px 6px;min-width:0}
+.effbox input{flex:1;min-width:90px;border:0;padding:2px;background:none;font-size:13px}
