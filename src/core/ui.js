@@ -67,14 +67,14 @@ function fillFrame(f,D){ var d=f.contentDocument, root=PF.root, te=PF.themeEl;
 /* Print opens a preview first (Nick, Nov 30: system print dialogs are lacking), with the choices beside it; Print hands the finished page to the system */
 var prv=null;
 function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } }   /* keeps the choices for next time */
-function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.set.print||{}; O={bw:!!O.bw,blank:!!O.blank,shapes:O.shapes!==false,paper:O.paper||'letter',year:Y||S.year};
+function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.set.print||{}; O={bw:!!O.bw,blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
   var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=document.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
   stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
   v.onclick=function(e){ if(e.target===v)closePrint(); };
   function draw(){ try{ draw0(); }catch(e){ console.error(e); toast('Preview failed: '+(e&&e.message||e)); } }
   function draw0(){ var D=printDoc(O); f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
     var k=Math.min((stage.clientWidth-24)/D.W,(stage.clientHeight-24)/D.H); f.style.transform='scale('+k+')'; f.style.margin=((stage.clientHeight-D.H*k)/2)+'px 0 0 '+((stage.clientWidth-D.W*k)/2)+'px';
-    S.set.print={bw:O.bw,blank:O.blank,shapes:O.shapes,paper:O.paper}; }
+    S.set.print={bw:O.bw,blank:O.blank,paper:O.paper}; }
   function group(label,opts,key){ var g=el('div','prvg'); g.appendChild(el('div','l',label)); var r=el('div','segrow');
     opts.forEach(function(x){ var b=el('button',O[key]===x[0]?'on':'',x[1]); b.onclick=function(){ O[key]=x[0]; [].forEach.call(r.children,function(c){ c.classList.remove('on'); }); b.classList.add('on'); draw(); }; r.appendChild(b); }); g.appendChild(r); side.appendChild(g); }
   var hd=el('div','prvhd'); hd.appendChild(el('h2','','Print')); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePrint; hd.appendChild(x); side.appendChild(hd);
@@ -82,10 +82,9 @@ function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.
   yp.onclick=function(){ O.year--; yl.textContent=O.year; draw(); }; yn.onclick=function(){ O.year++; yl.textContent=O.year; draw(); }; yr.appendChild(yp); yr.appendChild(yl); yr.appendChild(yn); yg.appendChild(yr); side.appendChild(yg);
   group('Ink',[[false,'Color'],[true,'Black and white']],'bw');
   group('On the page',[[false,'My calendar'],[true,'Blank, to write on']],'blank');
-  group('Shapes from the cover',[[true,'On'],[false,'Off']],'shapes');
   group('Paper',[['letter','Letter'],['a4','A4']],'paper');
   var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
-  side.appendChild(el('div','small','Print opens your system\u2019s dialog for the printer, or to save a PDF.'));
+  side.appendChild(el('div','small','Print opens your system\u2019s print window, for the printer or to save a PDF. The shapes along the edges come with it: your page prints just as you see it here.'));
   requestAnimationFrame(draw); }
 
 /* ---------- undo and redo (Nov 30): every save is a step; quick runs of saves (typing a title) count as one.
