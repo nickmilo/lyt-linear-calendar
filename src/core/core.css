@@ -541,3 +541,8 @@ body.livedview .cats{display:none}
 .prvcats{display:flex;flex-wrap:wrap;gap:5px}.prvcats .chip{font-size:12px;padding:3px 7px}
 .prvside{overflow:auto}
 .plseg.plnone{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--hair) 3px 4px)!important;color:var(--faint);text-shadow:none;font-weight:600}
+.airtip{position:fixed;z-index:80;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:4px 8px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.plhl .plseg:not(.lit):not(.plnone){opacity:.35}
+.plhl .plleg .pli.lit{background:var(--band);color:var(--ink);font-weight:700}
+.plseg{transition:opacity .12s}
+body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{pointer-events:auto;cursor:pointer}

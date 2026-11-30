@@ -73,6 +73,8 @@ var AIRPORTS={NYC:'New York City',LA:'Los Angeles',MT:'Montana',
   ANC:'Anchorage',CDG:'Paris Charles de Gaulle',ORY:'Paris Orly',FRA:'Frankfurt',MUC:'Munich',MAD:'Madrid',BCN:'Barcelona',DUB:'Dublin',LIS:'Lisbon',ZRH:'Zurich',IST:'Istanbul',
   KEF:'Reykjavík Keflavík',CPH:'Copenhagen',OSL:'Oslo',BER:'Berlin',VIE:'Vienna',ATH:'Athens',YYZ:'Toronto Pearson',YVR:'Vancouver',YUL:'Montréal',MEX:'Mexico City',CUN:'Cancún',
   NRT:'Tokyo Narita',HND:'Tokyo Haneda',ICN:'Seoul Incheon',SIN:'Singapore',HKG:'Hong Kong',SYD:'Sydney',MEL:'Melbourne',AKL:'Auckland',DOH:'Doha',GRU:'São Paulo',EZE:'Buenos Aires',LIM:'Lima',BOG:'Bogotá'};
+/* mark an element so the hover tip names its airport (titles are slow or missing in Obsidian, Nov 30) */
+function airAttr(e,code){ var n=airportName(code); if(n)e.dataset.air=String(code).trim()+' \u00b7 '+n; return e; }
 function airportName(code){ var k=String(code||'').trim().split(/\s+/)[0].toUpperCase(); return AIRPORTS[k]||''; }
 var PLACEOF={LAX:'LA',BUR:'LA',LGB:'LA',SNA:'LA',ONT:'LA',JFK:'NYC',LGA:'NYC',EWR:'NYC',HLN:'MT',BZN:'MT',GTF:'MT',MSO:'MT',FCA:'MT',BTM:'MT',BIL:'MT',Montana:'MT',BOI:'Boise'};
 function placeOf(x){ x=(x||'').replace(/\s*\(?\b(drive|driving|car|train|bus)\b\)?\s*$/i,'').trim(); return PLACEOF[x]||PLACEOF[x.toUpperCase()]||x; }
@@ -92,7 +94,7 @@ function whereDays(y){ var ev=whereEvents(), out=[], i=0, cur='', d=new Date(Dat
 function legMark(n,m){ var k=m.split(' '), c=cat(n.category), leg=rt(n)&&n.start&&(!n.end||n.end===n.start)&&(k[0]==='t'||(c&&/^travel$/i.test((c.name||'').trim())));
   if(!leg)return mk(m); var e=mk('t '+k[k.length-1],null,true); e.classList.add(rt(n)[2]==='l'?'ret':'out'); return e; }
 function named(n){ return !S.set.noNames&&!n.hide; }
-function labEl(n){ if(!named(n))return el('span','lab hid'); var r=rt(n), l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ var sp=el('span','',c), nm=airportName(c); if(nm)sp.title=c.trim()+' \u00b7 '+nm; l.appendChild(sp); }); l.setAttribute('aria-label',n.title); } else l.textContent=n.title||'Untitled'; return l; }
+function labEl(n){ if(!named(n))return el('span','lab hid'); var r=rt(n), l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ l.appendChild(airAttr(el('span','',c),c)); }); l.setAttribute('aria-label',n.title); } else l.textContent=n.title||'Untitled'; return l; }
 function closeBtn(){var b=el('button','ghost icon close');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('show')},2600)}
 /* a hidden category's second click (Nov 30): even its faint traces go */
@@ -226,7 +228,7 @@ function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.con
     r.querySelectorAll('.day.placed').forEach(function(c){ seen[c.dataset.place]=1; }); });
   var order=placeOrder(), keys=placeKeys(order), list=order.filter(function(p){ return seen[p]; }), k=list.map(function(p){ return p+'='+keys[p]; }).join('|');
   if(old&&placeLegend.k===k&&!old.querySelector('.ppick'))return; if(old&&old.querySelector('.ppick')&&placeLegend.k===k)return; placeLegend.k=k;
-  var lg=el('div','plegend'); list.forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; it.title=(airportName(p)?p+' \u00b7 '+airportName(p)+' \u00b7 ':'')+'Choose a color for '+p;
+  var lg=el('div','plegend'); list.forEach(function(p){ var it=airAttr(el('button','pli'),p); it.dataset.place=p; it.setAttribute('aria-description','Click or right-click to choose a color for '+p);
     var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
     it.onclick=it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); placePick(it,p,keys[p]); }; lg.appendChild(it); });
   var ay=el('button','plopen','Across the years \u2192'); ay.onclick=function(e){ e.stopPropagation(); openPlacesLife(); }; lg.appendChild(ay);

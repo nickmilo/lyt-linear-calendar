@@ -540,6 +540,11 @@
 .lytlc:not(#lytlc-x) .prvcats{display:flex;flex-wrap:wrap;gap:5px}
 .lytlc:not(#lytlc-x) .prvcats .chip{font-size:12px;padding:3px 7px}
 .lytlc:not(#lytlc-x) .prvside{overflow:auto}
+.lytlc:not(#lytlc-x) .airtip{position:fixed;z-index:80;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:4px 8px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.lytlc:not(#lytlc-x) .plhl .plseg:not(.lit):not(.plnone){opacity:.35}
+.lytlc:not(#lytlc-x) .plhl .plleg .pli.lit{background:var(--band);color:var(--ink);font-weight:700}
+.lytlc:not(#lytlc-x) .plseg{transition:opacity .12s}
+.lytlc:not(#lytlc-x).livedview #shape,.lytlc:not(#lytlc-x).livedview .yr:not(#shape),.lytlc:not(#lytlc-x).livedview #yearNote{pointer-events:auto;cursor:pointer}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

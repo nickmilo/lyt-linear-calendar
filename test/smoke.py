@@ -200,6 +200,10 @@ with sync_playwright() as p:
   pg.keyboard.press('ControlOrMeta+Shift+z'); settle(1200)
   t=[v for k,v in pg.evaluate("()=>Object.fromEntries(Object.entries(window.__F).map(([k,f])=>[k,f.text]))").items() if 'Ski trip' in k][0]
   check('redo puts it back', '[[LYT Book]]' in t)
+  # airport tip (Nov 30): hovering a code in a flight's label names the airport, inside Obsidian too
+  sp=pg.locator('.lab.route span[data-air]').first
+  if sp.count(): sp.hover(); pg.wait_for_timeout(100); check('airport tip shows on hover', pg.locator('.airtip').is_visible() and len(pg.locator('.airtip').inner_text())>5)
+  pg.mouse.move(5,5)
   # print (Nov 30): the button opens a preview inside the plugin's styles; Escape closes it
   pg.click('#printBtn'); pg.wait_for_timeout(600)
   check('print preview draws the year', pg.frame_locator('.prvframe').locator('.lytlc .pr-sheet .mrow').count()==12)

@@ -31,18 +31,21 @@ function livedBody(box,mode){ var ev=whereEvents(), off=S.set.livedOff||[];   /*
   } else {
     years.forEach(function(Y0){ var row=el('div','plrow'); row.appendChild(el('span','num ply',String(Y0.y))); var bar=el('div','plbar'), tot=Y0.days.length-Y0.off, known=0; Object.keys(Y0.t).forEach(function(p){ known+=Y0.t[p]; });
       /* the bar is the whole year: days no note covers show as an empty stretch first, so a year with little data reads as one (Nov 30: 2004) */
-      if(known<tot){ var nd=el('span','plseg plnone'), npc=(tot-known)/tot*100; nd.style.width=npc+'%'; nd.title='No data \u00b7 '+(tot-known)+' days'; if(npc>=9)nd.textContent='no data'; bar.appendChild(nd); }
-      order.filter(function(p){ return Y0.t[p]; }).forEach(function(p){ var pc=Y0.t[p]/tot*100, seg=el('span','plseg'); seg.dataset.place=p; seg.style.width=pc+'%'; seg.style.background=col(p);
+      if(known<tot){ var nd=el('span','plseg plnone'), npc=(tot-known)/tot*100; nd.style.width=npc+'%'; nd.dataset.air=Y0.y+': no data for '+(tot-known)+' days'; if(npc>=9)nd.textContent='no data'; bar.appendChild(nd); }
+      order.filter(function(p){ return Y0.t[p]; }).forEach(function(p){ var pc=Y0.t[p]/tot*100, seg=el('span','plseg'); seg.dataset.place=p; seg.dataset.air=p+(airportName(p)?' \u00b7 '+airportName(p):'')+' \u00b7 '+Y0.y+': '+Y0.t[p]+(Y0.t[p]===1?' day':' days')+' \u00b7 '+Math.round(pc)+'%'; seg.style.width=pc+'%'; seg.style.background=col(p);
         seg.title=p+' · '+Y0.t[p]+' days · '+Math.round(pc)+'%'; if(pc>=9)seg.textContent=p+' '+Math.round(pc)+'%'; bar.appendChild(seg); });
       if(!known)bar.classList.add('none'); row.appendChild(bar); body.appendChild(row); });
   }
   /* every place here is right-clickable (and clickable) for its color, as in the calendar's legend (Nov 30) */
   var lg=el('div','plleg'), items={}; order.filter(function(p){ return tally[p]; }).forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; var s2=el('span','psw'); s2.style.background=col(p); it.appendChild(s2); it.appendChild(document.createTextNode(p+' · '+tally[p]+' d'));
-    if(off.indexOf(p)>=0)it.classList.add('off'); it.title=(airportName(p)?p+' \u00b7 '+airportName(p)+' \u00b7 ':'')+'click to leave out or bring back \u00b7 right-click for its color';
+    if(off.indexOf(p)>=0)it.classList.add('off'); it.dataset.air=p+(airportName(p)?' \u00b7 '+airportName(p):'')+' \u00b7 '+tally[p]+' days in all'; it.setAttribute('aria-description','Click to leave out or bring back; right-click for its color');
     it.onclick=function(e){ e.stopPropagation(); var L=S.set.livedOff=S.set.livedOff||[], i=L.indexOf(p); if(i>=0)L.splice(i,1); else L.push(p); save(); renderYear(); };
     it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); placePick(it,p,keys[p]); }; items[p]=it; lg.appendChild(it); });
   box.appendChild(lg);
   var pickAt=function(p,e){ if(!p||!items[p])return; e.preventDefault(); e.stopPropagation(); placePick(items[p],p,keys[p]); items[p].scrollIntoView({block:'nearest'}); };
+  /* hover a place, in a bar or the legend, and it lights up in both (Nov 30) */
+  var hl=function(p){ box.classList.toggle('plhl',!!p); [].forEach.call(box.querySelectorAll('[data-place]'),function(x){ x.classList.toggle('lit',x.dataset.place===p); }); };
+  box.onmouseover=function(e){ var t=e.target.closest&&e.target.closest('[data-place]'); hl(t?t.dataset.place:null); }; box.onmouseleave=function(){ hl(null); };
   body.oncontextmenu=function(e){ var sg=e.target.closest('.plseg'); if(sg){ pickAt(sg.dataset.place,e); return; } var cv=e.target.closest('canvas'); if(cv&&cv.__place)pickAt(cv.__place(e),e); }; }
 /* the Advanced menu: views beyond the calendar and Life Trends */
 var amenu=null;
@@ -595,13 +598,13 @@ function openGlance(y){ GY=y||Y;
   var rows=Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; });
   if(unknown) rows.push('');
   rows.forEach(function(k){ var c=k?tally[k]:unknown, r=el('div','gbar'+(k?'':' unknown'));
-    var gnm=el('span','gname',k||'Not known'); if(k&&airportName(k))gnm.title=k+' \u00b7 '+airportName(k); r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; t.appendChild(f); r.appendChild(t);
+    var gnm=el('span','gname',k||'Not known'); if(k)airAttr(gnm,k); r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; t.appendChild(f); r.appendChild(t);
     r.appendChild(el('span','gnum num',c+' d · '+Math.round(c/n*100)+'%')); w.appendChild(r); });
   p.appendChild(w);
   /* stretches: the same days, read as a list */
   var st=el('div','fld'); st.appendChild(el('div','l','Stretches')); var ul=el('div','gstr');
   var run=null; days.concat([{day:'',place:'\u0000'}]).forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; return; } if(run&&run.p){ var li=el('div','gst num'); var sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); }, nd=Math.round((Date.parse(run.to)-Date.parse(run.from))/864e5)+1;
-      li.appendChild(el('span','',sd(run.from)+(run.to!==run.from?' – '+sd(run.to):''))); var gpl=el('span','gplace',run.p); if(airportName(run.p))gpl.title=run.p+' \u00b7 '+airportName(run.p); li.appendChild(gpl); li.appendChild(el('span','gnum',nd+(nd===1?' day':' days'))); ul.appendChild(li); } run={p:d.place,from:d.day,to:d.day}; });
+      li.appendChild(el('span','',sd(run.from)+(run.to!==run.from?' – '+sd(run.to):''))); var gpl=el('span','gplace',run.p); airAttr(gpl,run.p); li.appendChild(gpl); li.appendChild(el('span','gnum',nd+(nd===1?' day':' days'))); ul.appendChild(li); } run={p:d.place,from:d.day,to:d.day}; });
   st.appendChild(ul); p.appendChild(st);
   /* travel */
   var legs=S.notes.filter(function(n){ return n.start&&n.start.slice(0,4)==String(GY)&&travelish(n)&&rt(n); });
@@ -1024,6 +1027,11 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 /* the Holidays category arrives once, switched off (Nov 30) */
 function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=true; save(); } if(S.set.holAdded) return; S.set.holAdded=true; var hc0=holCat(); if(hc0&&hc0.more===undefined)hc0.more=true; if(!hc0){ S.cats.push({id:'hol',name:'Holidays',mark:'c m',more:true}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
 function initUI(){ ensureHolidays(); histBase();
+  /* the airport tip: instant, under whatever names a code */
+  var at=null; ON(PF.root,'mouseover',function(e){ var t=e.target.closest&&e.target.closest('[data-air]'); if(!t){ if(at)at.hidden=true; return; }
+    if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=t.dataset.air; at.hidden=false; var r=t.getBoundingClientRect();
+    at.style.left=Math.max(4,Math.min(r.left,innerWidth-at.offsetWidth-8))+'px'; at.style.top=(r.bottom+6+at.offsetHeight>innerHeight?r.top-at.offsetHeight-6:r.bottom+6)+'px'; });
+  ON(PF.root,'mouseleave',function(){ if(at)at.hidden=true; });
   ON(window,'keydown',function(e){ if(!(e.metaKey||e.ctrlKey)||e.altKey)return; var k=(e.key||'').toLowerCase(); if(k!=='z'&&k!=='y')return;
     var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;   /* text fields keep their own undo */
     e.preventDefault(); e.stopImmediatePropagation(); histGo(k==='y'||e.shiftKey?1:-1); },true);
@@ -1309,6 +1317,8 @@ $('printBtn').onclick=function(e){ e.stopPropagation(); openPrint(); };
 $('placesBtn').onclick=function(){ S.set.places=!S.set.places; if(S.set.view==='life')setView('year'); save(); renderYear(); };
 $('lifeBtn').onclick=function(){ setView(S.set.view==='life'?'year':'life'); };
 $('advBtn').onclick=function(e){ e.stopPropagation(); advMenu(); };
+/* in Where you've lived, the calendar's own controls (year, Whole, Half, year note) take you back to the calendar and then do their job (Nov 30) */
+ON(PF.root,'click',function(e){ if(S.set.view!=='lived'||!e.target.closest)return; if(e.target.closest('#shape,.yr,#yearNote'))setView('year'); },true);
 ON(document,'pointerdown',function(e){ if(amenu&&!(e.target.closest&&e.target.closest('.ymenu,#advBtn')))closeAdvMenu(); },true);
 PF.root.classList.toggle('lifeview',S.set.view==='life'||S.set.view==='lived'); PF.root.classList.toggle('livedview',S.set.view==='lived'); $('lifeBtn').classList.toggle('on',S.set.view==='life'); $('advBtn').classList.toggle('on',S.set.view==='lived');
 mkDefs(); var bm=$('brandMotif'); bm.appendChild(mk('c v')); bm.appendChild(el('i')); bm.appendChild(mk('m'));
