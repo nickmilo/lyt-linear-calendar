@@ -1078,6 +1078,7 @@ ON($('setbar'),'click',function(e){ var b=e.target.closest('button'); if(!b)retu
 $('settingsBtn').onclick=function(){ if($('setdd').classList.contains('open'))closeSettings(); else openSettings(); };
 
 ON(window,'resize',relayout);
+$('placesBtn').onclick=function(){ S.set.places=!S.set.places; if(S.set.view==='life')setView('year'); save(); renderYear(); };
 $('lifeBtn').onclick=function(){ setView(S.set.view==='life'?'year':'life'); };
 PF.root.classList.toggle('lifeview',S.set.view==='life'); $('lifeBtn').classList.toggle('on',S.set.view==='life');
 mkDefs(); var bm=$('brandMotif'); bm.appendChild(mk('c v')); bm.appendChild(el('i')); bm.appendChild(mk('m'));

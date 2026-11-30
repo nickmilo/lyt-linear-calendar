@@ -79,6 +79,16 @@
 .lytlc:not(#lytlc-x) #shape button.on{background:var(--ink);color:var(--bg)}
 .lytlc:not(#lytlc-x) #lifeBtn{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75;margin:0 6px 0 -6px}
 .lytlc:not(#lytlc-x) #lifeBtn:hover{background:var(--band);opacity:1}
+.lytlc:not(#lytlc-x) #placesBtn{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75;margin:0 6px 0 -10px}
+.lytlc:not(#lytlc-x) #placesBtn:hover{background:var(--band);opacity:1}
+.lytlc:not(#lytlc-x) #placesBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
+.lytlc:not(#lytlc-x) .lifeview #placesBtn{opacity:.35}
+.lytlc:not(#lytlc-x) #year.places .day.placed{background:color-mix(in srgb,var(--pc) 42%,var(--bg));position:relative}
+.lytlc:not(#lytlc-x) #year.places .day.placed.we{background:color-mix(in srgb,var(--pc) 50%,var(--bg))}
+.lytlc:not(#lytlc-x) #year.places .day.placed .num{color:color-mix(in srgb,var(--pc) 35%,var(--ink))}
+.lytlc:not(#lytlc-x) .plegend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:6px 0 10px 44px;font-size:12px;color:var(--muted)}
+.lytlc:not(#lytlc-x) .plegend .pli{display:inline-flex;align-items:center;gap:6px}
+.lytlc:not(#lytlc-x) .plegend .psw{width:22px;height:10px;display:inline-block}
 .lytlc:not(#lytlc-x) #lifeBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 .lytlc:not(#lytlc-x).lifeview #shape,.lytlc:not(#lytlc-x).lifeview .yr:not(#shape),.lytlc:not(#lytlc-x).lifeview #yearNote{opacity:.3;pointer-events:none}
 .lytlc:not(#lytlc-x).lifeview .cats .hint{display:none}
