@@ -42,7 +42,7 @@ function deco(el){ el.empty=function(){ el.textContent=''; }; el.addClass=functi
 var obs={ItemView:class{constructor(leaf){this.leaf=leaf;this.app=app;this.contentEl=deco(document.createElement('div'));this.contentEl.className='view-content';document.querySelector('.workspace-leaf-content').appendChild(this.contentEl);VIEWREF.v=this;} registerEvent(){} },
   Notice:class{constructor(m){window.__notice=m;}},
   PluginSettingTab:class{constructor(a,p){this.app=a;this.plugin=p;this.containerEl=deco(document.createElement('div'));}}, Setting:class{constructor(){} setName(){return this} setDesc(){return this} addDropdown(){return this} addToggle(){return this} addText(){return this}},
-  Plugin:class{constructor(a){this.app=a;} async loadData(){return null;} async saveData(d){window.__saved=d;} registerView(t,f){window.__view=f;} addRibbonIcon(){} addCommand(c){window.__cmd=c;} addSettingTab(t){window.__tab=t;} }};
+  Plugin:class{constructor(a){this.app=a;} async loadData(){return {folder:'Linear'};} async saveData(d){window.__saved=d;} registerView(t,f){window.__view=f;} addRibbonIcon(){} addCommand(c){window.__cmd=c;} addSettingTab(t){window.__tab=t;} }};
 window.__app=app; window.__obs=obs; window.__F=F;
 """
 ok=True

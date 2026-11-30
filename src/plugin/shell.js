@@ -1,13 +1,13 @@
 /* LYT Linear Calendar for Obsidian: the platform. GPL-3.0.
    The shared interface (src/core/ui.js) runs inside the view, as in the web app. This file gives it a place to live (PF),
    keeps settings in the plugin's data, and keeps the calendar and the vault's notes in step:
-   every note with a start date (or a month, for Sometime) is an item, wherever it lives. New items become notes in the Linear folder. */
+   every note with a start date (or a month, for Sometime) is an item, wherever it lives. New items become notes in the Calendar/Linear folder (set in the plugin's settings). */
 var obsidian = require('obsidian');
 var VIEW_TYPE = 'lyt-linear-calendar';
 var S = { year: now.getFullYear(), notes: [], years: {}, cats: JSON.parse(JSON.stringify(DEF_CATS)), hidden: [], trends: [],
   set: { font: 'recursive', theme: 'auto', weekends: true, past: true, ghost: true } };
 var EX = { year: true, past: true };
-var PLUGIN = null, VIEW = null, FOLDER = 'Linear';
+var PLUGIN = null, VIEW = null, FOLDER = 'Calendar/Linear';   /* the ACE home for it: Calendar */
 
 /* ---------- the place the interface lives ---------- */
 var PF = { root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false,
@@ -269,7 +269,7 @@ class LinearCalendarSettings extends obsidian.PluginSettingTab {
   display() {
     var c = this.containerEl; c.empty();
     new obsidian.Setting(c).setName('Folder for new notes').setDesc('New items become notes here. Notes elsewhere with a start date or month show too, and stay where they are.')
-      .addText(function (t) { t.setValue(FOLDER).onChange(function (v) { v = (v || '').trim().replace(/^\/+|\/+$/g, ''); if (!v) return; FOLDER = v; save(); }); });
+      .addText(function (t) { t.setPlaceholder('Calendar/Linear').setValue(FOLDER).onChange(function (v) { v = (v || '').trim().replace(/^\/+|\/+$/g, ''); if (!v) return; FOLDER = v; save(); }); });
     new obsidian.Setting(c).setName('Theme').setDesc('Auto uses Play when Obsidian is light and LYT Mode when it is dark. The calendar’s own Theme card picks one for good.')
       .addDropdown(function (d) { d.addOption('auto', 'Auto').addOption('play', 'Play').addOption('paper', 'Soft Paper').addOption('dark', 'LYT Mode').setValue(S.set.theme || 'auto').onChange(function (v) { S.set.theme = v; save(); if (VIEW) applySet(); }); });
   }

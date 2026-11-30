@@ -7,7 +7,7 @@ A linear calendar for Obsidian, by [Linking Your Thinking](https://www.linkingyo
 ## What it writes
 
 - Every note with a `start` date (or a `month`, for Sometime plans) shows, wherever it lives. Notes with no dates are never read or changed.
-- A new item becomes a note in the `Linear` folder (set in the plugin's settings), named and laid out as set in the calendar's Export card.
+- A new item becomes a note in the `Calendar/Linear` folder (change it in the plugin's settings), named and laid out as set in the calendar's Export card.
 - Moving or editing an item changes only its dates, category and `hide-name` properties and its `## Plan` and `## Reflection` sections. Other properties and sections stay as they are.
 - A file follows its item's name and dates only while it still has the name the calendar gave it. Names you chose stay.
 - Deleting an item moves its note to the trash, as set in Obsidian (Files and links → Deleted files).
