@@ -515,8 +515,8 @@ body.alt .lseg{cursor:copy}
 .plhd .segrow{display:flex}.plhd .segrow button{border:1px solid var(--edge);background:none;padding:6px 10px;font-size:13px;margin-right:-1px;color:var(--ink)}
 .plhd .segrow button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .plbody{overflow:auto;min-height:0;flex:1}
-.plcv{position:relative;display:inline-block}.plcv canvas{display:block}
-.pltip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:11px;padding:3px 6px;white-space:nowrap}
+.plcv{position:relative;display:inline-block;padding-bottom:28px}.plcv canvas{display:block}
+.pltip{position:fixed;z-index:80;pointer-events:none;background:var(--ink);color:var(--bg);font-size:11px;padding:3px 6px;white-space:nowrap}
 .plrow{display:flex;align-items:center;gap:8px;height:18px;margin:0}.ply{width:36px;font-size:11px;color:var(--muted);text-align:right}
 .plbar{flex:1;display:flex;height:14px;background:var(--band)}.plbar.none{opacity:.4}
 .plseg{display:block;height:100%;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:700;color:#fff;padding:0 4px;line-height:14px;text-shadow:0 0 2px rgba(0,0,0,.35)}

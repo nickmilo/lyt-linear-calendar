@@ -504,9 +504,9 @@
 .lytlc:not(#lytlc-x) .plhd .segrow button{border:1px solid var(--edge);background:none;padding:6px 10px;font-size:13px;margin-right:-1px;color:var(--ink)}
 .lytlc:not(#lytlc-x) .plhd .segrow button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lytlc:not(#lytlc-x) .plbody{overflow:auto;min-height:0;flex:1}
-.lytlc:not(#lytlc-x) .plcv{position:relative;display:inline-block}
+.lytlc:not(#lytlc-x) .plcv{position:relative;display:inline-block;padding-bottom:28px}
 .lytlc:not(#lytlc-x) .plcv canvas{display:block}
-.lytlc:not(#lytlc-x) .pltip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:11px;padding:3px 6px;white-space:nowrap}
+.lytlc:not(#lytlc-x) .pltip{position:fixed;z-index:80;pointer-events:none;background:var(--ink);color:var(--bg);font-size:11px;padding:3px 6px;white-space:nowrap}
 .lytlc:not(#lytlc-x) .plrow{display:flex;align-items:center;gap:8px;height:18px;margin:0}
 .lytlc:not(#lytlc-x) .ply{width:36px;font-size:11px;color:var(--muted);text-align:right}
 .lytlc:not(#lytlc-x) .plbar{flex:1;display:flex;height:14px;background:var(--band)}

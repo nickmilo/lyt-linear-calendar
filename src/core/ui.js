@@ -26,7 +26,7 @@ function livedBody(box,mode){ var ev=whereEvents(), off=S.set.livedOff||[];   /*
       var gr={}; Y0.days.forEach(function(d,i){ if(!d.place||off.indexOf(d.place)>=0)return; if(!gr[d.place]){ var g=c.createLinearGradient(0,top,0,top+RH-4); placeStops(keys[d.place]).forEach(function(st){ g.addColorStop(st[1],st[0]); }); gr[d.place]=g; } c.fillStyle=gr[d.place]; c.fillRect(Math.floor(LW+i*CW),top,Math.ceil(CW),RH-4); }); });
     var tip=el('div','pltip'); tip.hidden=true; var wrap=el('div','plcv'); wrap.appendChild(cv); wrap.appendChild(tip); body.appendChild(wrap);
     cv.onmousemove=function(e){ var r=cv.getBoundingClientRect(), xi=Math.floor((e.clientX-r.left-LW)/CW), yi=Math.floor((e.clientY-r.top-20)/RH), Y0=years[yi], d=Y0&&Y0.days[xi];
-      if(!d){ tip.hidden=true; return; } tip.hidden=false; tip.textContent=nice(d.day)+' · '+(d.place||'unknown'); tip.style.left=(e.clientX-r.left+12)+'px'; tip.style.top=(e.clientY-r.top+10)+'px'; };
+      if(!d){ tip.hidden=true; return; } tip.hidden=false; tip.textContent=nice(d.day)+' · '+(d.place||'unknown'); tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px'; tip.style.top=(e.clientY+28+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16)+'px'; };   /* fixed, so it never adds scroll bars (Nov 30) */
     cv.onmouseleave=function(){ tip.hidden=true; };
     cv.__place=function(e){ var r=cv.getBoundingClientRect(), xi=Math.floor((e.clientX-r.left-LW)/CW), yi=Math.floor((e.clientY-r.top-20)/RH), Y0=years[yi], d=Y0&&Y0.days[xi]; return d&&d.place; };
   } else {
