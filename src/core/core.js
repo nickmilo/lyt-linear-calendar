@@ -212,6 +212,12 @@ function placeBg(k,tint){ var P=placePal(k), n=P.c.length, col=function(c){ retu
   if(P.t==='band'){ var st=[]; P.c.forEach(function(c,i){ st.push(col(c)+' '+Math.round(i*100/n)+'%',col(c)+' '+Math.round((i+1)*100/n)+'%'); }); return 'linear-gradient(180deg,'+st.join(',')+')'; }
   var stops=P.c.map(function(c,i){ return col(c)+' '+Math.round(i*100/(n-1))+'%'; }).join(',');
   return P.t==='rad'?'radial-gradient(circle at 50% 50%,'+stops+')':'linear-gradient(180deg,'+stops+')'; }
+/* stops for drawing a place in a stripe or bar: top to bottom; a radial is mirrored so it glows from the middle; bands stay hard (Nov 30) */
+function placeStops(k){ var P=placePal(k), c=P.c, n=c.length;
+  if(P.t==='rad'){ var r=c.slice().reverse().concat(c.slice(1)), m=r.length; return r.map(function(x,i){ return [x,i/(m-1)]; }); }
+  if(P.t==='band'){ var o=[]; c.forEach(function(x,i){ o.push([x,i/n],[x,(i+1)/n]); }); return o; }
+  return c.map(function(x,i){ return [x,n>1?i/(n-1):0]; }); }
+function placeBar(k){ return 'linear-gradient(180deg,'+placeStops(k).map(function(st){ return st[0]+' '+Math.round(st[1]*1000)/10+'%'; }).join(',')+')'; }
 function placeOrder(){ var c={}; whereEvents().forEach(function(e){ if(e.p)c[e.p]=(c[e.p]||0)+1; });
   return Object.keys(c).sort(function(a,b){ return c[b]-c[a]||a.localeCompare(b); }); }
 /* your own choices first; then the top four places get a near-solid each, and the rest the dark one */

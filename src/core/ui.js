@@ -12,17 +12,18 @@ function renderLived(){ var root=$('year'); root.textContent=''; root.className=
   if(!ev.length){ root.appendChild(el('div','small','No flights or Location notes yet. Add Location notes, or flights in a Travel category, and where you’ve lived appears here.')); return; }
   livedBody(root,mode); }
 function livedBody(box,mode){ var ev=whereEvents(), off=S.set.livedOff||[];   /* places clicked off in the legend: left out, the rest fill the bar */
-  var y0=+ev[0].d.slice(0,4), y1=Math.max(new Date().getFullYear(),+ev[ev.length-1].d.slice(0,4)), order=placeOrder(), keys=placeKeys(order), col=function(p){ return p?placePal(keys[p]).c[0]:'transparent'; };
+  var y0=+ev[0].d.slice(0,4), y1=Math.max(new Date().getFullYear(),+ev[ev.length-1].d.slice(0,4)), order=placeOrder(), keys=placeKeys(order), col=function(p){ return p?placeBar(keys[p]):'transparent'; };
   var years=[]; for(var y=y0;y<=y1;y++)years.push({y:y,days:whereDays(y)});
   var body=el('div','plbody'); box.appendChild(body);
   var tally={}; years.forEach(function(Y0){ Y0.t={}; Y0.off=0; Y0.days.forEach(function(d){ if(d.place){ tally[d.place]=(tally[d.place]||0)+1; if(off.indexOf(d.place)>=0){ Y0.off++; return; } Y0.t[d.place]=(Y0.t[d.place]||0)+1; } }); });
+  order=order.slice().sort(function(a,b){ return (tally[b]||0)-(tally[a]||0)||a.localeCompare(b); });   /* by days spent, most first (Nick, Nov 30: the old order by flights 'breaks apart') */
   if(mode==='days'){
     var LW=44, avail=Math.max(600,(box.clientWidth||1000)-LW-12), CW=avail/366, RH=18,   /* the same row height in both modes (Nov 30) */ cv=document.createElement('canvas'), W=LW+Math.ceil(366*CW)+8, H=22+years.length*RH, dpr=window.devicePixelRatio||1;
     cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px'; var c=cv.getContext('2d'); c.scale(dpr,dpr);
     var cs=getComputedStyle(box); c.font='600 11px '+cs.fontFamily; c.fillStyle=cs.color;
     MN.forEach(function(m,i){ var d=Math.round((Date.UTC(2001,i,1)-Date.UTC(2001,0,1))/864e5); c.fillText(m,LW+d*CW,12); });
     years.forEach(function(Y0,r){ var top=20+r*RH; c.fillStyle=cs.color; c.fillText(String(Y0.y),2,top+12);
-      Y0.days.forEach(function(d,i){ if(!d.place||off.indexOf(d.place)>=0)return; c.fillStyle=col(d.place); c.fillRect(Math.floor(LW+i*CW),top,Math.ceil(CW),RH-4); }); });
+      var gr={}; Y0.days.forEach(function(d,i){ if(!d.place||off.indexOf(d.place)>=0)return; if(!gr[d.place]){ var g=c.createLinearGradient(0,top,0,top+RH-4); placeStops(keys[d.place]).forEach(function(st){ g.addColorStop(st[1],st[0]); }); gr[d.place]=g; } c.fillStyle=gr[d.place]; c.fillRect(Math.floor(LW+i*CW),top,Math.ceil(CW),RH-4); }); });
     var tip=el('div','pltip'); tip.hidden=true; var wrap=el('div','plcv'); wrap.appendChild(cv); wrap.appendChild(tip); body.appendChild(wrap);
     cv.onmousemove=function(e){ var r=cv.getBoundingClientRect(), xi=Math.floor((e.clientX-r.left-LW)/CW), yi=Math.floor((e.clientY-r.top-20)/RH), Y0=years[yi], d=Y0&&Y0.days[xi];
       if(!d){ tip.hidden=true; return; } tip.hidden=false; tip.textContent=nice(d.day)+' · '+(d.place||'unknown'); tip.style.left=(e.clientX-r.left+12)+'px'; tip.style.top=(e.clientY-r.top+10)+'px'; };
