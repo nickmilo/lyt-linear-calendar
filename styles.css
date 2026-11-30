@@ -404,7 +404,8 @@
 .lytlc:not(#lytlc-x) .gname{font-weight:600}
 .lytlc:not(#lytlc-x) .gnum{font-size:12px;color:var(--muted);text-align:right}
 .lytlc:not(#lytlc-x) .gstr{max-height:220px;overflow:auto;font-size:13px}
-.lytlc:not(#lytlc-x) .gst{padding:2px 0}
+.lytlc:not(#lytlc-x) .gst{padding:2px 0;display:grid;grid-template-columns:128px 1fr auto;gap:8px;align-items:baseline}
+.lytlc:not(#lytlc-x) .gst .gplace{font-weight:600}
 .lytlc:not(#lytlc-x) .gcat{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;margin:3px 0}
 .lytlc:not(#lytlc-x) .chip.more.droptarget{outline:2px solid var(--accent);outline-offset:2px}
 .lytlc:not(#lytlc-x) #ylab{cursor:pointer}
@@ -419,6 +420,12 @@
 .lytlc:not(#lytlc-x) .ygrid button:hover{background:var(--band)}
 .lytlc:not(#lytlc-x) .ygrid button.on{border-color:var(--ink);font-weight:700;color:var(--ink);background:none}
 .lytlc:not(#lytlc-x) .ygrid button.out{color:var(--muted)}
+.lytlc:not(#lytlc-x) #year.scrolly .mname{padding-left:11px}
+.lytlc:not(#lytlc-x) .mrow.ystart{margin-top:30px;position:relative;border-top:0}
+.lytlc:not(#lytlc-x) .mrow.ystart::before{content:attr(data-y);position:absolute;left:0;right:0;top:-30px;height:28px;line-height:28px;padding-left:12px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;letter-spacing:.06em;pointer-events:none}
+.lytlc:not(#lytlc-x) .mrow.ystart .myr{display:none}
+.lytlc:not(#lytlc-x) .mrow.yodd{box-shadow:inset 4px 0 0 var(--accent)}
+.lytlc:not(#lytlc-x) .mrow.yodd .mname{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

@@ -385,7 +385,8 @@ function openGlance(){
   p.appendChild(w);
   /* stretches: the same days, read as a list */
   var st=el('div','fld'); st.appendChild(el('div','l','Stretches')); var ul=el('div','gstr');
-  var run=null; days.concat([{day:'',place:'\u0000'}]).forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; return; } if(run&&run.p){ var li=el('div','gst num'); var sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); }; li.textContent=sd(run.from)+(run.to!==run.from?' – '+sd(run.to):'')+'  ·  '+run.p; ul.appendChild(li); } run={p:d.place,from:d.day,to:d.day}; });
+  var run=null; days.concat([{day:'',place:'\u0000'}]).forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; return; } if(run&&run.p){ var li=el('div','gst num'); var sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); }, nd=Math.round((Date.parse(run.to)-Date.parse(run.from))/864e5)+1;
+      li.appendChild(el('span','',sd(run.from)+(run.to!==run.from?' – '+sd(run.to):''))); li.appendChild(el('span','gplace',run.p)); li.appendChild(el('span','gnum',nd+(nd===1?' day':' days'))); ul.appendChild(li); } run={p:d.place,from:d.day,to:d.day}; });
   st.appendChild(ul); p.appendChild(st);
   /* travel */
   var legs=S.notes.filter(function(n){ return n.start&&n.start.slice(0,4)==String(Y)&&travelish(n)&&rt(n); });
@@ -763,7 +764,8 @@ function goYear(y,smooth){ if(!S.set.scroll){ S.year=y; save(); closePanel(); re
   holdScroll=Date.now()+(smooth?900:300);
   if(!SCR||y*12<SCR.from||y*12+11>SCR.to){ SCR={from:(y-1)*12,to:(y+1)*12+11}; S.year=y; renderYear(); }
   Y=y; S.year=y; $('ylab').textContent=y;
-  var r=yearRow(y); if(r)PF.scroller.scrollTo({top:PF.sy()+r.getBoundingClientRect().top-(parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0),behavior:smooth?'smooth':'auto'}); }
+  /* land January just under the header, the categories bar and the year band */
+  var r=yearRow(y), cb=$('cats').getBoundingClientRect().bottom; if(r)PF.scroller.scrollTo({top:PF.sy()+r.getBoundingClientRect().top-cb-34,behavior:smooth?'smooth':'auto'}); }
 /* in scrolling months: the year shown follows the month at the top; more months load near either end */
 var scrollBusy=false, holdScroll=0;   /* holdScroll: no loading more months right after a jump we made */
 function setbarSync(){ var open=$('setdd').classList.contains('open'); PF.root.querySelectorAll('#setbar button').forEach(function(b){ var on=open&&b.dataset.tab===setTab; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }

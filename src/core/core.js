@@ -146,6 +146,7 @@ function renderYear0(){
   if(!S.set.scroll||Y==null)Y=S.year; $('ylab').textContent=Y;
   var root=$('year');root.textContent='';
   var HALF=!!S.set.half, NC=HALF?16:31, COLS='44px repeat('+NC+',minmax(0,1fr)) '+(S.set.someMin?'34px':'150px');
+  root.classList.toggle('scrolly',!!S.set.scroll);
   root.classList.toggle('half',HALF); root.classList.toggle('cond',!!S.set.condensed);
   root.style.setProperty('--ho',Math.max(0,Math.round(COLW/2-5.5))+'px');
   var h=el('div','heads');h.style.gridTemplateColumns=COLS;h.appendChild(el('div'));
@@ -158,7 +159,7 @@ function renderYear0(){
   var BANDS=HALF?[[1,15],[16,31]]:[[1,31]];
   monthsToDraw().forEach(function(mm){ var yy=mm[0], m=mm[1]; BANDS.forEach(function(bd,bi){
     var d0=bd[0], d1=bd[1], off=d0-1;
-    var row=el('div','mrow'+(bi?' h2':''));row.dataset.m=m;row.dataset.y=yy;row.dataset.k=yy+'-'+m+'-'+bi;if(S.set.scroll&&m===0&&!bi)row.classList.add('ystart');row.dataset.d0=d0;row.dataset.d1=d1;row.style.gridTemplateColumns=COLS;
+    var row=el('div','mrow'+(bi?' h2':''));row.dataset.m=m;row.dataset.y=yy;row.dataset.k=yy+'-'+m+'-'+bi;if(S.set.scroll&&m===0&&!bi)row.classList.add('ystart');if(S.set.scroll&&yy%2)row.classList.add('yodd');row.dataset.d0=d0;row.dataset.d1=d1;row.style.gridTemplateColumns=COLS;
     var len=new Date(yy,m+1,0).getDate();
     var L=segsFor(yy,m,d0,d1);
     if(drag&&drag.orig&&drag.lanes){   // rows hold their height during a drag; the lifted item may overlap others
