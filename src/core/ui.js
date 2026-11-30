@@ -18,6 +18,23 @@ function applySet(){
   r.style.setProperty('--panel-op',(100-(S.set.see==null?22:S.set.see))+'%');
 }
 
+/* more than seven categories (Nov 30): the first seven show, the rest wait behind "More…", a small pop-up
+   under it. The chips keep their own clicks; one that is chosen (or Cmd-clicked) is promoted to the visible row */
+var MAXCATS=7;
+function catsOverflow(box,chips,keep){
+  if(chips.length<=MAXCATS) return;
+  var vis=chips.slice(0,MAXCATS), rest=chips.slice(MAXCATS);
+  rest.slice().forEach(function(c){ if(keep&&keep(c)){ var last=vis.pop(); rest.splice(rest.indexOf(c),1); rest.push(last); vis.push(c); } });
+  rest.sort(function(a,b){ return chips.indexOf(a)-chips.indexOf(b); });
+  var more=el('button','chip more','More…'); more.setAttribute('aria-haspopup','true'); more.setAttribute('aria-expanded','false');
+  var pop=el('div','morecats'); pop.hidden=true; pop.setAttribute('role','group'); pop.setAttribute('aria-label','More categories');
+  rest.forEach(function(c){ pop.appendChild(c); });
+  var after=vis[vis.length-1]; after.after(more); more.after(pop);
+  function close(){ pop.hidden=true; more.setAttribute('aria-expanded','false'); }
+  more.onclick=function(e){ e.stopPropagation(); pop.hidden=!pop.hidden; more.setAttribute('aria-expanded',String(!pop.hidden));
+    if(!pop.hidden){ var br=box.getBoundingClientRect(), mr=more.getBoundingClientRect(); pop.style.left=Math.max(0,Math.min(mr.left-br.left,br.width-220))+'px'; pop.style.top=(mr.bottom-br.top+4)+'px'; } };
+  pop.addEventListener('click',function(){ setTimeout(close,0); });
+}
 /* ---------- categories bar ---------- */
 function renderCats(){
   var c=$('cats');c.textContent='';
@@ -35,6 +52,7 @@ function renderCats(){
       var i=S.hidden.indexOf(k.id);if(i>=0)S.hidden.splice(i,1);else S.hidden.push(k.id);save();renderCats();renderYear();};
     c.appendChild(b);
   });
+  catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
   c.appendChild(el('span','hint','Drag across days for a span · Click a day for a single date'));
 }
@@ -461,7 +479,8 @@ function itemPop(n,x,y,fresh,ar){
   p.appendChild(nm);
   var cp=el('div','catpick');   /* the category sits right under the name: you name a thing, say what kind it is, then act on it */
   S.cats.forEach(function(c){var b=el('button','chip'+(n.category===c.id?' on':''));b.dataset.cat=c.id;b.appendChild(mk(c.mark));b.appendChild(document.createTextNode(c.name));
-    b.onclick=function(){n.category=n.category===c.id?'':c.id;if(n.category)S.lastCat=c.id;save();renderYear();cp.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x.dataset.cat===n.category);});};cp.appendChild(b);});
+    b.onclick=function(){n.category=n.category===c.id?'':c.id;if(n.category)S.lastCat=c.id;save();renderYear();cp.querySelectorAll('.chip[data-cat]').forEach(function(x){x.classList.toggle('on',x.dataset.cat===n.category);});};cp.appendChild(b);});
+  catsOverflow(cp,[].slice.call(cp.querySelectorAll('.chip[data-cat]')),function(x){ return x.dataset.cat===n.category; });
   p.appendChild(cp);
   var acts=el('div','row acts');
   if(fresh){ var addb=el('button','primary');addb.appendChild(document.createTextNode('Add'));addb.appendChild(el('span','kbd','↵'));addb.style.display='flex';addb.style.gap='8px';addb.style.alignItems='center';addb.onclick=closePop;acts.appendChild(addb); }
@@ -869,6 +888,7 @@ ON(document,'pointerdown',function(e){
 });
 
 ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key==='Escape'&&mc){ e.stopImmediatePropagation(); e.preventDefault(); mc.remove(); } },true);
+ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.morecats,.chip.more'))return; [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); },true);   /* a click elsewhere closes More… */
 ON(document,'pointerdown',function(e){ var mc=PF.root.querySelector('.mcal'); if(mc&&!e.target.closest('.mcal,.dbtn'))mc.remove(); },true);
 ON(document,'contextmenu',function(e){
   var it=e.target.closest('#year .seg:not(.ghost),#year .sch:not(.ghost),.cellmark .mk');

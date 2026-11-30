@@ -391,3 +391,9 @@ body.alt .lseg{cursor:copy}
 .setdd .fld{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 .setdd .body>.fld:first-child{border-top:0;margin-top:6px}
 .setdd .fld>.l,.setdd .fld>label.sl{font-size:14px;font-weight:800;color:var(--title)}
+
+/* the categories past the seventh, behind More… (Nov 30) */
+#cats,.catpick{position:relative}
+.morecats{position:absolute;z-index:30;display:flex;flex-wrap:wrap;gap:6px;max-width:220px;padding:8px;background:var(--bg);border:1px solid var(--edge);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.morecats[hidden]{display:none}
+.chip.more{border-style:dotted}
