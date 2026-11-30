@@ -240,7 +240,7 @@ function renderCats0(){
   c.appendChild(el('span','lbl','Categories'));
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
   var ids=S.cats.map(function(k){ return k.id; }).concat(['__none']), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
-  var cur=!S.hidden.length?'on':allGone?'off':allHid?'hid':'', ag=el('span','allcats'); ag.appendChild(el('span','al','All:'));
+  var cur=!S.hidden.length?'on':allGone?'off':allHid?'hid':'', ag=el('span','allcats'); ag.appendChild(el('span','al','All'));
   [['on','On'],['hid','Hidden'],['off','Off']].forEach(function(o){ var b=el('button','alb'+(cur===o[0]?' on':''),o[1]); b.setAttribute('aria-pressed',cur===o[0]);
     b.onclick=function(){ S.hidden=o[0]==='on'?[]:ids.slice(); S.set.gone=o[0]==='off'?ids.slice():[]; save(); renderCats(); renderYear(); }; ag.appendChild(b); });
   c.appendChild(ag);

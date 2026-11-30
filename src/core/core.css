@@ -532,11 +532,12 @@ body.alt .lseg{cursor:copy}
 .plback{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);background:none;padding:5px 10px 5px 6px;font-size:13px;color:var(--ink)}
 .plback:hover{background:var(--band)}
 .ymenu .ymi.cur{font-weight:700}
-.allcats{display:inline-flex;align-items:center;gap:1px;margin:0 6px 0 -2px;font-size:12px;color:var(--muted)}
-.allcats .al{margin-right:3px;font-weight:600}
-.allcats .alb{border:0;background:none;padding:3px 5px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.allcats{display:inline-flex;align-items:stretch;margin:0 10px 0 6px;border:1px solid var(--edge);font-size:12px;color:var(--muted)}
+.allcats .al{display:inline-flex;align-items:center;padding:0 7px;font-weight:600;color:var(--faint);border-right:1px solid var(--edge)}
+.allcats .alb{border:0;background:none;padding:3px 8px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.allcats .alb+.alb{border-left:1px solid var(--line)}
 .allcats .alb:hover{color:var(--ink);background:var(--band)}
-.allcats .alb.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.allcats .alb.on{color:var(--bg);background:var(--ink)}
 .plleg .pli{cursor:pointer;border:0;border-radius:0;background:none;box-shadow:none;height:auto;padding:1px 3px;font:inherit;color:inherit}
 .plleg .pli.off{opacity:.35}
 .plegend .pli{box-shadow:none;height:auto}.plleg .pli:hover{background:var(--band);color:var(--ink)}
