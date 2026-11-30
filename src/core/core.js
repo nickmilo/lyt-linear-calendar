@@ -132,7 +132,7 @@ function holCat(){ for(var i=0;i<S.cats.length;i++) if(/^holidays?$/i.test((S.ca
 function nthDow(y,m,dow,n){ var d=new Date(Date.UTC(y,m,1)); var off=(dow-d.getUTCDay()+7)%7; if(n>0) return new Date(Date.UTC(y,m,1+off+7*(n-1))); var last=new Date(Date.UTC(y,m+1,0)); return new Date(Date.UTC(y,m,last.getUTCDate()-((last.getUTCDay()-dow+7)%7))); }
 function holidays(y){ var iso=function(d){ return d.toISOString().slice(0,10); }, p=function(m,d){ return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'); };
   return [['New Year’s Day',p(1,1)],['Memorial Day',iso(nthDow(y,4,1,-1))],['Independence Day',p(7,4)],['Labor Day',iso(nthDow(y,8,1,1))],['Thanksgiving',iso(nthDow(y,10,4,4))],['Christmas',p(12,25)]]; }
-function holidayNotes(){ var c=holCat(); if(!c) return []; var ys={}; monthsToDraw().forEach(function(mm){ ys[mm[0]]=1; });
+function holidayNotes(){ var c=holCat(); if(!c||S.hidden.indexOf(c.id)>=0) return [];   /* switched off: not even the faint ghosts */ var ys={}; monthsToDraw().forEach(function(mm){ ys[mm[0]]=1; });
   var mine={}; S.notes.forEach(function(n){ if(n.category===c.id&&n.start) mine[n.start]=1; });
   var out=[]; Object.keys(ys).forEach(function(y){ holidays(+y).forEach(function(h){ if(!mine[h[1]]) out.push({id:'hol-'+h[1],title:h[0],start:h[1],category:c.id,virtual:true}); }); });
   return out; }

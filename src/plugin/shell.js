@@ -147,7 +147,7 @@ async function readCatsNote(app) {
   var f = findCatsNote(app); if (!f) return;
   var list; try { list = readCats(await app.vault.cachedRead(f)); } catch (e) { return; }
   if (!list.length) return;
-  var next = list.map(function (c) { var old = S.cats.filter(function (k) { return k.name.toLowerCase() === c.name.toLowerCase(); })[0]; return { id: old ? old.id : uid(), name: c.name, mark: c.mark }; });
+  var next = list.map(function (c) { var old = S.cats.filter(function (k) { return k.name.toLowerCase() === c.name.toLowerCase(); })[0]; return Object.assign({}, old || {}, { id: old ? old.id : uid(), name: c.name, mark: c.mark }); });   /* keeps this device's own flags, such as tucked behind More… */
   S.cats.forEach(function (k) { if (!next.some(function (c) { return c.name.toLowerCase() === k.name.toLowerCase(); })) next.push(k); });
   S.cats = next; CSNAP = catsText();
 }

@@ -22,7 +22,7 @@ function applySet(){
    under it. The chips keep their own clicks; one that is chosen (or Cmd-clicked) is promoted to the visible row */
 var MAXCATS=7;
 function catsOverflow(box,chips,keep){
-  var hc=holCat(), always=chips.filter(function(c){ return hc&&c.dataset.cat===hc.id&&!(keep&&keep(c)); });   /* Holidays always waits behind More… */
+  var always=chips.filter(function(c){ var k=cat(c.dataset.cat); return k&&k.more&&!(keep&&keep(c)); });   /* categories you tucked behind More… (Holidays starts there) */
   var main=chips.filter(function(c){ return always.indexOf(c)<0; });
   if(main.length<=MAXCATS&&!always.length) return;
   var vis=main.slice(0,MAXCATS), rest=main.slice(MAXCATS).concat(always);
@@ -56,7 +56,6 @@ function renderCats(){
   });
   catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
-  c.appendChild(el('span','hint','Drag across days for a span · Click a day for a single date'));
 }
 
 /* drag a category chip to reorder */
@@ -776,37 +775,63 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 
 /* ---------- start: wire the interface to the page (the platform calls this once its markup is in place) ---------- */
 /* the Holidays category arrives once, switched off (Nov 30) */
-function ensureHolidays(){ if(S.set.holAdded) return; S.set.holAdded=true; if(!holCat()){ S.cats.push({id:'hol',name:'Holidays',mark:'c m'}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
+function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=true; save(); } if(S.set.holAdded) return; S.set.holAdded=true; var hc0=holCat(); if(hc0&&hc0.more===undefined)hc0.more=true; if(!hc0){ S.cats.push({id:'hol',name:'Holidays',mark:'c m',more:true}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
 function initUI(){ ensureHolidays();
+  /* the categories bar sits right under the header, whatever height the header wraps to */
+  (function(){ var hd=PF.root.querySelector('header'); if(!hd)return; var set=function(){ PF.root.style.setProperty('--hdr-h',hd.offsetHeight+'px'); }; set(); if(window.ResizeObserver)new ResizeObserver(set).observe(hd); })();
 ON(document,'pointerdown',function(e){ LASTPT={x:e.clientX,y:e.clientY}; },true);
 ON(window,'resize',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); });
 ON(PF.scroller||window,'scroll',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); },{passive:true});
+/* dragging a category chip (Nov 30): it follows the pointer in both directions, so a bar that wraps onto two
+   rows still works; drop it among the others to reorder, on More… to tuck it away there, or drag one out of
+   the More… pop-up back into the row. Only the chips in the row take part in the reordering. */
 ON($('cats'),'pointerdown',function(e){
   if(e.button!==0)return; var b=e.target.closest('.chip[data-cat]'); if(!b)return;
   var r=b.getBoundingClientRect();
-  chipDrag={el:b,x:e.clientX,grab:e.clientX-r.left,on:false,just:false};
+  chipDrag={el:b,x:e.clientX,y:e.clientY,gx:e.clientX-r.left,gy:e.clientY-r.top,on:false,just:false,fromMore:!!b.closest('.morecats')};
 });
+function rowChips(){ return [].slice.call($('cats').querySelectorAll('.chip[data-cat]')).filter(function(k){ return !k.closest('.morecats'); }); }
+function overEl(el,x,y){ if(!el||el.hidden)return false; var r=el.getBoundingClientRect(); return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom; }
+/* where in the row the pointer falls, in reading order: rows above count, then chips left of it on its row */
+function rowIndex(list,x,y){ return list.filter(function(k){ var r=k.getBoundingClientRect(), cy=r.top+r.height/2; return r.bottom<y-4?true:(r.top>y+4?false:r.left+r.width/2<x); }).length; }
 ON(window,'pointermove',function(e){
   var D=chipDrag; if(!D.el)return;
-  if(!D.on){ if(Math.abs(e.clientX-D.x)<4)return; D.on=true; D.el.classList.add('lifting'); PF.root.classList.add('moving'); }
-  var chips=[].slice.call($('cats').querySelectorAll('.chip[data-cat]'));
-  var w=D.el.offsetWidth, cx=e.clientX-D.grab+w/2;
-  var others=chips.filter(function(k){return k!==D.el});
-  var idx=others.filter(function(k){var r=k.getBoundingClientRect();return r.left+r.width/2<cx;}).length;
-  if(idx!==chips.indexOf(D.el)){
-    var before={}; others.forEach(function(k){before[k.dataset.cat]=k.getBoundingClientRect().left;});
-    if(idx>=others.length)others[others.length-1].after(D.el); else others[idx].before(D.el);
-    others.forEach(function(k){ var dx=before[k.dataset.cat]-k.getBoundingClientRect().left; if(!dx)return;
-      k.style.transition='none';k.style.transform='translateX('+dx+'px)';k.getBoundingClientRect();k.style.transition='transform .16s ease';k.style.transform='';});
+  if(!D.on){ if(Math.abs(e.clientX-D.x)<4&&Math.abs(e.clientY-D.y)<4)return; D.on=true; D.el.classList.add('lifting'); PF.root.classList.add('moving'); }
+  var more=$('cats').querySelector('.chip.more'), pop=$('cats').querySelector('.morecats');
+  var toMore=!D.fromMore&&(overEl(more,e.clientX,e.clientY)||overEl(pop,e.clientX,e.clientY));
+  if(more)more.classList.toggle('droptarget',toMore);
+  if(!D.fromMore&&!toMore){
+    var others=rowChips().filter(function(k){return k!==D.el}), idx=rowIndex(others,e.clientX,e.clientY), cur=rowChips().indexOf(D.el);
+    if(idx!==cur){
+      var before={}; others.forEach(function(k){ var r=k.getBoundingClientRect(); before[k.dataset.cat]=[r.left,r.top]; });
+      if(idx>=others.length)others[others.length-1].after(D.el); else others[idx].before(D.el);
+      others.forEach(function(k){ var r=k.getBoundingClientRect(), dx=before[k.dataset.cat][0]-r.left, dy=before[k.dataset.cat][1]-r.top; if(!dx&&!dy)return;
+        k.style.transition='none';k.style.transform='translate('+dx+'px,'+dy+'px)';k.getBoundingClientRect();k.style.transition='transform .16s ease';k.style.transform='';});
+    }
   }
-  chipFollow(D,e.clientX);
+  D.el.style.transform='none'; var r=D.el.getBoundingClientRect();
+  D.el.style.transform='translate('+(e.clientX-D.gx-r.left)+'px,'+(e.clientY-D.gy-r.top)+'px)';
+  D.toMore=toMore;
 });
-ON(window,'pointerup',function(){
+ON(window,'pointerup',function(e){
   var D=chipDrag; if(!D.el)return; chipDrag={};
   if(!D.on)return;
   PF.root.classList.remove('moving'); D.el.classList.remove('lifting'); D.el.style.transform='';
-  var ids=[].map.call($('cats').querySelectorAll('.chip[data-cat]'),function(c){return c.dataset.cat});
-  S.cats.sort(function(a,b){return ids.indexOf(a.id)-ids.indexOf(b.id)});
+  var more=$('cats').querySelector('.chip.more'); if(more)more.classList.remove('droptarget');
+  var c=cat(D.el.dataset.cat);
+  if(D.toMore&&c){ c.more=true; }
+  else if(D.fromMore&&c){
+    var pop=$('cats').querySelector('.morecats');
+    if(!overEl(pop,e.clientX,e.clientY)){   /* dropped back on the row: it leaves More… and lands where it was dropped */
+      var row=rowChips(), idx=rowIndex(row,e.clientX,e.clientY), ref=row[idx];
+      c.more=false; S.cats.splice(S.cats.indexOf(c),1);
+      var at=ref?S.cats.indexOf(cat(ref.dataset.cat)):(row.length?S.cats.indexOf(cat(row[row.length-1].dataset.cat))+1:S.cats.length);
+      S.cats.splice(at<0?S.cats.length:at,0,c);
+    }
+  } else {
+    var ids=rowChips().map(function(k){return k.dataset.cat});
+    S.cats.sort(function(a,b){ var ia=ids.indexOf(a.id), ib=ids.indexOf(b.id); return (ia<0?1e3:ia)-(ib<0?1e3:ib); });
+  }
   chipDrag.just=true;
   save(); renderCats(); renderYear(); refreshPanel();
 });

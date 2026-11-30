@@ -399,7 +399,9 @@ body.alt .lseg{cursor:copy}
 .setdd .fld>.l,.setdd .fld>label.sl{font-size:14px;font-weight:800;color:var(--title)}
 
 /* the categories past the seventh, behind More… (Nov 30) */
-#cats,.catpick{position:relative}
+.catpick{position:relative}
+/* the categories stay in view under the header while the months scroll (Nov 30) */
+#cats{position:sticky;top:var(--hdr-h,58px);z-index:29;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .morecats{position:absolute;z-index:30;display:flex;flex-wrap:wrap;gap:6px;max-width:220px;padding:8px;background:var(--bg);border:1px solid var(--edge);box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .morecats[hidden]{display:none}
 .chip.more{border-style:dotted}
@@ -419,3 +421,4 @@ body.alt .lseg{cursor:copy}
 .gstr{max-height:220px;overflow:auto;font-size:13px}
 .gst{padding:2px 0}
 .gcat{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:8px;margin:3px 0}
+.chip.more.droptarget{outline:2px solid var(--accent);outline-offset:2px}
