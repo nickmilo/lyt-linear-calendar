@@ -82,6 +82,16 @@ function visible(n){ if(n.category&&S.hidden.indexOf(n.category)>=0)return false
   var he=S.set.hiddenEff||[]; if(n.effort&&n.effort.length&&he.length&&n.effort.every(function(x){return he.indexOf(x)>=0}))return false;
   return true; }
 /* the efforts in use, each under the category most of its items carry */
+/* effort suggestions as you type (Nov 30): efforts already in use, then notes in an Efforts folder, then any other note.
+   Names that start with what you typed come first, then a word that starts with it, then anywhere in the name */
+function effortSuggest(q,have){ q=q.toLowerCase().replace(/^\[\[/,''); if(!q)return [];
+  var seen={}, out=[]; (have||[]).forEach(function(h){ seen[h.toLowerCase()]=1; });
+  var pool=effortsAll().map(function(x){ return {name:x.name,where:'in use',src:0}; });
+  ((PF.noteNames&&PF.noteNames())||[]).forEach(function(x){ pool.push({name:x.name,where:x.folder,src:/(^|\/)efforts(\/|$)/i.test(x.folder||'')?1:2}); });
+  pool.forEach(function(x){ var k=x.name.toLowerCase(), i=k.indexOf(q); if(i<0||seen[k])return; seen[k]=1;
+    x.rank=x.src*3+(i===0?0:/[\s\-_(\[]/.test(k.charAt(i-1))?1:2); out.push(x); });
+  out.sort(function(a,b){ return a.rank-b.rank||a.name.length-b.name.length||a.name.localeCompare(b.name); });
+  return out.slice(0,8); }
 function effortsAll(){ var tally={}; S.notes.forEach(function(n){ (n.effort||[]).forEach(function(x){ var t=tally[x]||(tally[x]={}); t[n.category||'']=(t[n.category||'']||0)+1; }); });
   return Object.keys(tally).sort().map(function(x){ var t=tally[x], best=Object.keys(t).sort(function(a,b){return t[b]-t[a]})[0]; return {name:x,cat:best}; }); }
 function effortsOf(cid){ return effortsAll().filter(function(e){ return e.cat===cid; }).map(function(e){ return e.name; }); }

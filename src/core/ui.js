@@ -1,3 +1,4 @@
+var effSugClose=null;   /* closes the effort suggestions; Escape takes it first */
 /* LYT Linear Calendar: the shared interface (header, categories, pop-ups, cards, dragging, settings, Life Trends editing).
    GPL-3.0. Runs in the web app and in the Obsidian plugin. Each platform defines, before calling initUI():
    S (state), save(), EX (export options) and PF:
@@ -554,12 +555,22 @@ function itemPop(n,x,y,fresh,ar){
   /* the effort: optional, any name; it's written as a link whether or not the note exists */
   var er=el('div','effrow'); er.appendChild(el('span','l','Effort'));
   var ebox=el('div','effbox'), ein=el('input'); ein.placeholder=(n.effort&&n.effort.length)?'add another…':'none · type a name'; ein.setAttribute('aria-label','Effort');
-  var dl=el('datalist'); dl.id='efflist'; effortsAll().forEach(function(x){ var o=document.createElement('option'); o.value=x.name; dl.appendChild(o); }); ein.setAttribute('list','efflist');
+  var sug=el('div','effsug'), sugI=-1, sugL=[]; ein.setAttribute('autocomplete','off');
   function drawEff(){ [].slice.call(ebox.querySelectorAll('.effchip')).forEach(function(x){x.remove()});
     (n.effort||[]).forEach(function(x){ var ch=el('button','chip effchip','↳ '+x+' ×'); ch.title='Take '+x+' off this item'; ch.onclick=function(e){ e.stopPropagation(); n.effort=n.effort.filter(function(y){return y!==x}); if(!n.effort.length)delete n.effort; save(); renderYear(); renderCats(); drawEff(); }; ebox.insertBefore(ch,ein); });
     ein.placeholder=(n.effort&&n.effort.length)?'add another…':'none · type a name'; }
-  ein.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); var v=ein.value.replace(/^\[\[|\]\]$/g,'').trim(); if(!v)return; n.effort=(n.effort||[]).filter(function(y){return y!==v}).concat([v]); ein.value=''; save(); renderYear(); renderCats(); drawEff(); } };
-  ebox.appendChild(ein); ebox.appendChild(dl); er.appendChild(ebox); p.appendChild(er); drawEff();
+  function addEff(v){ v=(v||'').replace(/^\[\[|\]\]$/g,'').trim(); if(!v)return; n.effort=(n.effort||[]).filter(function(y){return y!==v}).concat([v]); ein.value=''; hideSug(); save(); renderYear(); renderCats(); drawEff(); ein.focus(); }
+  function hideSug(){ sug.textContent=''; sugL=[]; sugI=-1; effSugClose=null; }
+  function markSug(){ [].forEach.call(sug.children,function(x,i){ x.classList.toggle('on',i===sugI); }); }
+  function showSug(){ var q=ein.value.trim(); sugL=q?effortSuggest(q,n.effort||[]):[]; sug.textContent=''; sugI=sugL.length?0:-1;
+    sugL.forEach(function(x,i){ var r=el('div','esi'); r.appendChild(el('span','en',x.name)); if(x.where)r.appendChild(el('span','ew',x.where));
+      r.onmousedown=function(e){ e.preventDefault(); addEff(x.name); }; r.onmouseenter=function(){ sugI=i; markSug(); }; sug.appendChild(r); });
+    markSug(); effSugClose=sugL.length?hideSug:null; }
+  ein.oninput=showSug; ein.onblur=function(){ setTimeout(function(){ if(document.activeElement!==ein)hideSug(); },120); };
+  ein.onkeydown=function(e){
+    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sugL.length){ e.preventDefault(); sugI=(sugI+(e.key==='ArrowDown'?1:-1)+sugL.length)%sugL.length; markSug(); return; }
+    if(e.key==='Enter'||(e.key==='Tab'&&sugI>=0)){ e.preventDefault(); e.stopPropagation(); addEff(sugI>=0?sugL[sugI].name:ein.value); } };
+  ebox.appendChild(ein); er.appendChild(ebox); er.appendChild(sug); p.appendChild(er); drawEff();
   var acts=el('div','row acts');
   if(fresh){ var addb=el('button','primary');addb.appendChild(document.createTextNode('Add'));addb.appendChild(el('span','kbd','↵'));addb.style.display='flex';addb.style.gap='8px';addb.style.alignItems='center';addb.onclick=closePop;acts.appendChild(addb); }
   function act(b,ic){ b.classList.add('act'); var sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 24 24'); sv.setAttribute('aria-hidden','true'); sv.innerHTML=ic; b.insertBefore(sv,b.firstChild); return b; }
@@ -1020,7 +1031,8 @@ ON(document,'pointerdown',function(e){
 /* Escape belongs to the calendar while you're in it (Nov 30): it closes what's open and goes no further,
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
-function escKey(){ if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+
+function escKey(){ if(effSugClose){ effSugClose(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;

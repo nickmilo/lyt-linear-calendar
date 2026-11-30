@@ -184,7 +184,10 @@ with sync_playwright() as p:
   check('a stray categories note in an empty folder is ignored', sv.get('folder','Linear')=='Linear' and not any(c['name']=='Travel' and c['mark']=='t rc' for c in sv.get('cats',[])))
   # efforts (Nov 30): an effort set in the small card is written as a link list; one in a vault note is read back
   pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(250)
-  pg.fill('.pop .effbox input','LYT Book'); pg.keyboard.press('Enter'); pg.wait_for_timeout(150); pg.keyboard.press('Escape'); settle()
+  pg.evaluate("()=>{ window.__mkf('Efforts/On/LYT Book.md','# LYT Book\\n'); window.__mkf('Atlas/Bookshelf.md','x'); }")
+  pg.fill('.pop .effbox input','book'); pg.wait_for_timeout(150)
+  sg=pg.locator('.effsug .esi .en').all_inner_texts(); check('effort suggestions come from vault notes, Efforts first', sg[:2]==['LYT Book','Bookshelf'])
+  pg.keyboard.press('Enter'); pg.wait_for_timeout(150); pg.keyboard.press('Escape'); settle()
   t=[v for k,v in pg.evaluate("()=>Object.fromEntries(Object.entries(window.__F).map(([k,f])=>[k,f.text]))").items() if 'Ski trip' in k][0]
   check('an effort is written as a link', 'effort:' in t and '[[LYT Book]]' in t)
   pg.evaluate("()=>{ var f=window.__mkf('Linear/2027-08-03 Launch week.md','---\\nstart: 2027-08-03\\nend: 2027-08-07\\ncategory:\\n  - Work\\neffort:\\n  - \"[[LYT Book]]\"\\n---\\n'); window.__fire('meta','changed',f); }"); settle(1200)

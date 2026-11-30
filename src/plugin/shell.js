@@ -49,6 +49,8 @@ var PF = { root: null, layer: null, themeEl: null, scroller: null, scrollEl: nul
   /* the folder new notes go to, picked from the vault's folders the way Obsidian's own settings do it */
   pickFolder: function (done) { if (!PLUGIN || !obsidian.FuzzySuggestModal) return; new FolderPick(PLUGIN.app, function (path) { FOLDER = path; save(); if (VIEW) { readVault(PLUGIN.app).then(refresh); } if (done) done(); }).open(); },
   /* the Year menu's review note: pick any note in the vault, open it in a tab */
+  /* every note's name and folder, for effort suggestions; cached until the vault changes */
+  noteNames: function () { if (!PLUGIN) return []; if (!NAMES) NAMES = PLUGIN.app.vault.getMarkdownFiles().map(function (f) { return { name: f.basename, folder: f.parent ? f.parent.path : '' }; }); return NAMES; },
   pickNote: function (done) { if (!PLUGIN || !obsidian.FuzzySuggestModal) return; new NotePick(PLUGIN.app, done).open(); },
   openPath: function (path) { var f = PLUGIN && PLUGIN.app.vault.getAbstractFileByPath(path); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); else if (PLUGIN) new obsidian.Notice('Can\u2019t find ' + path); },
   openFile: function (id) { var f = FILE[id] && PLUGIN.app.vault.getAbstractFileByPath(FILE[id]); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); },
@@ -56,7 +58,7 @@ var PF = { root: null, layer: null, themeEl: null, scroller: null, scrollEl: nul
   themeName: function (t) { if (t === 'play' || t === 'paper' || t === 'dark') return t; return document.body.classList.contains('theme-dark') ? 'dark' : 'play'; } };
 function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
-var ED = null;
+var ED = null, NAMES = null;   /* NAMES: the vault's note names for effort suggestions */
 function edClose() { if (!ED) return; cancelAnimationFrame(ED.raf); try { ED.leaf.detach(); } catch (e) {} ED.host.remove(); ED = null; }
 function edShow(n, slot) {
   var app = PLUGIN && PLUGIN.app, path = FILE[n.id], f = path && app && app.vault.getAbstractFileByPath(path);
@@ -343,6 +345,9 @@ class LinearCalendarView extends obsidian.ItemView {
       if (drag || typing() || SYNC.busy) { self.timer = setTimeout(again, 800); return; }
       readVault(self.app).then(refresh); }, 400); };
     this.registerEvent(this.app.metadataCache.on('changed', later));
+    this.registerEvent(this.app.vault.on('create', function () { NAMES = null; }));
+    this.registerEvent(this.app.vault.on('delete', function () { NAMES = null; }));
+    this.registerEvent(this.app.vault.on('rename', function () { NAMES = null; }));
     this.registerEvent(this.app.vault.on('create', function (f) { if (f.extension === 'md') later(f); }));
     this.registerEvent(this.app.vault.on('delete', later));
     this.registerEvent(this.app.vault.on('rename', function (f, oldPath) {
