@@ -74,12 +74,16 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 #placesBtn:hover{background:var(--band);opacity:1}
 #placesBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 .lifeview #placesBtn{opacity:.35}
-#year.places .day.placed{background:color-mix(in srgb,var(--pc) 42%,var(--bg));position:relative}
-#year.places .day.placed.we{background:color-mix(in srgb,var(--pc) 50%,var(--bg))}
-#year.places .day.placed .num{color:color-mix(in srgb,var(--pc) 35%,var(--ink))}
+#year.places .day.placed{background:linear-gradient(180deg,color-mix(in srgb,var(--p0) 45%,var(--bg)) 35%,color-mix(in srgb,var(--p1) 45%,var(--bg)))}
+#year.places .day.placed .num{color:color-mix(in srgb,var(--p0) 40%,var(--ink))}
 .plegend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:6px 0 10px 44px;font-size:12px;color:var(--muted)}
-.plegend .pli{display:inline-flex;align-items:center;gap:6px}
-.plegend .psw{width:22px;height:10px;display:inline-block}
+.plegend .pli{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:2px 4px;font:inherit;color:inherit;cursor:pointer}
+.plegend .pli:hover{color:var(--ink);background:var(--band)}
+.ppick{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px;box-shadow:0 0 0 1px var(--edge),0 6px 18px rgba(0,0,0,.12);background:var(--bg)}
+.ppick .pswatch{width:22px;height:22px;border:0;padding:0;cursor:pointer}
+.ppick .pswatch.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink)}
+.ppick .pauto{border:0;background:none;font-size:12px;color:var(--muted);padding:2px 6px;cursor:pointer}
+.plegend .psw{width:14px;height:14px;display:inline-block}
 #lifeBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 /* in Life Trends the year controls stay where they are, greyed out, so the header never jumps (Nov 30) */
 body.lifeview #shape,body.lifeview .yr:not(#shape),body.lifeview #yearNote{opacity:.3;pointer-events:none}
@@ -105,7 +109,8 @@ body.lifeview .cats .hint{display:none}
 .cats .lbl{font-weight:600;color:var(--muted);margin-right:4px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;font-size:13px}
 .chip.lifting{position:relative;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.18);outline:2px solid var(--accent);outline-offset:1px;background:var(--bg)}
-.chip.off{opacity:.4;text-decoration:line-through}
+.chip.off{opacity:.38;border-style:dashed}   /* kept apart from the strike: the plugin build drops any rule with text-decoration */
+.chip.off{text-decoration:line-through}
 .hint{margin-left:auto;color:var(--muted)}
 
 /* year grid */
@@ -353,7 +358,8 @@ body.alt .lseg{cursor:copy}
 .props .pv{display:flex;flex-wrap:wrap;gap:4px 6px;min-width:0;overflow-wrap:anywhere}
 .props .pv .tag{background:var(--soft);padding:1px 7px}
 .props .pv .empty{color:var(--faint)}
-.props .plink{color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.props .plink{color:var(--accent);cursor:pointer}
+.props .plink{text-decoration:underline;text-underline-offset:2px}
 .props .popen{grid-column:1/-1;justify-self:start;margin-top:6px}
 .pre{background:var(--soft);padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;margin:0;overflow:auto}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -425,7 +431,7 @@ body.alt .lseg{cursor:copy}
 .ymenu .ymi{text-align:left;border:0;background:none;padding:7px 10px;font-size:14px;color:var(--ink)}
 .ymenu .ymi:hover,.ymenu .ymi:focus-visible{background:var(--band)}
 .ymenu .ymi.quiet{color:var(--muted);font-size:13px}
-.ymenu .ymi.link{text-decoration:underline dotted;text-underline-offset:3px}
+.ymenu .ymi.link{color:var(--accent)}
 .gbar{display:grid;grid-template-columns:80px 1fr 96px;align-items:center;gap:8px;margin:4px 0}
 .gtrack{height:10px;background:var(--band);position:relative}
 .gfill{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
@@ -449,7 +455,7 @@ body.alt .lseg{cursor:copy}
 .ygrid button{border:1px solid transparent;background:none;padding:6px 0;font-size:14px}
 .ygrid button:hover{background:var(--band)}
 .ygrid button.on{border-color:var(--ink);font-weight:700;color:var(--ink);background:none}
-.ygrid button.now{text-decoration:underline;text-underline-offset:3px}
+.ygrid button.now{box-shadow:inset 0 -2px 0 var(--accent)}
 .ygrid button.out{color:var(--muted)}
 /* scrolling months: where one year meets the next (Nov 30). A dark band carries the new year across the full
    width, and every other year has a thin accent rail and a tinted month column, so years read apart anywhere */

@@ -83,12 +83,16 @@
 .lytlc:not(#lytlc-x) #placesBtn:hover{background:var(--band);opacity:1}
 .lytlc:not(#lytlc-x) #placesBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 .lytlc:not(#lytlc-x) .lifeview #placesBtn{opacity:.35}
-.lytlc:not(#lytlc-x) #year.places .day.placed{background:color-mix(in srgb,var(--pc) 42%,var(--bg));position:relative}
-.lytlc:not(#lytlc-x) #year.places .day.placed.we{background:color-mix(in srgb,var(--pc) 50%,var(--bg))}
-.lytlc:not(#lytlc-x) #year.places .day.placed .num{color:color-mix(in srgb,var(--pc) 35%,var(--ink))}
+.lytlc:not(#lytlc-x) #year.places .day.placed{background:linear-gradient(180deg,color-mix(in srgb,var(--p0) 45%,var(--bg)) 35%,color-mix(in srgb,var(--p1) 45%,var(--bg)))}
+.lytlc:not(#lytlc-x) #year.places .day.placed .num{color:color-mix(in srgb,var(--p0) 40%,var(--ink))}
 .lytlc:not(#lytlc-x) .plegend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:6px 0 10px 44px;font-size:12px;color:var(--muted)}
-.lytlc:not(#lytlc-x) .plegend .pli{display:inline-flex;align-items:center;gap:6px}
-.lytlc:not(#lytlc-x) .plegend .psw{width:22px;height:10px;display:inline-block}
+.lytlc:not(#lytlc-x) .plegend .pli{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:2px 4px;font:inherit;color:inherit;cursor:pointer}
+.lytlc:not(#lytlc-x) .plegend .pli:hover{color:var(--ink);background:var(--band)}
+.lytlc:not(#lytlc-x) .ppick{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:6px;box-shadow:0 0 0 1px var(--edge),0 6px 18px rgba(0,0,0,.12);background:var(--bg)}
+.lytlc:not(#lytlc-x) .ppick .pswatch{width:22px;height:22px;border:0;padding:0;cursor:pointer}
+.lytlc:not(#lytlc-x) .ppick .pswatch.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ink)}
+.lytlc:not(#lytlc-x) .ppick .pauto{border:0;background:none;font-size:12px;color:var(--muted);padding:2px 6px;cursor:pointer}
+.lytlc:not(#lytlc-x) .plegend .psw{width:14px;height:14px;display:inline-block}
 .lytlc:not(#lytlc-x) #lifeBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 .lytlc:not(#lytlc-x).lifeview #shape,.lytlc:not(#lytlc-x).lifeview .yr:not(#shape),.lytlc:not(#lytlc-x).lifeview #yearNote{opacity:.3;pointer-events:none}
 .lytlc:not(#lytlc-x).lifeview .cats .hint{display:none}
@@ -112,6 +116,7 @@
 .lytlc:not(#lytlc-x) .cats .lbl{font-weight:600;color:var(--muted);margin-right:4px}
 .lytlc:not(#lytlc-x) .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;font-size:13px}
 .lytlc:not(#lytlc-x) .chip.lifting{position:relative;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.18);outline:2px solid var(--accent);outline-offset:1px;background:var(--bg)}
+.lytlc:not(#lytlc-x) .chip.off{opacity:.38;border-style:dashed}
 .lytlc:not(#lytlc-x) .hint{margin-left:auto;color:var(--muted)}
 .lytlc:not(#lytlc-x) .wrap{display:flex;align-items:stretch}
 .lytlc:not(#lytlc-x) main{flex:1;min-width:0;overflow-x:auto;padding:6px 20px 40px}
@@ -354,6 +359,7 @@
 .lytlc:not(#lytlc-x) .props .pv{display:flex;flex-wrap:wrap;gap:4px 6px;min-width:0;overflow-wrap:anywhere}
 .lytlc:not(#lytlc-x) .props .pv .tag{background:var(--soft);padding:1px 7px}
 .lytlc:not(#lytlc-x) .props .pv .empty{color:var(--faint)}
+.lytlc:not(#lytlc-x) .props .plink{color:var(--accent);cursor:pointer}
 .lytlc:not(#lytlc-x) .props .popen{grid-column:1/-1;justify-self:start;margin-top:6px}
 .lytlc:not(#lytlc-x) .pre{background:var(--soft);padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;margin:0;overflow:auto}
 .lytlc:not(#lytlc-x) .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -411,6 +417,7 @@
 .lytlc:not(#lytlc-x) .ymenu .ymi{text-align:left;border:0;background:none;padding:7px 10px;font-size:14px;color:var(--ink)}
 .lytlc:not(#lytlc-x) .ymenu .ymi:hover,.lytlc:not(#lytlc-x) .ymenu .ymi:focus-visible{background:var(--band)}
 .lytlc:not(#lytlc-x) .ymenu .ymi.quiet{color:var(--muted);font-size:13px}
+.lytlc:not(#lytlc-x) .ymenu .ymi.link{color:var(--accent)}
 .lytlc:not(#lytlc-x) .gbar{display:grid;grid-template-columns:80px 1fr 96px;align-items:center;gap:8px;margin:4px 0}
 .lytlc:not(#lytlc-x) .gtrack{height:10px;background:var(--band);position:relative}
 .lytlc:not(#lytlc-x) .gfill{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
@@ -433,6 +440,7 @@
 .lytlc:not(#lytlc-x) .ygrid button{border:1px solid transparent;background:none;padding:6px 0;font-size:14px}
 .lytlc:not(#lytlc-x) .ygrid button:hover{background:var(--band)}
 .lytlc:not(#lytlc-x) .ygrid button.on{border-color:var(--ink);font-weight:700;color:var(--ink);background:none}
+.lytlc:not(#lytlc-x) .ygrid button.now{box-shadow:inset 0 -2px 0 var(--accent)}
 .lytlc:not(#lytlc-x) .ygrid button.out{color:var(--muted)}
 .lytlc:not(#lytlc-x) #year.scrolly .mname{padding-left:11px}
 .lytlc:not(#lytlc-x) .mrow.ystart{margin-top:30px;position:relative;border-top:0}
