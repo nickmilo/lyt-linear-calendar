@@ -181,7 +181,7 @@ function newNote(f){
   renderYear();
   var it=PF.root.querySelector('.seg[data-id="'+n.id+'"],.sch[data-id="'+n.id+'"]');
   var r=it?it.getBoundingClientRect():{left:innerWidth/2-180,bottom:innerHeight/3};
-  itemPop(n,r.left,r.bottom+8,true);
+  itemPop(n,r.left,r.bottom+8,true,it?r:null);
 }
 function dropEmpty(keep){ var before=S.notes.length; S.notes=S.notes.filter(function(n){return n.id===keep||(n.title||'').trim()||(n.plan||'').trim()||(n.reflection||'').trim()}); if(S.notes.length!==before)save(); }
 /* No sidebar: an item's card opens beside the item, as tall as the window allows, with a small pointer to it
@@ -224,7 +224,7 @@ function openNote(id,fresh){
   /* back to the small card: the details card and the item's quick card are one thing at two sizes */
   var sm=el('button','ghost icon');sm.title='Smaller';sm.setAttribute('aria-label','Back to the small card');
   sm.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg>';
-  sm.onclick=function(){ var pt=ANCHORPT, it=itemEl(n.id), r=it?it.getBoundingClientRect():null; closePanel(); itemPop(n, r?Math.min(Math.max(r.left,(pt?pt.x:r.left)-60),r.right):($('panel').getBoundingClientRect().left), r?r.bottom+8:120); };
+  sm.onclick=function(){ var pt=ANCHORPT, it=itemEl(n.id), r=it?it.getBoundingClientRect():null; closePanel(); itemPop(n, r?Math.min(Math.max(r.left,(pt?pt.x:r.left)-60),r.right):($('panel').getBoundingClientRect().left), r?r.bottom+8:120, false, r); };
   hd.appendChild(sm);
   var x=closeBtn();x.setAttribute('aria-label','Close');x.onclick=closePanel;hd.appendChild(x);
   p.appendChild(hd);
@@ -361,6 +361,17 @@ var KEYS=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘↵
 function keepIn(p,x,y){ function fit(){ if(!p.isConnected)return; var r=p.getBoundingClientRect();
     p.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px'; p.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px'; }
   fit(); if(window.ResizeObserver){ var ro=new ResizeObserver(fit); ro.observe(p); } }
+/* the small card never covers the item it belongs to (Nov 30): below and to the right when there's room,
+   else to its right, else to its left, else above; only when none fits does it sit where it can */
+function keepNear(p,ar,x){ function fit(){ if(!p.isConnected)return; var r=p.getBoundingClientRect(), w=r.width, h=r.height, W=innerWidth, H=innerHeight, g=8, L, T;
+    var cx=function(v){return Math.max(g,Math.min(v,W-w-g))}, cy=function(v){return Math.max(g,Math.min(v,H-h-g))};
+    if(ar.bottom+g+h<=H-g){ L=cx(x); T=ar.bottom+g; }
+    else if(ar.right+g+w<=W-g){ L=ar.right+g; T=cy(ar.top); }
+    else if(ar.left-g-w>=g){ L=ar.left-g-w; T=cy(ar.top); }
+    else if(ar.top-g-h>=g){ L=cx(x); T=ar.top-g-h; }
+    else { L=cx(x); T=cy(ar.bottom+g); }
+    p.style.left=L+'px'; p.style.top=T+'px'; }
+  fit(); if(window.ResizeObserver){ var ro=new ResizeObserver(fit); ro.observe(p); } }
 var popEl=null;
 function closePop(){ if(!popEl)return; var fid=popEl.dataset.fresh; popEl.remove();popEl=null;
   if(fid){ var fn=find(fid); if(fn&&!(fn.title||'').trim()&&!(fn.plan||'').trim()&&!(fn.reflection||'').trim()){ S.notes=S.notes.filter(function(x){return x.id!==fid}); save(); } }pickNote=null;renderCats();renderYear();refreshPanel(); }
@@ -420,7 +431,7 @@ function miniCal(host,anchor,val,key,a0,b0,pick){
   var on=c.querySelector('.mcd.on'); (on||c.querySelector('.mcd')).focus();
   return c;
 }
-function itemPop(n,x,y,fresh){
+function itemPop(n,x,y,fresh,ar){
   if(popEl){popEl.remove();popEl=null;}
   var p=el('div','pop');p.setAttribute('role','dialog');p.setAttribute('aria-label',fresh?'New item':'Edit item');if(fresh)p.dataset.fresh=n.id;
   var hd=el('div','row');var when=n.start?(n.end&&n.end!==n.start?nice(n.start).slice(5)+' – '+nice(n.end).slice(5):nice(n.start)):'Sometime in '+MNL[+n.month.slice(5,7)-1];
@@ -472,8 +483,8 @@ function itemPop(n,x,y,fresh){
   if(!fresh){ var dr=el('div','row sec');dr.appendChild(dl);p.appendChild(dr); }
   PF.layer.appendChild(p);popEl=p;
   p._id=n.id; p._t=Date.now();
-  p._rebuild=function(){ if(!find(n.id))return; var L=p.style.left, T=p.style.top; itemPop(n,parseFloat(L),parseFloat(T),fresh); };
-  keepIn(p,x,y);
+  p._rebuild=function(){ if(!find(n.id))return; var it=itemEl(n.id); itemPop(n,x,y,fresh,it?it.getBoundingClientRect():ar); };
+  if(ar&&ar.width!==undefined)keepNear(p,ar,x); else keepIn(p,x,y);
   nm.focus();nm.select();
 }
 /* Where the platform can render Markdown (Obsidian), a field shows its text rendered and turns back into
@@ -830,7 +841,7 @@ ON(window,'pointerup',function(ev){
   var dmo=D.kind!=='resize'&&D.moved&&!dateAt(ev.clientX,ev.clientY)?someAt(ev.clientX,ev.clientY):null; markDrop(null);
   if(D.dup&&(!D.moved||(!dateAt(ev.clientX,ev.clientY)&&!dmo))){ S.notes=S.notes.filter(function(x){return x.id!==n.id}); renderYear(); return; }
   if(!D.moved&&$('panel').classList.contains('open')&&panelMode==='note'){ if(pickedId===n.id)closePanel(); else openNote(n.id); return; }
-  if(!D.moved){ var r0=(D.el&&D.el.isConnected?D.el:PF.root.querySelector('.seg[data-id="'+n.id+'"],.sch[data-id="'+n.id+'"]')); var rb=r0?r0.getBoundingClientRect():{left:ev.clientX,bottom:ev.clientY}; itemPop(n,Math.max(rb.left,ev.clientX-60),rb.bottom+8); return; }
+  if(!D.moved){ var r0=(D.el&&D.el.isConnected?D.el:PF.root.querySelector('.seg[data-id="'+n.id+'"],.sch[data-id="'+n.id+'"]')); var rb=r0?r0.getBoundingClientRect():{left:ev.clientX,bottom:ev.clientY}; itemPop(n,Math.max(rb.left,ev.clientX-60),rb.bottom+8,false,r0?rb:null); return; }
   var d=dateAt(ev.clientX,ev.clientY);
   if(dmo&&D.orig){ delete n.start; delete n.end; n.month=dmo; if(D.dup)toast('Duplicated '+(n.title||'Untitled')); else if(D.kind==='move')toast((n.title||'Untitled')+' moved to Sometime in '+MNL[+dmo.slice(5)-1]); save(); renderYear(); if(pickedId===n.id)openNote(n.id); return; }
   if(!d||!D.orig){ revertDrag(D); renderYear(); return; }
@@ -856,7 +867,7 @@ ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key
 ON(document,'pointerdown',function(e){ var mc=PF.root.querySelector('.mcal'); if(mc&&!e.target.closest('.mcal,.dbtn'))mc.remove(); },true);
 ON(document,'contextmenu',function(e){
   var it=e.target.closest('#year .seg:not(.ghost),#year .sch:not(.ghost),.cellmark .mk');
-  if(it){ var ni=find(it.dataset.id); if(ni){ e.preventDefault(); itemPop(ni,e.clientX,e.clientY); return; } }
+  if(it){ var ni=find(it.dataset.id); if(ni){ e.preventDefault(); itemPop(ni,e.clientX,e.clientY,false,it.getBoundingClientRect()); return; } }
   var t=e.target.closest('[data-cat]'); if(!t)return;
   var c=cat(t.dataset.cat); if(!c)return;
   e.preventDefault(); catPop(c,e.clientX,e.clientY);
