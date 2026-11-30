@@ -531,7 +531,6 @@ body.alt .lseg{cursor:copy}
 .plback{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);background:none;padding:5px 10px 5px 6px;font-size:13px;color:var(--ink)}
 .plback:hover{background:var(--band)}
 .ymenu .ymi.cur{font-weight:700}
-body.livedview .cats{display:none}
 .allcats{border:0;background:none;padding:3px 6px;margin:0 4px 0 -2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
 .allcats:hover{color:var(--ink);background:var(--band)}
 .plleg .pli{cursor:pointer;border:0;border-radius:0;background:none;box-shadow:none;height:auto;padding:1px 3px;font:inherit;color:inherit}

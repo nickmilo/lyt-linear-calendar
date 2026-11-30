@@ -239,11 +239,16 @@ function placeColors(){ var root=$('year'), on=!!S.set.places&&S.set.view!=='lif
   placeLegend(); }
 /* the legend sits in the categories bar, so it stays in sight; with scrolling months it names only the places in the months on screen */
 function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.contains('places'), old=bar.querySelector('.plegend');
+  /* in Where you've lived the same legend stays, and the link in the same spot leads back (Nick, Nov 30: back and forth without moving the mouse) */
+  if(S.set.view==='lived'){ var L=placeLegend.last||[], ks=placeKeys(), lg0=el('div','plegend');
+    L.forEach(function(p){ var it=airAttr(el('span','pli'),p), sw=el('span','psw'); sw.style.backgroundImage=placeBg(ks[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p)); lg0.appendChild(it); });
+    var bk=el('button','plopen','\u2190 Back to the calendar'); bk.onclick=function(e){ e.stopPropagation(); setView('year'); }; lg0.appendChild(bk);
+    if(old)old.replaceWith(lg0); else bar.appendChild(lg0); placeLegend.k=null; return; }
   if(!on){ if(old)old.remove(); placeLegend.k=null; return; }
   var seen={}, top=bar.getBoundingClientRect().bottom, vh=PF.vh();
   root.querySelectorAll('.mrow').forEach(function(r){ if(S.set.scroll){ var b=r.getBoundingClientRect(); if(b.bottom<top||b.top>vh+(PF.scroller===window?0:PF.scroller.getBoundingClientRect().top))return; }
     r.querySelectorAll('.day.placed').forEach(function(c){ seen[c.dataset.place]=1; }); });
-  var order=placeOrder(), keys=placeKeys(order), list=order.filter(function(p){ return seen[p]; }), k=list.map(function(p){ return p+'='+keys[p]; }).join('|');
+  var order=placeOrder(), keys=placeKeys(order), list=order.filter(function(p){ return seen[p]; }), k=list.map(function(p){ return p+'='+keys[p]; }).join('|'); placeLegend.last=list;
   if(old&&placeLegend.k===k&&!old.querySelector('.ppick'))return; if(old&&old.querySelector('.ppick')&&placeLegend.k===k)return; placeLegend.k=k;
   var lg=el('div','plegend'); list.forEach(function(p){ var it=airAttr(el('button','pli'),p); it.dataset.place=p; it.setAttribute('aria-description','Click or right-click to choose a color for '+p);
     var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
