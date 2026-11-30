@@ -9,7 +9,7 @@ var BONUS=['c p','p','t p','c y','y','t y','c cy','cy','t cy','c pk','pk','t pk'
 /* hardcover only (Citrus, Ink, X's and O's, terracotta and ochre) and Word of Mouth (pink, cyan, warm yellow, lavender and mint); the same code unlocks all three */
 var HARDCOVER=['c ct','ct','t ct','c ik','ik','t ik','c to','to','t to','c xo','xo','t xo'];   /* X's and O's last, not beside Ink */
 var READER=['c rp','rp','t rp','c rc','rc','t rc','c ry','ry','t ry','c pe','pe','t pe'];
-/* Peacock eye replaced lavender into mint (Nov 29): a category still marked lm draws as pe */
+/* the fourth Word of Mouth colorway (pe) replaced lavender into mint (Nov 29): a category still marked lm draws as pe */
 function mcol(k){ return k==='lm'?'pe':k; }
 var DEF_CATS=[{id:'k1',name:'Work',mark:'c v'},{id:'k2',name:'Family',mark:'m'},{id:'k3',name:'Health',mark:'g'},{id:'k4',name:'Interests',mark:'v'},{id:'k5',name:'Travel',mark:'t g'}];
 var now=new Date(); var TODAY=iso(now);
@@ -33,9 +33,9 @@ function markOf(n){var c=cat(n.category);return c?c.mark:'none'}
 /* marks are inline SVG (Obsidian's lint rules out clip-path): shape from the first token, gradient from the last */
 var MKG={v:[['#6c2f90',0],['#13b6e3',1]],m:[['#ed3982',0],['#ffcf34',1]],g:[['#03ae4b',0],['#7cd2f6',1]],p:[['#7a3a9e',0],['#a57be3',1]],y:[['#ffcf34',0],['#ffcf34',.45],['#9a5c73',1]],cy:[['#13b6e3',0],['#13b6e3',.45],['#c64e98',1]],pk:[['#ed3982',0],['#ed3982',.45],['#3a9ad3',1]],
   ct:[['#03ae4b',0],['#ffcf34',1]],ik:[['#161616',0],['#6c2f90',1]],to:[['#c4623a',0],['#c4623a',.4],['#d9a441',1]],
-  rp:[['#f646a4',0],['#fa99cd',1]],rc:[['#37a2b9',0],['#72c3d5',1]],ry:[['#c7b341',0],['#dbce84',1]],pe:[['#f5e04a',0],['#1fb59a',.5],['#1d3b8a',1]]};
+  rp:[['#f646a4',0],['#fa99cd',1]],rc:[['#37a2b9',0],['#72c3d5',1]],ry:[['#c7b341',0],['#dbce84',1]],pe:[['#0bbd4f',0],['#0bbd4f',.34],['#1f5cff',.34],['#1f5cff',.66],['#ff8a00',.66],['#ff8a00',1]]};
 /* these draw as a glow from the middle instead of a corner-to-corner blend */
-var MKRAD={pe:1};
+var MKRAD={};   /* Poison dart frog (pe) is hard bands, no blend; it replaced Peacock eye, which glowed from the middle */
 function mkDefs(){ if(document.getElementById('lc-mkdefs'))return; var NS='http://www.w3.org/2000/svg', sv=document.createElementNS(NS,'svg'); sv.id='lc-mkdefs'; sv.setAttribute('aria-hidden','true'); sv.setAttribute('width','0'); sv.setAttribute('height','0'); sv.style.position='absolute';
   var d=document.createElementNS(NS,'defs'); Object.keys(MKG).forEach(function(k){ var g; if(MKRAD[k]){ g=document.createElementNS(NS,'radialGradient'); g.setAttribute('cx','.5');g.setAttribute('cy','.5');g.setAttribute('r','.65'); } else { g=document.createElementNS(NS,'linearGradient'); g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','1');g.setAttribute('y2','1'); } g.id='lc-g-'+k;
     MKG[k].forEach(function(st){ var o=document.createElementNS(NS,'stop'); o.setAttribute('offset',st[1]); o.setAttribute('stop-color',st[0]); g.appendChild(o); }); d.appendChild(g); }); sv.appendChild(d); document.body.prepend(sv); }
@@ -203,7 +203,7 @@ function renderYear(){
 }
 
 /* ---------- Life Trends: a row per year, a band per category, strands sharing each month ---------- */
-var GRAD={v:['#6c2f90','#13b6e3'],m:['#ed3982','#ffcf34'],g:['#03ae4b','#7cd2f6'],p:['#7a3a9e','#a57be3'],y:['#c99700','#ffe17a'],cy:['#0b86ad','#97def5'],pk:['#c8175f','#f6a3c6'],ct:['#03ae4b','#ffcf34'],ik:['#161616','#6c2f90'],xo:['#161616','#8a8a8a'],to:['#c4623a','#d9a441'],rp:['#f646a4','#fa99cd'],rc:['#37a2b9','#72c3d5'],ry:['#c7b341','#dbce84'],pe:['#1d3b8a','#1fb59a'],none:['#8a8a8a','#c8c8c8']};
+var GRAD={v:['#6c2f90','#13b6e3'],m:['#ed3982','#ffcf34'],g:['#03ae4b','#7cd2f6'],p:['#7a3a9e','#a57be3'],y:['#c99700','#ffe17a'],cy:['#0b86ad','#97def5'],pk:['#c8175f','#f6a3c6'],ct:['#03ae4b','#ffcf34'],ik:['#161616','#6c2f90'],xo:['#161616','#8a8a8a'],to:['#c4623a','#d9a441'],rp:['#f646a4','#fa99cd'],rc:['#37a2b9','#72c3d5'],ry:['#c7b341','#dbce84'],pe:['#0bbd4f','#ff8a00'],none:['#8a8a8a','#c8c8c8']};
 function mixHex(a,b,t){ var x=parseInt(a.slice(1),16), y=parseInt(b.slice(1),16); function ch(s){ return Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t); } return 'rgb('+ch(16)+','+ch(8)+','+ch(0)+')'; }
 function catGrad(c){ var k=c?mcol(c.mark.split(' ').pop()):'none'; return GRAD[k]||GRAD.none; }
 function strandsOf(cid){ return S.trends.filter(function(t){return t.cat===cid}); }
@@ -264,7 +264,7 @@ function icsEvent(n){ var d=calDates(n), now=new Date().toISOString().replace(/[
   var L=['BEGIN:VEVENT','UID:'+n.id+'@lytlinearcalendar.com','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+d[0],'DTEND;VALUE=DATE:'+d[1],'SUMMARY:'+icsEsc(n.title||'Untitled')];
   var c=cat(n.category); if(c)L.push('CATEGORIES:'+icsEsc(c.name)); if(calText(n))L.push('DESCRIPTION:'+icsEsc(calText(n))); L.push('END:VEVENT'); return L; }
 function icsFile(list){ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LYT Linear Calendar//EN','CALSCALE:GREGORIAN']; list.forEach(function(n){ L=L.concat(icsEvent(n)); }); L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n'; }
-var MKNAME={v:'violet to blue',m:'magenta to yellow',g:'green to sky blue',p:'amethyst to violet',y:'gold with purple',cy:'cyan with pink',pk:'pink with cyan',ct:'Citrus',ik:'Ink',xo:'X\u2019s and O\u2019s',to:'terracotta and ochre',rp:'pink',rc:'CyberCyan',ry:'warm yellow',pe:'Peacock eye'};
+var MKNAME={v:'violet to blue',m:'magenta to yellow',g:'green to sky blue',p:'amethyst to violet',y:'gold with purple',cy:'cyan with pink',pk:'pink with cyan',ct:'Citrus',ik:'Ink',xo:'X\u2019s and O\u2019s',to:'terracotta and ochre',rp:'pink',rc:'CyberCyan',ry:'warm yellow',pe:'Poison dart frog'};
 function markName(m){var k=m.split(' ');var c2=mcol(k[k.length-1]);var xo=c2==='xo';var sh=k[0]==='c'?(xo?'O':'Circle'):k[0]==='t'?'Triangle':(xo?'X':'Square');return sh+', '+(MKNAME[c2]||'green to sky blue')}
 /* ---------- Markdown ---------- */
 /* ---------- export format: properties, file names, folders (Settings → Export) ---------- */
