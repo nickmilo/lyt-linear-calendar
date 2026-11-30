@@ -165,15 +165,16 @@ function renderYear0(){
   root.style.setProperty('--ho',Math.max(0,Math.round(COLW/2-5.5))+'px');
   var h=el('div','heads');h.style.gridTemplateColumns=COLS;h.appendChild(el('div'));
   for(var i=1;i<=NC;i++)h.appendChild(el('div'));
-  var sl=el('div','sl'), sb=el('button','sfold');   /* the Sometime column folds to an icon's width */
-  sb.innerHTML=S.set.someMin?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 16h4"/></svg>':'Sometime <span aria-hidden="true">›</span>';
-  sb.title=S.set.someMin?'Show the Sometime column':'Fold the Sometime column'; sb.setAttribute('aria-expanded',!S.set.someMin); sb.setAttribute('aria-label',sb.title);
-  sb.onclick=function(){ S.set.someMin=!S.set.someMin; save(); renderYear(); };
+  function someFold(lab){   /* the Sometime column folds to a sliver: a quiet ‹ to fold, › to open */
+    var b=el('button','sfold'); b.innerHTML=(lab&&!S.set.someMin?'Sometime ':'')+'<span class="sar" aria-hidden="true">'+(S.set.someMin?'›':'‹')+'</span>';
+    b.title=S.set.someMin?'Show the Sometime column':'Fold the Sometime column'; b.setAttribute('aria-expanded',!S.set.someMin); b.setAttribute('aria-label',b.title);
+    b.onclick=function(e){ e.stopPropagation(); S.set.someMin=!S.set.someMin; save(); renderYear(); }; return b; }
+  var sl=el('div','sl'), sb=someFold(true);
   sl.appendChild(sb); h.appendChild(sl); root.appendChild(h);
   var BANDS=HALF?[[1,15],[16,31]]:[[1,31]];
   monthsToDraw().forEach(function(mm){ var yy=mm[0], m=mm[1]; BANDS.forEach(function(bd,bi){
     var d0=bd[0], d1=bd[1], off=d0-1;
-    var row=el('div','mrow'+(bi?' h2':''));row.dataset.m=m;row.dataset.y=yy;row.dataset.k=yy+'-'+m+'-'+bi;if(S.set.scroll&&m===0&&!bi)row.classList.add('ystart');if(S.set.scroll&&yy%2)row.classList.add('yodd');row.dataset.d0=d0;row.dataset.d1=d1;row.style.gridTemplateColumns=COLS;
+    var row=el('div','mrow'+(bi?' h2':''));row.dataset.m=m;row.dataset.y=yy;row.dataset.k=yy+'-'+m+'-'+bi;if(S.set.scroll&&m===0&&!bi){ row.classList.add('ystart'); var yf=someFold(false); yf.classList.add('yfold'); yf.style.width=S.set.someMin?'34px':'150px'; row.appendChild(yf); }if(S.set.scroll&&yy%2)row.classList.add('yodd');row.dataset.d0=d0;row.dataset.d1=d1;row.style.gridTemplateColumns=COLS;
     var len=new Date(yy,m+1,0).getDate();
     var L=segsFor(yy,m,d0,d1);
     if(drag&&drag.orig&&drag.lanes){   // rows hold their height during a drag; the lifted item may overlap others
