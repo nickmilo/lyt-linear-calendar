@@ -386,8 +386,9 @@ function openGlance(){
   var hd=el('div','ph'); hd.appendChild(el('h2','',Y+' at a glance')); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePanel; hd.appendChild(x); p.appendChild(hd);
   var days=whereDays(Y), n=days.length, tally={}, unknown=0;
   days.forEach(function(d){ if(d.place) tally[d.place]=(tally[d.place]||0)+1; else unknown++; });
-  var w=el('div','fld'); w.appendChild(el('div','l','Where you were'));
-  w.appendChild(el('div','small','From your flights: you are where you last landed, until a later Location note says otherwise.'));
+  var w=el('div','fld'), wl=el('div','l','Where you were '), HELP='These are calculated from the location category, and if you use the travel category (i.e., showing your flights to and from different locations), that will also inform the analysis of where you were.';
+  var qb=el('button','qhelp','?'), qt=el('div','small qtext',HELP); qb.title=HELP; qb.setAttribute('aria-label','How this is worked out'); qb.setAttribute('aria-expanded','false'); qt.hidden=true;
+  qb.onclick=function(){ qt.hidden=!qt.hidden; qb.setAttribute('aria-expanded',!qt.hidden); }; wl.appendChild(qb); w.appendChild(wl); w.appendChild(qt);
   var rows=Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; });
   if(unknown) rows.push('');
   rows.forEach(function(k){ var c=k?tally[k]:unknown, r=el('div','gbar'+(k?'':' unknown'));
@@ -834,6 +835,8 @@ ON(window,'pointermove',function(e){
   var D=chipDrag; if(!D.el)return;
   if(!D.on){ if(Math.abs(e.clientX-D.x)<4&&Math.abs(e.clientY-D.y)<4)return; D.on=true; D.el.classList.add('lifting'); PF.root.classList.add('moving'); }
   var more=$('cats').querySelector('.chip.more'), pop=$('cats').querySelector('.morecats');
+  /* out of the More… list: it joins the row right away and drags like the rest (Nov 30) */
+  if(D.fromMore&&!overEl(pop,e.clientX,e.clientY)&&!overEl(more,e.clientX,e.clientY)){ D.fromMore=false; D.left=true; var rc=rowChips(); D.el.style.transform=''; if(rc.length)rc[rc.length-1].after(D.el); else if(more)more.before(D.el); }
   var toMore=!D.fromMore&&(overEl(more,e.clientX,e.clientY)||overEl(pop,e.clientX,e.clientY));
   if(more)more.classList.toggle('droptarget',toMore);
   if(!D.fromMore&&!toMore){
@@ -856,6 +859,7 @@ ON(window,'pointerup',function(e){
   var more=$('cats').querySelector('.chip.more'); if(more)more.classList.remove('droptarget');
   var c=cat(D.el.dataset.cat);
   if(D.toMore&&c){ c.more=true; }
+  else if(D.left&&c){ c.more=false; var ids0=rowChips().map(function(k){return k.dataset.cat}); S.cats.sort(function(a,b){ var ia=ids0.indexOf(a.id), ib=ids0.indexOf(b.id); return (ia<0?1e3:ia)-(ib<0?1e3:ib); }); }
   else if(D.fromMore&&c){
     var pop=$('cats').querySelector('.morecats');
     if(!overEl(pop,e.clientX,e.clientY)){   /* dropped back on the row: it leaves More… and lands where it was dropped */

@@ -477,3 +477,6 @@ body.alt .lseg{cursor:copy}
 .effsug .en{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--title)}
 .effsug .ew{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--faint)}
 .effbox input{flex:1;min-width:90px;border:0;padding:2px;background:none;font-size:13px}
+.qhelp{width:16px;height:16px;border:1px solid var(--faint);border-radius:50%;background:none;color:var(--muted);font-size:10px;font-weight:700;line-height:14px;padding:0;margin-left:4px;vertical-align:1px;cursor:pointer}
+.qhelp:hover,.qhelp[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
+.qtext{margin:2px 0 6px}
