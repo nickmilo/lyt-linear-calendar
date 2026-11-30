@@ -491,6 +491,26 @@
 .lytlc:not(#lytlc-x) .gtitle h2{margin:0}
 .lytlc:not(#lytlc-x) .gstep{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;width:26px;height:28px;padding:0}
 .lytlc:not(#lytlc-x) .gstep:hover{color:var(--ink);background:var(--band)}
+.lytlc:not(#lytlc-x) .plopen{border:0;background:none;color:var(--accent);font-size:12px;font-weight:600;padding:2px 4px;margin-left:8px;cursor:pointer}
+.lytlc:not(#lytlc-x) .plopen:hover{background:var(--band)}
+.lytlc:not(#lytlc-x) .plbox{display:flex;flex-direction:column;width:min(1060px,calc(100vw - 40px));max-height:calc(100vh - 40px);background:var(--bg);box-shadow:0 12px 40px rgba(0,0,0,.3);padding:16px 20px}
+.lytlc:not(#lytlc-x) .plhd{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.lytlc:not(#lytlc-x) .plhd h2{margin:0;font-size:20px;flex:1}
+.lytlc:not(#lytlc-x) .plhd .segrow{display:flex}
+.lytlc:not(#lytlc-x) .plhd .segrow button{border:1px solid var(--edge);background:none;padding:6px 10px;font-size:13px;margin-right:-1px;color:var(--ink)}
+.lytlc:not(#lytlc-x) .plhd .segrow button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lytlc:not(#lytlc-x) .plbody{overflow:auto;min-height:0;flex:1}
+.lytlc:not(#lytlc-x) .plcv{position:relative;display:inline-block}
+.lytlc:not(#lytlc-x) .plcv canvas{display:block}
+.lytlc:not(#lytlc-x) .pltip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:11px;padding:3px 6px;white-space:nowrap}
+.lytlc:not(#lytlc-x) .plrow{display:flex;align-items:center;gap:8px;margin:2px 0}
+.lytlc:not(#lytlc-x) .ply{width:36px;font-size:11px;color:var(--muted);text-align:right}
+.lytlc:not(#lytlc-x) .plbar{flex:1;display:flex;height:18px;background:var(--band)}
+.lytlc:not(#lytlc-x) .plbar.none{opacity:.4}
+.lytlc:not(#lytlc-x) .plseg{display:block;height:100%;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:700;color:#fff;padding:2px 4px;line-height:14px;text-shadow:0 0 2px rgba(0,0,0,.35)}
+.lytlc:not(#lytlc-x) .plleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px;color:var(--muted)}
+.lytlc:not(#lytlc-x) .plleg .pli{display:inline-flex;align-items:center;gap:6px}
+.lytlc:not(#lytlc-x) .plleg .psw{width:12px;height:12px;display:inline-block}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

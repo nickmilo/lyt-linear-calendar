@@ -208,6 +208,7 @@ function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.con
   var lg=el('div','plegend'); list.forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; it.title='Choose a color for '+p;
     var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
     it.onclick=function(e){ e.stopPropagation(); placePick(it,p,keys[p]); }; lg.appendChild(it); });
+  var ay=el('button','plopen','Across the years \u2192'); ay.onclick=function(e){ e.stopPropagation(); openPlacesLife(); }; lg.appendChild(ay);
   if(old)old.replaceWith(lg); else bar.appendChild(lg); }
 function placePick(anchor,p,cur){ var old=PF.root.querySelector('.ppick'); if(old){ var same=old.dataset.place===p; old.remove(); if(same)return; }
   var pk=el('div','ppick'); pk.dataset.place=p; pk.setAttribute('role','group'); pk.setAttribute('aria-label','Color for '+p);
