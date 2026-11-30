@@ -204,6 +204,12 @@ with sync_playwright() as p:
   sp=pg.locator('.lab.route span[data-air]').first
   if sp.count(): sp.hover(); pg.wait_for_timeout(100); check('airport tip shows on hover', pg.locator('.airtip').is_visible() and len(pg.locator('.airtip').inner_text())>5)
   pg.mouse.move(5,5)
+  # kind (Nov 30): one property for landmark, milestone or occasion; an old landmark: true reads and moves into kind
+  pg.evaluate("()=>{ var f=window.__mkf('Linear/2027-09-09 Old summit.md','---\\nstart: 2027-09-09\\ncategory:\\n  - Work\\nlandmark: true\\n---\\n'); window.__fire('meta','changed',f); }"); settle(1200)
+  check('an old landmark: true reads', pg.locator('.seg', has_text='Old summit').locator('.mk.peak').count()>=1)
+  pg.locator('.seg', has_text='Old summit').first.click(); pg.wait_for_timeout(250); pg.locator('.pop .kind', has_text='Occasion').click(); pg.wait_for_timeout(200); pg.keyboard.press('Escape'); settle()
+  t=[v for k,v in pg.evaluate("()=>Object.fromEntries(Object.entries(window.__F).map(([k,f])=>[k,f.text]))").items() if 'Old summit' in k][0]
+  check('kind is one property', 'kind: occasion' in t and 'landmark' not in t)
   # print (Nov 30): the button opens a preview inside the plugin's styles; Escape closes it
   pg.click('#printBtn'); pg.wait_for_timeout(600)
   check('print preview draws the year', pg.frame_locator('.prvframe').locator('.lytlc .pr-sheet .mrow').count()==12)

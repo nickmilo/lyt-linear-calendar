@@ -499,7 +499,7 @@ function noteText(n){
       case 'category': if(c)put(k,[e.catAs==='link'?'[['+clean(c.name)+']]':c.name]); break;   /* a list, as Nick prefers (Nov 29); text from older notes still reads */
       case 'hide': if(n.hide)put(k,'true'); break;
       default: if(p.extra){ var xv=(p.val||'').trim(); put(k,/^\[\[.*\]\]$/.test(xv)?JSON.stringify(xv):(xv?yv(xv):'')); } } });
-  ['landmark','milestone','occasion'].forEach(function(k){ if(n[k])put(k,'true'); });
+  if(dayKind(n))put('kind',dayKind(n));
   if(n.effort&&n.effort.length)put('effort',n.effort.map(function(x){ return '[['+x+']]'; }));
   var more=(c&&e.perCat[c.id]?parseExtra(e.perCat[c.id]):[]);
   more.forEach(function(x){ var k=(x.key||'').trim(), v=(x.value||'').trim(); if(!k)return;
@@ -591,7 +591,8 @@ function parseMd(name,text){
     if(!c){ var used=S.cats.map(function(k){return k.mark}); c={id:uid(),name:fc,mark:MARKS.filter(function(x){return used.indexOf(x)<0})[0]||MARKS[0]}; S.cats.push(c);} cid=c.id; }
   var n={id:uid(),title:title,category:cid,plan:plan||'',reflection:refl||''};
   if(String(fh).toLowerCase()==='true')n.hide=true;
-  ['landmark','milestone','occasion'].forEach(function(k){ if(String(fm[k]).toLowerCase()==='true')n[k]=true; });
+  /* one property, kind: landmark, milestone or occasion (Nick, Nov 30: not three properties); an old landmark: true still reads */
+  var fk=String(fm.kind||'').toLowerCase().trim(); if(KINDS[fk])n[fk]=true; else if(String(fm.landmark).toLowerCase()==='true')n.landmark=true;
   /* efforts (Nov 30): effort is a list of links (or plain names) on the note; a link needn't have a note behind it */
   var fef=fm[pkey('effort')]!=null?fm[pkey('effort')]:fm.effort;
   if(fef!=null&&fef!==''){ var efl=(Array.isArray(fef)?fef:[fef]).map(function(x){ return String(x).replace(/^\[\[([^\]|]*)(\|[^\]]*)?\]\]$/,'$1').trim(); }).filter(Boolean); if(efl.length)n.effort=efl; }

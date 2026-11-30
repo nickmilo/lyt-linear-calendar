@@ -230,7 +230,8 @@ var SYNC = {
           put('month', 'month', !n.start && n.month ? n.month : '');
           var c = cat(n.category); put('category', 'category', c ? [e.catAs === 'link' ? '[[' + clean(c.name) + ']]' : c.name] : '');
           put('hide', 'hide-name', n.hide ? true : '');
-          ['landmark', 'milestone', 'occasion'].forEach(function (k) { put(k, k, n[k] ? true : ''); });   /* a single day marked as a landmark, milestone or occasion (Nov 30) */
+          put('kind', 'kind', dayKind(n) || '');   /* one property: kind is landmark, milestone or occasion (Nov 30) */
+          delete fm.landmark; delete fm.milestone; delete fm.occasion;   /* the short-lived booleans move into kind */
           put('effort', 'effort', n.effort && n.effort.length ? n.effort.map(function (x) { return '[[' + x + ']]'; }) : '');   /* efforts, as links (Nov 30) */
         });
       }

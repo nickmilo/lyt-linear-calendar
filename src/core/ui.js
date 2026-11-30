@@ -785,7 +785,7 @@ function itemPop(n,x,y,fresh,ar){
   /* Mark as (Nov 30): a single day can be a landmark, milestone or occasion; the icons wear the item's category gradient */
   if(n.start&&(!n.end||n.end===n.start)){ var kr=el('div','kindrow'); kr.appendChild(el('span','l','Mark as'));
     var drawKinds=function(){ [].slice.call(kr.querySelectorAll('.kind')).forEach(function(x){ x.remove(); }); var cm=cat(n.category), col=mcol((cm?cm.mark:'g').split(' ').pop()); if(!MKG[col])col='g';
-      Object.keys(KINDS).forEach(function(k){ var on=!!n[k], b=el('button','kind'+(on?' on':'')); b.setAttribute('aria-pressed',on); b.appendChild(mk(KINDS[k].shape+' '+col)); b.appendChild(document.createTextNode(KINDS[k].name));
+      Object.keys(KINDS).forEach(function(k){ var on=!!n[k], b=el('button','chip kind'+(on?' on':''));   /* the same chips as the categories above (Nick, Nov 30) */ b.setAttribute('aria-pressed',on); b.appendChild(mk(KINDS[k].shape+' '+col)); b.appendChild(document.createTextNode(KINDS[k].name));
         b.onclick=function(e){ e.stopPropagation(); var was=!!n[k]; Object.keys(KINDS).forEach(function(x){ delete n[x]; }); if(!was)n[k]=true; save(); renderYear(); drawKinds(); }; kr.appendChild(b); }); };
     drawKinds(); p.__kinds=drawKinds; p.appendChild(kr); }
   var acts=el('div','row acts');
