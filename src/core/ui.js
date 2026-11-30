@@ -815,6 +815,8 @@ ON(window,'keydown',function(e){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ if
 ON(document,'pointerdown',function(e){
   if(!$('panel').classList.contains('open'))return;
   if(e.target.closest('aside,.veil,button,input,label,#year,#setdd'))return;
+  /* the note's own editor (Obsidian's, beside the panel) and the menus and pickers it opens belong to the panel too */
+  if(e.target.closest('.lytlc-ed,.menu,.suggestion-container,.modal-container,.popover,.prompt'))return;
   closePanel();
 });
 

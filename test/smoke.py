@@ -158,7 +158,10 @@ with sync_playwright() as p:
   pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.get_by_text('Open details').click(); pg.wait_for_timeout(500)
   er=pg.evaluate("(()=>{ var h=document.querySelector('.lytlc-ed'), s=document.querySelector('aside .noteslot'); if(!h||!s)return null; var a=h.getBoundingClientRect(), b=s.getBoundingClientRect(); return [Math.round(a.left-b.left),Math.round(a.top-b.top),Math.round(a.width-b.width), !!document.querySelector('#f-plan'), window.__edFile]; })()")
   check('the note opens in an editor over its slot in the panel ('+str(er)+')', er is not None and abs(er[0])<=1 and abs(er[1])<=1 and abs(er[2])<=1 and not er[3] and er[4] and er[4].endswith('Ski trip.md'))
-  pg.keyboard.press('Escape'); pg.wait_for_timeout(900)
+  pg.click('.lytlc-ed .fake-editor'); pg.wait_for_timeout(300)
+  check('clicking into the editor keeps the panel open', pg.evaluate("document.querySelector('aside').classList.contains('open') && !!document.querySelector('.lytlc-ed')"))
+  pg.click('.lytlc-ed .fake-editor'); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(100)
+  pg.mouse.click(5,300); pg.wait_for_timeout(900)
   check('closing the panel closes the editor', pg.evaluate("!document.querySelector('.lytlc-ed') && !window.__edFile"))
   pg.evaluate("window.__edOn=false")
   # the categories note: written beside the events, and read back when it changes
