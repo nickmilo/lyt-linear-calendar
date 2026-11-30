@@ -165,7 +165,7 @@
 .lytlc:not(#lytlc-x) .mnote{font-size:12px;line-height:1.45;color:var(--muted);border:1px dashed var(--faint);padding:8px 10px}
 .lytlc:not(#lytlc-x) .mpick button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center}
 .lytlc:not(#lytlc-x) .mpick .mnote button{width:auto;height:auto;padding:6px 12px}
-.lytlc:not(#lytlc-x) .mpick button.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--bg)}
+.lytlc:not(#lytlc-x) .mpick button.on{outline:none;border:2px solid var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink);background:var(--bg)}
 .lytlc:not(#lytlc-x) .seg.flat{flex-direction:row;align-items:center;justify-content:flex-start;padding:0 0 1px}
 .lytlc:not(#lytlc-x) .seg.flat .bar{flex:1;min-width:0;gap:0}
 .lytlc:not(#lytlc-x) .seg.flat .bar .lab{flex:0 1 auto;padding:0 5px;font-size:11px}

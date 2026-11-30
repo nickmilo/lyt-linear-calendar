@@ -161,7 +161,7 @@ body.resizing,body.resizing *{cursor:ew-resize!important}
 .mnote{font-size:12px;line-height:1.45;color:var(--muted);border:1px dashed var(--faint);padding:8px 10px}
 .mpick button{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center}
 .mpick .mnote button{width:auto;height:auto;padding:6px 12px}   /* the Unlock button is a button, not a mark square */
-.mpick button.on{outline:2px solid var(--accent);outline-offset:-2px;background:var(--bg)}
+.mpick button.on{outline:none;border:2px solid var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink);background:var(--bg)}   /* the chosen mark: a heavy ink frame with a ring, plain in any theme (Nov 30) */
 .seg.flat{flex-direction:row;align-items:center;justify-content:flex-start;padding:0 0 1px}
 .seg.flat .bar{flex:1;min-width:0;gap:0}
 .seg.flat .bar .lab{flex:0 1 auto;padding:0 5px;font-size:11px}

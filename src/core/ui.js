@@ -852,7 +852,7 @@ ON(window,'pointerup',function(ev){
 ON(window,'keydown',function(e){ if(e.key==='Alt')PF.root.classList.add('alt'); });
 ON(window,'keyup',function(e){ if(e.key==='Alt')PF.root.classList.remove('alt'); });
 ON(window,'blur',function(){PF.root.classList.remove('alt');});
-ON(window,'keydown',function(e){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ if(cpEl){e.preventDefault();closeCat();return;} if(popEl){e.preventDefault();closePop();return;} if($('panel').classList.contains('open')){ e.preventDefault(); if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); closePanel(); return; } } if(e.key==='Escape'){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); } });
+ON(window,'keydown',function(e){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ if(cpEl){e.preventDefault();closeCat();return;} if(popEl){e.preventDefault();closePop();return;} if($('panel').classList.contains('open')){ e.preventDefault(); if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); closePanel(); return; } } });
 
 /* click away closes the panel */
 ON(document,'pointerdown',function(e){
@@ -884,7 +884,15 @@ ON(document,'pointerdown',function(e){
   if(e.target.closest('#setdd,#setbar,.pop,.veil'))return;
   closeSettings();
 },true);
-ON(window,'keydown',function(e){ if(e.key==='Escape'&&$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig)){ closeSettings(); } });
+/* Escape belongs to the calendar while you're in it (Nov 30): it closes what's open and goes no further,
+   so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
+   suggestions still get their Escape, and so does the note editor in the card. */
+function escKey(){ var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+  (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
+  if(setOpen)closeSettings(); }
+ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;
+  if(e.target&&e.target.closest&&e.target.closest('.modal-container,.menu,.suggestion-container,.prompt,.popover'))return;
+  e.preventDefault(); e.stopImmediatePropagation(); escKey(); },true);
 
 $('prev').onclick=function(){ goYear(Y-1,true); };
 $('next').onclick=function(){ goYear(Y+1,true); };
