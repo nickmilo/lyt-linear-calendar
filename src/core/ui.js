@@ -308,6 +308,7 @@ function markGrid(c,onPick,noteKey){
   pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Word of Mouth'));pk.appendChild(r6);pk.appendChild(r7);
   if(pickNote===noteKey&&!S.unlocked){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
+    var pl=el('a','','See the LYT BookPass →');pl.href='https://lytlinearcalendar.com/pricing/';pl.target='_blank';pl.rel='noopener';pl.style.cssText='display:inline-block;margin-top:6px;font-weight:700';nt.appendChild(pl);
     var cr=el('div','row');cr.style.marginTop='8px';
     var ci=el('input');ci.placeholder='Have a code?';ci.setAttribute('aria-label','Unlock code');ci.style.flex='1';ci.style.minWidth='0';ci.style.padding='6px 8px';ci.style.fontSize='13px';
     var cb=el('button','','Unlock');cb.style.padding='6px 12px';cb.style.fontSize='13px';cb.style.flex='none';cb.style.whiteSpace='nowrap';   /* the field never squeezes the button */
