@@ -677,7 +677,7 @@ function keepNear(p,ar,x){ function fit(){ if(!p.isConnected)return; var r=p.get
     p.style.left=L+'px'; p.style.top=T+'px'; }
   fit(); if(window.ResizeObserver){ var ro=new ResizeObserver(fit); ro.observe(p); } }
 var popEl=null;
-function closePop(){ if(!popEl)return; var fid=popEl.dataset.fresh; popEl.remove();popEl=null;
+function closePop(){ if(!popEl)return; if(popEl.__flush)popEl.__flush(); var fid=popEl.dataset.fresh; popEl.remove();popEl=null;
   if(fid){ var fn=find(fid); if(fn&&!(fn.title||'').trim()&&!(fn.plan||'').trim()&&!(fn.reflection||'').trim()){ S.notes=S.notes.filter(function(x){return x.id!==fid}); save(); } }pickNote=null;renderCats();renderYear();refreshPanel(); }
 var cpEl=null;
 function closeCat(){ if(!cpEl)return; cpEl.remove();cpEl=null;pickNote=null;renderCats();renderYear();refreshPanel(); if(popEl&&popEl._rebuild)popEl._rebuild(); }
@@ -761,7 +761,10 @@ function itemPop(n,x,y,fresh,ar){
   else wh.textContent=when;
   hd.appendChild(wh);var cb=closeBtn();cb.style.marginLeft='auto';cb.style.width='32px';cb.style.height='32px';cb.onclick=closePop;hd.appendChild(cb);p.appendChild(hd);
   var nm=el('input');nm.value=n.title||'';nm.placeholder='Name it';nm.setAttribute('aria-label','Title');
-  nm.oninput=function(){n.title=nm.value;save();renderYear();};
+  /* typing stays instant (Nov 30: a full redraw per keystroke cost ~150 ms): the item's own labels change now, the save and redraw wait for a pause */
+  nm.oninput=function(){ n.title=nm.value; PF.root.querySelectorAll('#year [data-id="'+n.id+'"] .lab:not(.route)').forEach(function(l){ var tg=l.querySelector('.etag'); l.textContent=n.title; if(tg)l.insertBefore(tg,l.firstChild); });
+    clearTimeout(nm.__t); nm.__t=setTimeout(function(){ nm.__t=0; save(); renderYear(); },300); };
+  p.__flush=function(){ if(nm.__t){ clearTimeout(nm.__t); nm.__t=0; save(); renderYear(); } };
   nm.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();closePop();}};
   p.appendChild(nm);
   var cp=el('div','catpick');   /* the category sits right under the name: you name a thing, say what kind it is, then act on it */
