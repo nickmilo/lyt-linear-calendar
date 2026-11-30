@@ -978,7 +978,7 @@ function openSettings(tab){
   }
   else if(setTab==='cal'){
   var fv=el('div','fld');fv.appendChild(el('div','l','View'));
-  [['scroll','Scrolling months (run across years)'],['condensed','Condensed (labels on the line)'],['weekends','Shade weekends'],['past','Fade past events'],['noNames','Hide all names (marks and lines only)'],['effTagsOff','Hide effort tags'],['lineColor','Span lines in their category\u2019s colors']].forEach(CHK(fv));
+  [['scroll','Scrolling months (run across years)'],['condensed','Condensed (labels on the line)'],['weekends','Shade weekends'],['past','Fade past events'],['noNames','Hide all names (marks and lines only)'],['effTagsOff','Hide effort tags'],['lineColor','Turn on colorful span lines']].forEach(CHK(fv));
   p.appendChild(fv);
 
   }
