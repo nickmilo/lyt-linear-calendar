@@ -292,7 +292,7 @@ function untip(box, labels) {
     var id = TIPS[s]; if (!id || !document.getElementById(id)) { id = TIPS[s] = 'lytlc-lbl-' + (++tipN); var sp = labels.appendChild(document.createElement('span')); sp.id = id; sp.className = 'sr'; sp.textContent = s; }
     x.setAttribute('aria-labelledby', id); });
 }
-function refresh() { if (!VIEW) return; renderCats(); renderYear(); if (typeof shapeSync === 'function') shapeSync(); }
+function refresh() { if (!VIEW) return; histBase(); renderCats(); renderYear(); if (typeof shapeSync === 'function') shapeSync(); }
 
 /* the Year menu's review note: notes ranked by their name, not their path (Nov 30), so typing 2026 puts a
    note called "2026" first, then names starting with 2026, then everything else that matches */

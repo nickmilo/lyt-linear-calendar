@@ -460,6 +460,8 @@
 .lytlc:not(#lytlc-x) .qhelp{width:16px;height:16px;border:1px solid var(--faint);border-radius:50%;background:none;color:var(--muted);font-size:10px;font-weight:700;line-height:14px;padding:0;margin-left:4px;vertical-align:1px;cursor:pointer}
 .lytlc:not(#lytlc-x) .qhelp:hover,.lytlc:not(#lytlc-x) .qhelp[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
 .lytlc:not(#lytlc-x) .qtext{margin:2px 0 6px}
+.lytlc:not(#lytlc-x) .effsug .esnew{border-top:1px solid var(--line)}
+.lytlc:not(#lytlc-x) .effsug .esnew .en{color:var(--muted)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

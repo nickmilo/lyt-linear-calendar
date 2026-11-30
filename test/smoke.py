@@ -192,6 +192,14 @@ with sync_playwright() as p:
   check('an effort is written as a link', 'effort:' in t and '[[LYT Book]]' in t)
   pg.evaluate("()=>{ var f=window.__mkf('Linear/2027-08-03 Launch week.md','---\\nstart: 2027-08-03\\nend: 2027-08-07\\ncategory:\\n  - Work\\neffort:\\n  - \"[[LYT Book]]\"\\n---\\n'); window.__fire('meta','changed',f); }"); settle(1200)
   check('an effort in a note is read', pg.locator('.seg', has_text='Launch week').locator('.etag').count()>=1)
+  # undo (Nov 30): Cmd+Z takes the effort back off Ski trip and rewrites its file; the note added from outside stays
+  pg.mouse.click(5,700); pg.keyboard.press('ControlOrMeta+z'); settle(1200)
+  t=[v for k,v in pg.evaluate("()=>Object.fromEntries(Object.entries(window.__F).map(([k,f])=>[k,f.text]))").items() if 'Ski trip' in k][0]
+  check('undo rewrites the note', 'LYT Book' not in t)
+  check('undo leaves outside changes alone', pg.locator('.seg', has_text='Launch week').count()>=1)
+  pg.keyboard.press('ControlOrMeta+Shift+z'); settle(1200)
+  t=[v for k,v in pg.evaluate("()=>Object.fromEntries(Object.entries(window.__F).map(([k,f])=>[k,f.text]))").items() if 'Ski trip' in k][0]
+  check('redo puts it back', '[[LYT Book]]' in t)
   # Escape closes the small card and goes no further, so Obsidian can't also take it and switch tabs (Nov 30)
   if pg.locator('aside.open').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
   pg.evaluate("()=>{ window.__esc=0; document.addEventListener('keydown',function(e){ if(e.key==='Escape')window.__esc++; }); }")

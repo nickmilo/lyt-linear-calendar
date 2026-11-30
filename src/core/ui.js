@@ -1,4 +1,27 @@
-var effSugClose=null;   /* closes the effort suggestions; Escape takes it first */
+var effSugClose=null;
+/* ---------- undo and redo (Nov 30): every save is a step; quick runs of saves (typing a title) count as one.
+   Changes that come from outside (the vault) become the new starting point, so undo never takes back what you did elsewhere ---------- */
+var HIST={u:[],r:[],last:null,t:0,busy:false};
+/* a step holds only what it changed: notes by id, and the categories and trends whole, each as [before, after] */
+function histSnap(){ var m={}; S.notes.forEach(function(n){ m[n.id]=JSON.stringify(n); }); return {n:m,c:JSON.stringify(S.cats),t:JSON.stringify(S.trends||[])}; }
+function histBase(){ HIST.last=histSnap(); }
+function histDiff(a,b){ var d={n:{}}, k=0; Object.keys(a.n).concat(Object.keys(b.n)).forEach(function(id){ var x=a.n[id]||null, y=b.n[id]||null; if(x!==y&&!(id in d.n)){ d.n[id]=[x,y]; k++; } });
+  if(a.c!==b.c){ d.c=[a.c,b.c]; k++; } if(a.t!==b.t){ d.t=[a.t,b.t]; k++; } return k?d:null; }
+function histTrack(){ if(HIST.busy)return; var cur=histSnap(); if(!HIST.last){ HIST.last=cur; return; } var d=histDiff(HIST.last,cur); HIST.last=cur; if(!d)return;
+  var now=Date.now(), top=HIST.u[HIST.u.length-1];
+  if(top&&now-HIST.t<800){ Object.keys(d.n).forEach(function(id){ if(top.n[id])top.n[id][1]=d.n[id][1]; else top.n[id]=d.n[id]; }); if(d.c)top.c=top.c?[top.c[0],d.c[1]]:d.c; if(d.t)top.t=top.t?[top.t[0],d.t[1]]:d.t; }
+  else { HIST.u.push(d); if(HIST.u.length>100)HIST.u.shift(); }
+  HIST.r=[]; HIST.t=now; }
+if(!save.__hist){ (function(){ var s0=save; save=function(){ histTrack(); return s0.apply(this,arguments); }; save.__hist=1; })(); }
+function histGo(dir){ if(popEl)closePop(); histTrack(); var from=dir<0?HIST.u:HIST.r, to=dir<0?HIST.r:HIST.u;
+  if(!from.length){ toast(dir<0?'Nothing to undo':'Nothing to redo'); return; }
+  var st=from.pop(), w=dir<0?0:1; to.push(st);
+  Object.keys(st.n).forEach(function(id){ var v=st.n[id][w], i=-1; S.notes.forEach(function(n,k){ if(n.id===id)i=k; });
+    if(v==null){ if(i>=0)S.notes.splice(i,1); } else if(i>=0)S.notes[i]=JSON.parse(v); else S.notes.push(JSON.parse(v)); });
+  if(st.c)S.cats=JSON.parse(st.c[w]); if(st.t)S.trends=JSON.parse(st.t[w]);
+  HIST.t=0; HIST.busy=true; try{ save(); } finally{ HIST.busy=false; } HIST.last=histSnap();
+  renderCats(); renderYear(); refreshPanel(); toast(dir<0?'Undone':'Redone'); }
+   /* closes the effort suggestions; Escape takes it first */
 /* LYT Linear Calendar: the shared interface (header, categories, pop-ups, cards, dragging, settings, Life Trends editing).
    GPL-3.0. Runs in the web app and in the Obsidian plugin. Each platform defines, before calling initUI():
    S (state), save(), EX (export options) and PF:
@@ -566,10 +589,13 @@ function itemPop(n,x,y,fresh,ar){
   function showSug(){ var q=ein.value.trim(); sugL=q?effortSuggest(q,n.effort||[]):[]; sug.textContent=''; sugI=sugL.length?0:-1;
     sugL.forEach(function(x,i){ var r=el('div','esi'); r.appendChild(el('span','en',x.name)); if(x.where)r.appendChild(el('span','ew',x.where));
       r.onmousedown=function(e){ e.preventDefault(); addEff(x.name); }; r.onmouseenter=function(){ sugI=i; markSug(); }; sug.appendChild(r); });
-    markSug(); effSugClose=sugL.length?hideSug:null; }
+    if(q&&!sugL.some(function(x){ return x.name.toLowerCase()===q.toLowerCase(); })){ var nw=el('div','esi esnew'); nw.appendChild(el('span','en','Add \u201c'+q+'\u201d')); nw.appendChild(el('span','ew','\u21e7\u21b5'));
+      nw.title='A new effort with just this name; no note is made'; nw.onmousedown=function(e){ e.preventDefault(); addEff(q); }; sug.appendChild(nw); }
+    markSug(); effSugClose=sug.children.length?hideSug:null; }
   ein.oninput=showSug; ein.onblur=function(){ setTimeout(function(){ if(document.activeElement!==ein)hideSug(); },120); };
   ein.onkeydown=function(e){
     if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sugL.length){ e.preventDefault(); sugI=(sugI+(e.key==='ArrowDown'?1:-1)+sugL.length)%sugL.length; markSug(); return; }
+    if(e.key==='Enter'&&e.shiftKey){ e.preventDefault(); e.stopPropagation(); addEff(ein.value); return; }   /* exactly what you typed */
     if(e.key==='Enter'||(e.key==='Tab'&&sugI>=0)){ e.preventDefault(); e.stopPropagation(); addEff(sugI>=0?sugL[sugI].name:ein.value); } };
   ebox.appendChild(ein); er.appendChild(ebox); er.appendChild(sug); p.appendChild(er); drawEff();
   var acts=el('div','row acts');
@@ -813,7 +839,11 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 /* ---------- start: wire the interface to the page (the platform calls this once its markup is in place) ---------- */
 /* the Holidays category arrives once, switched off (Nov 30) */
 function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=true; save(); } if(S.set.holAdded) return; S.set.holAdded=true; var hc0=holCat(); if(hc0&&hc0.more===undefined)hc0.more=true; if(!hc0){ S.cats.push({id:'hol',name:'Holidays',mark:'c m',more:true}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
-function initUI(){ ensureHolidays();
+function initUI(){ ensureHolidays(); histBase();
+  ON(window,'keydown',function(e){ if(!(e.metaKey||e.ctrlKey)||e.altKey)return; var k=(e.key||'').toLowerCase(); if(k!=='z'&&k!=='y')return;
+    var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;   /* text fields keep their own undo */
+    e.preventDefault(); e.stopImmediatePropagation(); histGo(k==='y'||e.shiftKey?1:-1); },true);
+
   /* the categories bar sits right under the header, whatever height the header wraps to */
   (function(){ var hd=PF.root.querySelector('header'); if(!hd)return; var set=function(){ PF.root.style.setProperty('--hdr-h',hd.offsetHeight+'px'); }; set(); if(window.ResizeObserver)new ResizeObserver(set).observe(hd); })();
 ON(document,'pointerdown',function(e){ LASTPT={x:e.clientX,y:e.clientY}; },true);
