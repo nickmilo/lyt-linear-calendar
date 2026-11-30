@@ -4,40 +4,37 @@ var effSugClose=null;
    thin black lines, some running off the page. In black and white every shape is white with a black outline.
    The year is drawn whole (12 rows) into a hidden frame with print styles, scaled to fit, and printed from there,
    so it works the same in the web app and in Obsidian ---------- */
-var pmenu=null;
+var pmenu=null; function closePrintMenu(){ closePrint(); }
 function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-function closePrintMenu(){ if(pmenu){ pmenu.remove(); pmenu=null; } }
-function printMenu(b){ if(pmenu){ closePrintMenu(); return; } closeYearMenu(); var r=b.getBoundingClientRect(), m=el('div','ymenu'); m.setAttribute('role','menu');
-  [['Print in color',false],['Print in black and white',true]].forEach(function(o){ var x=el('button','ymi',o[0]); x.setAttribute('role','menuitem'); x.onclick=function(e){ e.stopPropagation(); closePrintMenu(); printYear(o[1]); }; m.appendChild(x); });
-  m.style.top=Math.round(r.bottom+6)+'px'; PF.layer.appendChild(m); m.style.left=Math.max(8,Math.round(r.right-m.offsetWidth))+'px'; pmenu=m; }
 function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', out='';
   function grad(c0,c1,x1,y1,x2,y2){ id++; defs+='<linearGradient id="pg'+id+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"><stop offset="0" stop-color="'+c0+'"/><stop offset="1" stop-color="'+c1+'"/></linearGradient>'; return 'url(#pg'+id+')'; }
   function paint(c0,c1,x1,y1,x2,y2){ return bw?'fill="#fff" stroke="#1f1d1e" stroke-width="1.4"':'fill="'+grad(c0,c1,x1,y1,x2,y2)+'"'; }
   var L='fill="none" stroke="#1f1d1e" stroke-width=".7"';
   /* small, in the corners, so the calendar leads (Nick, Nov 30: the first pass said the shapes mattered more than the calendar) */
-  out+='<path d="M7,26 C14,22 15,14 15,-1" '+L+'/>';
-  out+='<circle cx="0" cy="30" r="8" '+paint('#6c2f90','#5aa9e6',1,0,0,1)+'/>';
-  out+='<path d="M'+(W-120)+',22 L'+W+',22" '+L+'/>';
-  out+='<rect x="'+(W-120)+'" y="15" width="14" height="14" '+paint('#ffcf34','#ed3982',0,0,0,1)+'/>';
-  out+='<circle cx="'+(W-90)+'" cy="22" r="7" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
-  out+='<path d="M'+(W-52)+',0 C'+(W-34)+',0 '+(W-28)+',10 '+(W-28)+',24" '+L+'/>';
-  out+='<circle cx="'+(W-58)+'" cy="0" r="6" '+paint('#f58f6a','#ffcf34',0,0,0,1)+'/>';
-  out+='<polygon points="'+(W-28)+',22 '+(W-21)+',34 '+(W-35)+',34" '+paint('#3fc6ee','#6c2f90',0,0,0,1)+'/>';
-  var y=H-14; out+='<path d="M0,'+y+' L10,'+y+'" '+L+'/>';
+  out+='<path d="M14,26 C22,22 24,14 24,0" '+L+'/>';
+  out+='<circle cx="9" cy="30" r="7" '+paint('#6c2f90','#5aa9e6',1,0,0,1)+'/>';
+  out+='<path d="M'+(W-120)+',22 L'+(W-6)+',22" '+L+'/>';
+  out+='<rect x="'+(W-120)+'" y="15" width="14" height="14" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
+  out+='<circle cx="'+(W-90)+'" cy="22" r="7" '+paint('#ffcf34','#f58f6a',0,0,0,1)+'/>';
+  out+='<path d="M'+(W-52)+',8 C'+(W-36)+',8 '+(W-28)+',14 '+(W-28)+',26" '+L+'/>';
+  out+='<circle cx="'+(W-58)+'" cy="8" r="6" '+paint('#7cd2f6','#5aa9e6',0,0,0,1)+'/>';
+  out+='<polygon points="'+(W-28)+',24 '+(W-21)+',36 '+(W-35)+',36" '+paint('#3fc6ee','#6c2f90',0,0,0,1)+'/>';
+  var y=H-14; out+='<path d="M4,'+y+' L10,'+y+'" '+L+'/>';
   out+='<circle cx="16" cy="'+y+'" r="6" '+paint('#7cd2f6','#03ae4b',0,0,1,1)+'/>';
-  out+='<circle cx="28" cy="'+y+'" r="6" '+paint('#ffcf34','#ed3982',0,1,1,0)+'/>';
-  out+='<path d="M'+(W-20)+','+(y-2)+' C'+(W-10)+','+(y-1)+' '+(W-4)+','+(y+4)+' '+W+','+(y+12)+'" '+L+'/>';
+  out+='<circle cx="28" cy="'+y+'" r="6" '+paint('#ffcf34','#f58f6a',0,1,1,0)+'/>';
+  out+='<path d="M'+(W-20)+','+(y-2)+' C'+(W-12)+','+(y-1)+' '+(W-8)+','+(y+2)+' '+(W-6)+','+(y+8)+'" '+L+'/>';
   out+='<polygon points="'+(W-20)+','+(y-9)+' '+(W-20)+','+(y+5)+' '+(W-32)+','+(y-2)+'" '+paint('#5aa9e6','#6c2f90',1,0,0,0)+'/>';
   return '<svg class="pr-cover" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+'</defs>'+out+'</svg>'; }
-function printYear(bw){
-  var keep={scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=Y||S.year;
+/* the sheet as a page of its own; o: {bw, blank, shapes, year, paper} */
+function printDoc(o){ var bw=!!o.bw;
+  var keep={sy:PF.sy(),y:Y,scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=o.year;
   S.set.scroll=false; S.set.half=false; S.set.places=false; S.set.view='year'; S.set.condensed=false; S.year=y; Y=y;
-  var html; try{ renderYear(); html=$('year').outerHTML; }
-  finally{ S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=y; renderYear(); if(S.set.scroll)goYear(y); }
-  var W=990, H=730, css=[].map.call(document.querySelectorAll('style,link[rel="stylesheet"]'),function(x){ return x.outerHTML; }).join('');
+  var html; try{ renderYear(); var cl=$('year').cloneNode(true); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); html=cl.outerHTML; }
+  finally{ S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=keep.y; holdScroll=Date.now()+600; renderYear(); PF.scroller.scrollTo(0,keep.sy); }
+  var A4=o.paper==='a4', W=A4?1050:990, H=A4?715:730, css=[].map.call(document.querySelectorAll('style,link[rel="stylesheet"]'),function(x){ return x.outerHTML; }).join('');
   var defs=document.getElementById('lc-mkdefs'), root=PF.root, te=PF.themeEl;
-  var legend=S.cats.filter(function(c){ return S.hidden.indexOf(c.id)<0&&!c.more; }).map(function(c){ return '<span class="pr-li">'+mk(c.mark).outerHTML+esc(c.name)+'</span>'; }).join('');
-  var P='@page{size:landscape;margin:8mm}html,body{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}'+
+  var legend=o.blank?'':S.cats.filter(function(c){ return S.hidden.indexOf(c.id)<0&&!c.more; }).map(function(c){ return '<span class="pr-li">'+mk(c.mark).outerHTML+esc(c.name)+'</span>'; }).join('');
+  var P='@page{size:'+(A4?'A4':'letter')+' landscape;margin:8mm}html,body{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}'+
     '.pr-sheet{position:relative;width:'+W+'px;height:'+H+'px;overflow:hidden;background:#fff;color:#1f1d1e;--bg:#fff!important;--ink:#1f1d1e!important;--title:#1f1d1e!important;--muted:#6b6b6b!important;--faint:#9a9a9a!important;--line:#dedede!important;--edge:#cfcfcf!important;--band:#f6f6f6!important;--weekend:'+(bw?'#f3f3f3':'#f6f5f8')+'!important;--sel:transparent!important}'+
     '.pr-cover{position:absolute;left:0;top:0;pointer-events:none}'+
     '.pr-head{position:absolute;left:0;top:6px;height:40px;display:flex;align-items:baseline;gap:10px;padding-left:26px}'+
@@ -49,20 +46,41 @@ function printYear(bw){
     '.pr-sheet .year,.pr-sheet .pr-body,.pr-sheet main{overflow:hidden!important;scrollbar-width:none}.pr-sheet ::-webkit-scrollbar{display:none}.pr-sheet .seg.old{opacity:1!important}.pr-sheet .day.today{background:transparent!important;font-weight:inherit}.pr-sheet .day.today .num{box-shadow:none!important;padding:0;margin:0}'+
     '.pr-sheet .seg,.pr-sheet .sch,.pr-sheet .cellmark{cursor:default}.pr-sheet .mrow{min-height:46px}'+
     (bw?'.pr-sheet .mk .mkshape{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}':'');
-  var f=document.createElement('iframe'); f.setAttribute('aria-hidden','true'); f.style.cssText='position:fixed;right:0;bottom:0;width:'+(W+40)+'px;height:'+(H+40)+'px;border:0;opacity:0;pointer-events:none;z-index:-1';
-  document.body.appendChild(f); var d=f.contentDocument;
-  d.open(); d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+y+' LYT Linear Calendar</title>'+css+'<style>'+P+'</style></head><body></body></html>'); d.close();
+  return {css:css,P:P,W:W,H:H,y:y,bw:bw,defs:defs?defs.outerHTML:'',body:'<div class="pr-sheet'+(bw?' bw':'')+'">'+(o.shapes===false?'':coverArt(bw,W,H))+'<div class="pr-head"><b>'+y+'</b><span>LYT Linear Calendar</span></div><div class="pr-body">'+html+'</div><div class="pr-foot">'+(o.shapes===false?'':'')+'<b>Linking Your Thinking</b>'+legend+'</div></div>'}; }
+/* fill a frame with the sheet, in the page's own styles and theme */
+function fillFrame(f,D){ var d=f.contentDocument, root=PF.root, te=PF.themeEl;
+  d.open(); d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+D.y+' LYT Linear Calendar</title>'+D.css+'<style>'+D.P+'</style></head><body></body></html>'); d.close();
   [].forEach.call(document.documentElement.attributes,function(a){ if(a.name!=='style')d.documentElement.setAttribute(a.name,a.value); });
   if(te&&te!==document.documentElement&&te!==root&&te.getAttribute('style'))d.documentElement.setAttribute('style',te.getAttribute('style'));
   if(document.documentElement.getAttribute('style'))d.documentElement.setAttribute('style',document.documentElement.getAttribute('style'));
   d.body.className=document.body.className;
   var host=d.body; if(root!==document.body){ host=d.createElement('div'); host.className=root.className; if(root.getAttribute('style'))host.setAttribute('style',root.getAttribute('style')); host.style.overflow='visible'; host.style.height='auto'; d.body.appendChild(host); }
-  if(defs)d.body.insertAdjacentHTML('afterbegin',defs.outerHTML);
-  host.insertAdjacentHTML('beforeend','<div class="pr-sheet'+(bw?' bw':'')+'">'+coverArt(bw,W,H)+'<div class="pr-head"><b>'+y+'</b><span>LYT Linear Calendar</span></div><div class="pr-body">'+html+'</div><div class="pr-foot"><b>Linking Your Thinking</b>'+legend+'</div></div>');
-  var go=function(){ var yr=d.querySelector('.pr-body .year'), pb=d.querySelector('.pr-body'); if(yr&&pb){ yr.id='pyear'; var k=Math.min(1,pb.clientHeight/yr.scrollHeight,pb.clientWidth/yr.scrollWidth); if(k<1){ yr.style.transform='scale('+k+')'; yr.style.width=(100/k)+'%'; } }
-    try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('Printing is not available here'); }
-    setTimeout(function(){ f.remove(); },1500); };
-  if(d.fonts&&d.fonts.ready)d.fonts.ready.then(function(){ setTimeout(go,150); }); else setTimeout(go,300); }
+  if(D.defs)d.body.insertAdjacentHTML('afterbegin',D.defs); host.insertAdjacentHTML('beforeend',D.body);
+  var fit=function(){ var yr=d.querySelector('.pr-body .year'), pb=d.querySelector('.pr-body'); if(yr&&pb){ yr.style.transform=''; yr.style.width=''; var k=Math.min(1,pb.clientHeight/yr.scrollHeight,pb.clientWidth/yr.scrollWidth); if(k<1){ yr.style.transform='scale('+k+')'; yr.style.width=(100/k)+'%'; } } };
+  d.addEventListener('keydown',function(e){ if(e.key==='Escape')closePrint(); });
+  fit(); if(d.fonts&&d.fonts.ready)d.fonts.ready.then(fit); return d; }
+/* Print opens a preview first (Nick, Nov 30: system print dialogs are lacking), with the choices beside it; Print hands the finished page to the system */
+var prv=null;
+function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } }   /* keeps the choices for next time */
+function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.set.print||{}; O={bw:!!O.bw,blank:!!O.blank,shapes:O.shapes!==false,paper:O.paper||'letter',year:Y||S.year};
+  var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=document.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
+  stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
+  v.onclick=function(e){ if(e.target===v)closePrint(); };
+  function draw(){ var D=printDoc(O); f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
+    var k=Math.min((stage.clientWidth-24)/D.W,(stage.clientHeight-24)/D.H); f.style.transform='scale('+k+')'; f.style.margin=((stage.clientHeight-D.H*k)/2)+'px 0 0 '+((stage.clientWidth-D.W*k)/2)+'px';
+    S.set.print={bw:O.bw,blank:O.blank,shapes:O.shapes,paper:O.paper}; }
+  function group(label,opts,key){ var g=el('div','prvg'); g.appendChild(el('div','l',label)); var r=el('div','segrow');
+    opts.forEach(function(x){ var b=el('button',O[key]===x[0]?'on':'',x[1]); b.onclick=function(){ O[key]=x[0]; [].forEach.call(r.children,function(c){ c.classList.remove('on'); }); b.classList.add('on'); draw(); }; r.appendChild(b); }); g.appendChild(r); side.appendChild(g); }
+  var hd=el('div','prvhd'); hd.appendChild(el('h2','','Print')); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePrint; hd.appendChild(x); side.appendChild(hd);
+  var yg=el('div','prvg'); yg.appendChild(el('div','l','Year')); var yr=el('div','prvyr'), yp=el('button','','\u2039'), yl=el('span','num',O.year), yn=el('button','','\u203a');
+  yp.onclick=function(){ O.year--; yl.textContent=O.year; draw(); }; yn.onclick=function(){ O.year++; yl.textContent=O.year; draw(); }; yr.appendChild(yp); yr.appendChild(yl); yr.appendChild(yn); yg.appendChild(yr); side.appendChild(yg);
+  group('Ink',[[false,'Color'],[true,'Black and white']],'bw');
+  group('On the page',[[false,'My calendar'],[true,'Blank, to write on']],'blank');
+  group('Shapes from the cover',[[true,'On'],[false,'Off']],'shapes');
+  group('Paper',[['letter','Letter'],['a4','A4']],'paper');
+  var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
+  side.appendChild(el('div','small','Print opens your system\u2019s dialog for the printer, or to save a PDF.'));
+  requestAnimationFrame(draw); }
 
 /* ---------- undo and redo (Nov 30): every save is a step; quick runs of saves (typing a title) count as one.
    Changes that come from outside (the vault) become the new starting point, so undo never takes back what you did elsewhere ---------- */
@@ -1107,7 +1125,6 @@ ON(document,'pointerdown',function(e){
 ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key==='Escape'&&mc){ e.stopImmediatePropagation(); e.preventDefault(); mc.remove(); } },true);
 ON(document,'pointerdown',function(e){ if(ymenu&&!(e.target.closest&&e.target.closest('.ymenu,#yearNote')))closeYearMenu(); },true);
 ON(document,'pointerdown',function(e){ var pk=PF.root.querySelector('.ppick'); if(pk&&!(e.target.closest&&e.target.closest('.ppick,.plegend .pli')))pk.remove(); },true);
-ON(document,'pointerdown',function(e){ if(pmenu&&!(e.target.closest&&e.target.closest('.ymenu,#printBtn')))closePrintMenu(); },true);
 ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.morecats,.chip.more'))return; [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); },true);   /* a click elsewhere closes More… */
 ON(document,'pointerdown',function(e){ var mc=PF.root.querySelector('.mcal'); if(mc&&!e.target.closest('.mcal,.dbtn'))mc.remove(); },true);
 ON(document,'contextmenu',function(e){
@@ -1133,7 +1150,7 @@ ON(document,'pointerdown',function(e){
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
 
-function escKey(){ if(effSugClose){ effSugClose(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(pmenu){ closePrintMenu(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+function escKey(){ if(effSugClose){ effSugClose(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;
@@ -1185,7 +1202,7 @@ ON($('setbar'),'click',function(e){ var b=e.target.closest('button'); if(!b||!b.
 $('settingsBtn').onclick=function(){ if($('setdd').classList.contains('open'))closeSettings(); else openSettings(); };
 
 ON(window,'resize',relayout);
-$('printBtn').onclick=function(e){ e.stopPropagation(); printMenu($('printBtn')); };
+$('printBtn').onclick=function(e){ e.stopPropagation(); openPrint(); };
 $('placesBtn').onclick=function(){ S.set.places=!S.set.places; if(S.set.view==='life')setView('year'); save(); renderYear(); };
 $('lifeBtn').onclick=function(){ setView(S.set.view==='life'?'year':'life'); };
 PF.root.classList.toggle('lifeview',S.set.view==='life'); $('lifeBtn').classList.toggle('on',S.set.view==='life');

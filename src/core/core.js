@@ -160,7 +160,7 @@ function renderYear(){ if(S.set.view!=='life'&&(!S.set.scroll||Y==null))Y=S.year
    running top to bottom and weighted to the top color. Click a place in the legend to choose its gradient (S.set.placeColor) */
 var PLACEGRADS=['v','m','g','to','cy','pk','pe','p','rc','y','ct','rp','ry','ik'];
 /* the places palette (Nov 30): near-solids (one color, a touch of shade) for the few places that matter, the dark one for the rest,
-   the original gradients, and the psychedelic set from the canvas. Everything runs north to south; radials glow from the top */
+   the original gradients, and the psychedelic set from the canvas. Everything runs north to south; radials glow from the center */
 var PLACEPAL={
   'sv':{n:'violet',t:'lin',c:['#8a4fc4','#7340a8']},'sg':{n:'gold',t:'lin',c:['#e3c04a','#cfa632']},'ss':{n:'sky',t:'lin',c:['#3fb2e6','#2a93cc']},'sp':{n:'pink',t:'lin',c:['#f2639f','#dc4686']},
   'sn':{n:'green',t:'lin',c:['#33b86b','#239a56']},'so':{n:'orange',t:'lin',c:['#f2913f','#de7428']},'st':{n:'teal',t:'lin',c:['#2bb5a8','#1d968b']},'sr':{n:'coral red',t:'lin',c:['#ee5a52','#d4433c']},
@@ -177,7 +177,7 @@ function placePal(k){ if(PLACEPAL[k])return PLACEPAL[k]; var g=GRAD[k]||GRAD.non
 function placeBg(k,tint){ var P=placePal(k), n=P.c.length, col=function(c){ return tint?'color-mix(in srgb,'+c+' '+tint+'%,var(--bg))':c; };
   if(P.t==='band'){ var st=[]; P.c.forEach(function(c,i){ st.push(col(c)+' '+Math.round(i*100/n)+'%',col(c)+' '+Math.round((i+1)*100/n)+'%'); }); return 'linear-gradient(180deg,'+st.join(',')+')'; }
   var stops=P.c.map(function(c,i){ return col(c)+' '+Math.round(i*100/(n-1))+'%'; }).join(',');
-  return P.t==='rad'?'radial-gradient(ellipse 120% 130% at 50% 0%,'+stops+')':'linear-gradient(180deg,'+stops+')'; }
+  return P.t==='rad'?'radial-gradient(circle at 50% 50%,'+stops+')':'linear-gradient(180deg,'+stops+')'; }
 function placeOrder(){ var c={}; whereEvents().forEach(function(e){ if(e.p)c[e.p]=(c[e.p]||0)+1; });
   return Object.keys(c).sort(function(a,b){ return c[b]-c[a]||a.localeCompare(b); }); }
 /* your own choices first; then the top four places get a near-solid each, and the rest the dark one */

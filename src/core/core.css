@@ -490,3 +490,14 @@ body.alt .lseg{cursor:copy}
 .effsug .esnew{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
 .effsug .esnew .en{color:var(--muted)}
 #year,#year *{overflow-anchor:none}   /* the calendar keeps its own place when years load; the browser's anchoring fights it */
+.prv{position:fixed;inset:0;z-index:60;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center}
+.prvbox{display:flex;width:min(1240px,calc(100vw - 40px));height:min(780px,calc(100vh - 40px));background:var(--bg);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.prvstage{flex:1;min-width:0;background:var(--band);overflow:hidden;position:relative}
+.prvframe{display:block;border:0;background:#fff;transform-origin:0 0;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.prvside{width:250px;flex:none;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:auto;border-left:1px solid var(--edge)}
+.prvhd{display:flex;align-items:center;justify-content:space-between}.prvhd h2{margin:0;font-size:20px}
+.prvg .l{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.prvg .segrow{display:flex;flex-wrap:wrap;gap:0}.prvg .segrow button{border:1px solid var(--edge);background:none;padding:6px 10px;font-size:13px;margin:0 -1px -1px 0;color:var(--ink)}
+.prvg .segrow button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prvyr{display:flex;align-items:center;gap:6px}.prvyr button{border:1px solid var(--edge);background:none;width:30px;height:30px;color:var(--ink)}.prvyr span{min-width:52px;text-align:center;font-weight:800;font-size:16px}
+.prvgo{margin-top:auto;padding:10px 14px;font-size:15px}

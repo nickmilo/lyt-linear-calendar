@@ -200,10 +200,10 @@ with sync_playwright() as p:
   pg.keyboard.press('ControlOrMeta+Shift+z'); settle(1200)
   t=[v for k,v in pg.evaluate("()=>Object.fromEntries(Object.entries(window.__F).map(([k,f])=>[k,f.text]))").items() if 'Ski trip' in k][0]
   check('redo puts it back', '[[LYT Book]]' in t)
-  # print (Nov 30): the button offers two prints; one draws the year into a frame and prints it
-  pg.evaluate("()=>{ window.__pp=0; new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.tagName==='IFRAME')setTimeout(()=>{ n.contentWindow.print=()=>{ window.__pp=n.contentDocument.querySelectorAll('.lytlc .pr-sheet .mrow').length; }; },30); }))).observe(document.body,{childList:true}); }")
-  pg.click('#printBtn'); pg.wait_for_timeout(150); pg.locator('.ymenu .ymi').nth(1).click(); pg.wait_for_timeout(1000)
-  check('print draws the year inside the plugin styles', pg.evaluate("window.__pp")==12)
+  # print (Nov 30): the button opens a preview inside the plugin's styles; Escape closes it
+  pg.click('#printBtn'); pg.wait_for_timeout(600)
+  check('print preview draws the year', pg.frame_locator('.prvframe').locator('.lytlc .pr-sheet .mrow').count()==12)
+  pg.keyboard.press('Escape'); pg.wait_for_timeout(200); check('Escape closes the preview', pg.locator('.prv').count()==0)
   # Escape closes the small card and goes no further, so Obsidian can't also take it and switch tabs (Nov 30)
   if pg.locator('aside.open').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
   pg.evaluate("()=>{ window.__esc=0; document.addEventListener('keydown',function(e){ if(e.key==='Escape')window.__esc++; }); }")
