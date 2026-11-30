@@ -487,6 +487,10 @@
 .lytlc:not(#lytlc-x) .prvyr button{border:1px solid var(--edge);background:none;width:30px;height:30px;color:var(--ink)}
 .lytlc:not(#lytlc-x) .prvyr span{min-width:52px;text-align:center;font-weight:800;font-size:16px}
 .lytlc:not(#lytlc-x) .prvgo{margin-top:auto;padding:10px 14px;font-size:15px}
+.lytlc:not(#lytlc-x) .gtitle{display:flex;align-items:center;gap:6px}
+.lytlc:not(#lytlc-x) .gtitle h2{margin:0}
+.lytlc:not(#lytlc-x) .gstep{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;width:26px;height:28px;padding:0}
+.lytlc:not(#lytlc-x) .gstep:hover{color:var(--ink);background:var(--band)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

@@ -501,3 +501,6 @@ body.alt .lseg{cursor:copy}
 .prvg .segrow button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .prvyr{display:flex;align-items:center;gap:6px}.prvyr button{border:1px solid var(--edge);background:none;width:30px;height:30px;color:var(--ink)}.prvyr span{min-width:52px;text-align:center;font-weight:800;font-size:16px}
 .prvgo{margin-top:auto;padding:10px 14px;font-size:15px}
+.gtitle{display:flex;align-items:center;gap:6px}.gtitle h2{margin:0}
+.gstep{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;width:26px;height:28px;padding:0}
+.gstep:hover{color:var(--ink);background:var(--band)}

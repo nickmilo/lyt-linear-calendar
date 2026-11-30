@@ -492,12 +492,14 @@ function yearMenu(){
 }
 function pickReview(){ PF.pickNote(function(path){ S.set.review=S.set.review||{}; S.set.review[Y]=path; save(); toast('Review note for '+Y+' set'); }); }
 
-function openGlance(){
+var GY=null;   /* the year the summary shows; ‹ › and the arrow keys step it */
+function openGlance(y){ GY=y||Y;
   closeSettings(); dropEmpty(); pickedId=null; panelMode='glance'; $('panel').dataset.mode='glance'; $('panel').scrollTop=0;
   $('yearNote').classList.add('on');
   var p=$('panel'); p.textContent='';
-  var hd=el('div','ph'); hd.appendChild(el('h2','',Y+' at a glance')); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePanel; hd.appendChild(x); p.appendChild(hd);
-  var days=whereDays(Y), n=days.length, tally={}, unknown=0;
+  var hd=el('div','ph'); var gp=el('button','gstep','\u2039'), gn=el('button','gstep','\u203a'); gp.title='Previous year (\u2190)'; gn.title='Next year (\u2192)'; gp.setAttribute('aria-label','Previous year'); gn.setAttribute('aria-label','Next year'); gp.onclick=function(){ openGlance(GY-1); }; gn.onclick=function(){ openGlance(GY+1); };
+  var gt=el('div','gtitle'); gt.appendChild(gp); gt.appendChild(el('h2','',GY+' at a glance')); gt.appendChild(gn); hd.appendChild(gt); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePanel; hd.appendChild(x); p.appendChild(hd);
+  var days=whereDays(GY), n=days.length, tally={}, unknown=0;
   days.forEach(function(d){ if(d.place) tally[d.place]=(tally[d.place]||0)+1; else unknown++; });
   var w=el('div','fld'), wl=el('div','l','Where you were '), HELP='These are calculated from the location category, and if you use the travel category (i.e., showing your flights to and from different locations), that will also inform the analysis of where you were.';
   var qb=el('button','qhelp','?'), qt=el('div','small qtext',HELP); qb.title=HELP; qb.setAttribute('aria-label','How this is worked out'); qb.setAttribute('aria-expanded','false'); qt.hidden=true;
@@ -514,11 +516,11 @@ function openGlance(){
       li.appendChild(el('span','',sd(run.from)+(run.to!==run.from?' – '+sd(run.to):''))); li.appendChild(el('span','gplace',run.p)); li.appendChild(el('span','gnum',nd+(nd===1?' day':' days'))); ul.appendChild(li); } run={p:d.place,from:d.day,to:d.day}; });
   st.appendChild(ul); p.appendChild(st);
   /* travel */
-  var legs=S.notes.filter(function(n){ return n.start&&n.start.slice(0,4)==String(Y)&&travelish(n)&&rt(n); });
+  var legs=S.notes.filter(function(n){ return n.start&&n.start.slice(0,4)==String(GY)&&travelish(n)&&rt(n); });
   var tdays={}; legs.forEach(function(n){ tdays[n.start]=1; });
   var tv=el('div','fld'); tv.appendChild(el('div','l','Travel')); tv.appendChild(el('div','num',legs.length+' flights on '+Object.keys(tdays).length+' days')); p.appendChild(tv);
   /* days per category */
-  var cd={}, ys=Y+'-01-01', ye=Y+'-12-31';
+  var cd={}, ys=GY+'-01-01', ye=GY+'-12-31';
   S.notes.forEach(function(n){ if(!n.start||!n.category)return; var a=n.start>ys?n.start:ys, b=(n.end||n.start)<ye?(n.end||n.start):ye; if(a>b)return;
     var k=Math.round((Date.parse(b)-Date.parse(a))/864e5)+1; cd[n.category]=(cd[n.category]||0)+k; });
   var cf=el('div','fld'); cf.appendChild(el('div','l','Days per category'));
@@ -1131,6 +1133,7 @@ ON(document,'pointerdown',function(e){
 
 ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key==='Escape'&&mc){ e.stopImmediatePropagation(); e.preventDefault(); mc.remove(); } },true);
 ON(document,'pointerdown',function(e){ if(ymenu&&!(e.target.closest&&e.target.closest('.ymenu,#yearNote')))closeYearMenu(); },true);
+ON(window,'keydown',function(e){ if(panelMode!=='glance'||!$('panel').classList.contains('open')||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.metaKey||e.ctrlKey||e.altKey)return; var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return; e.preventDefault(); openGlance(GY+(e.key==='ArrowLeft'?-1:1)); });
 ON(document,'pointerdown',function(e){ var pk=PF.root.querySelector('.ppick'); if(pk&&!(e.target.closest&&e.target.closest('.ppick,.plegend .pli')))pk.remove(); },true);
 ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.morecats,.chip.more'))return; [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); },true);   /* a click elsewhere closes More… */
 ON(document,'pointerdown',function(e){ var mc=PF.root.querySelector('.mcal'); if(mc&&!e.target.closest('.mcal,.dbtn'))mc.remove(); },true);
