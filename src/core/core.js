@@ -159,11 +159,31 @@ function renderYear(){ if(S.set.view!=='life'&&(!S.set.scroll||Y==null))Y=S.year
 /* Places (Nov 30): every day takes the color of where you were. Each place keeps one gradient, the same on every one of its days,
    running top to bottom and weighted to the top color. Click a place in the legend to choose its gradient (S.set.placeColor) */
 var PLACEGRADS=['v','m','g','to','cy','pk','pe','p','rc','y','ct','rp','ry','ik'];
+/* the places palette (Nov 30): near-solids (one color, a touch of shade) for the few places that matter, the dark one for the rest,
+   the original gradients, and the psychedelic set from the canvas. Everything runs north to south; radials glow from the top */
+var PLACEPAL={
+  'sv':{n:'violet',t:'lin',c:['#8a4fc4','#7340a8']},'sg':{n:'gold',t:'lin',c:['#e3c04a','#cfa632']},'ss':{n:'sky',t:'lin',c:['#3fb2e6','#2a93cc']},'sp':{n:'pink',t:'lin',c:['#f2639f','#dc4686']},
+  'sn':{n:'green',t:'lin',c:['#33b86b','#239a56']},'so':{n:'orange',t:'lin',c:['#f2913f','#de7428']},'st':{n:'teal',t:'lin',c:['#2bb5a8','#1d968b']},'sr':{n:'coral red',t:'lin',c:['#ee5a52','#d4433c']},
+  'dk':{n:'dark',t:'lin',c:['#3b3b3b','#1f1f1f']},
+  'b1':{n:'Bioluminescent tide',t:'lin',c:['#1b2a8f','#2fd0c6','#b6ff4d']},'b2':{n:'Peacock eye',t:'rad',c:['#f5e04a','#1fb59a','#1d3b8a']},
+  'b3':{n:'Magic mushroom',t:'lin',c:['#6b3e1f','#d98c3a','#f4e7c5','#5b6cff']},'b4':{n:'Aurora borealis',t:'lin',c:['#0b3d2e','#18c58f','#a26bff','#ff4fa3']},
+  'b5':{n:'Beetle shell',t:'lin',c:['#1a6b3c','#3ac0e8','#8e44ff','#e8b10f']},'b6':{n:'Poison dart frog',t:'band',c:['#0bbd4f','#1f5cff','#ff8a00']},
+  'b7':{n:'Coral reef',t:'lin',c:['#ff5e7e','#ffb347','#2ad1c9']},'b8':{n:'Nebula bloom',t:'rad',c:['#fff36b','#ff4fd8','#3b1d8f']},
+  'b9':{n:'Moss sunrise',t:'lin',c:['#3f6b1f','#c9e84a','#ff6ad5']},'b10':{n:'Dragonfly wing',t:'lin',c:['#2fd5ff','#b3ff5c','#ff7bd8','#6a4cff']},
+  'b11':{n:'Tiger lily',t:'band',c:['#ff6a13','#3a1240']},'b12':{n:'Rainforest',t:'rad',c:['#e9ff70','#2fbf5f','#0c3a3a']}};
+var PLACEROWS=[['sv','sg','ss','sp','sn','so','st','sr','dk'],PLACEGRADS.concat(['xo']),['b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11','b12']];
+function placePal(k){ if(PLACEPAL[k])return PLACEPAL[k]; var g=GRAD[k]||GRAD.none; return {n:k,t:'lin',c:[g[0],g[0],g[1]]}; }   /* the originals hold their first color a little longer */
+/* a background for the key; tint mixes each stop toward the page color for the calendar's days */
+function placeBg(k,tint){ var P=placePal(k), n=P.c.length, col=function(c){ return tint?'color-mix(in srgb,'+c+' '+tint+'%,var(--bg))':c; };
+  if(P.t==='band'){ var st=[]; P.c.forEach(function(c,i){ st.push(col(c)+' '+Math.round(i*100/n)+'%',col(c)+' '+Math.round((i+1)*100/n)+'%'); }); return 'linear-gradient(180deg,'+st.join(',')+')'; }
+  var stops=P.c.map(function(c,i){ return col(c)+' '+Math.round(i*100/(n-1))+'%'; }).join(',');
+  return P.t==='rad'?'radial-gradient(ellipse 120% 130% at 50% 0%,'+stops+')':'linear-gradient(180deg,'+stops+')'; }
 function placeOrder(){ var c={}; whereEvents().forEach(function(e){ if(e.p)c[e.p]=(c[e.p]||0)+1; });
   return Object.keys(c).sort(function(a,b){ return c[b]-c[a]||a.localeCompare(b); }); }
-function placeKeys(order){ var pc=S.set.placeColor||{}, used={}, out={}, k=0; order=order||placeOrder();
-  order.forEach(function(p){ if(GRAD[pc[p]]){ out[p]=pc[p]; used[pc[p]]=1; } });
-  order.forEach(function(p){ if(out[p])return; var tries=0; while(used[PLACEGRADS[k%PLACEGRADS.length]]&&tries<PLACEGRADS.length){ k++; tries++; } out[p]=PLACEGRADS[k%PLACEGRADS.length]; used[out[p]]=1; k++; });
+/* your own choices first; then the top four places get a near-solid each, and the rest the dark one */
+function placeKeys(order){ var pc=S.set.placeColor||{}, used={}, out={}, top=['sv','sg','ss','sp','sn','so','st','sr'], k=0; order=order||placeOrder();
+  order.forEach(function(p){ if(PLACEPAL[pc[p]]||GRAD[pc[p]]){ out[p]=pc[p]; used[pc[p]]=1; } });
+  order.forEach(function(p,i){ if(out[p])return; if(i>=4){ out[p]='dk'; return; } while(k<top.length&&used[top[k]])k++; out[p]=top[k]||'dk'; used[out[p]]=1; k++; });
   return out; }
 function placeDays(){ var ys={}; PF.root.querySelectorAll('#year .day[data-date]').forEach(function(c){ ys[c.dataset.date.slice(0,4)]=1; });
   var all=[]; Object.keys(ys).sort().forEach(function(y){ all=all.concat(whereDays(+y)); });
@@ -174,18 +194,18 @@ function placeColors(){ var root=$('year'), on=!!S.set.places&&S.set.view!=='lif
   var has=whereEvents().length>0; if(btn){ btn.hidden=!has; btn.classList.toggle('on',on&&has); btn.setAttribute('aria-pressed',on&&has); }
   root.classList.toggle('places',on&&has); var old=root.querySelector('.plegend'); if(old)old.remove();
   if(!on||!has)return; var order=placeOrder(), keys=placeKeys(order), map=placeDays(), seen={};
-  root.querySelectorAll('.day[data-date]').forEach(function(c){ var w=map[c.dataset.date]; if(!w||!w.place)return; var g=GRAD[keys[w.place]];
-    c.style.setProperty('--p0',g[0]); c.style.setProperty('--p1',g[1]); c.classList.add('placed'); c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; seen[w.place]=1; });
-  var lg=el('div','plegend'); order.filter(function(p){ return seen[p]; }).forEach(function(p){ var g=GRAD[keys[p]], it=el('button','pli'); it.dataset.place=p; it.title='Choose a color for '+p;
-    var sw=el('span','psw'); sw.style.background='linear-gradient(180deg,'+g[0]+' 35%,'+g[1]+')'; it.appendChild(sw); it.appendChild(document.createTextNode(p));
+  root.querySelectorAll('.day[data-date]').forEach(function(c){ var w=map[c.dataset.date]; if(!w||!w.place)return; var k=keys[w.place];
+    c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=placeBg(k,45); c.classList.add('placed'); c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; seen[w.place]=1; });
+  var lg=el('div','plegend'); order.filter(function(p){ return seen[p]; }).forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; it.title='Choose a color for '+p;
+    var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
     it.onclick=function(e){ e.stopPropagation(); placePick(it,p,keys[p]); }; lg.appendChild(it); });
   root.insertBefore(lg,root.firstChild); }
 function placePick(anchor,p,cur){ var old=PF.root.querySelector('.ppick'); if(old){ var same=old.dataset.place===p; old.remove(); if(same)return; }
   var pk=el('div','ppick'); pk.dataset.place=p; pk.setAttribute('role','group'); pk.setAttribute('aria-label','Color for '+p);
-  PLACEGRADS.concat(['xo']).forEach(function(k){ var g=GRAD[k], b=el('button','pswatch'+(k===cur?' on':'')); b.style.background='linear-gradient(180deg,'+g[0]+' 35%,'+g[1]+')'; b.title=k; b.setAttribute('aria-label',k);
-    b.onclick=function(e){ e.stopPropagation(); S.set.placeColor=S.set.placeColor||{}; S.set.placeColor[p]=k; save(); renderYear(); }; pk.appendChild(b); });
+  PLACEROWS.forEach(function(row){ var r=el('div','prow2'); row.forEach(function(k){ var b=el('button','pswatch'+(k===cur?' on':'')); b.style.backgroundImage=placeBg(k); b.title=placePal(k).n; b.setAttribute('aria-label',placePal(k).n);
+    b.onclick=function(e){ e.stopPropagation(); S.set.placeColor=S.set.placeColor||{}; S.set.placeColor[p]=k; save(); renderYear(); }; r.appendChild(b); }); pk.appendChild(r); });
   if((S.set.placeColor||{})[p]){ var a=el('button','pauto','Automatic'); a.onclick=function(e){ e.stopPropagation(); delete S.set.placeColor[p]; save(); renderYear(); }; pk.appendChild(a); }
-  anchor.parentNode.insertBefore(pk,anchor.nextSibling); }
+  anchor.parentNode.appendChild(pk); pk.style.left=anchor.offsetLeft+'px'; pk.style.top=(anchor.offsetTop+anchor.offsetHeight+4)+'px'; }
 function effortMarks(){ if(S.set.view==='life')return; var solo=S.set.effSolo, root=$('year'); root.classList.toggle('effsolo',!!solo);
   S.notes.forEach(function(n){ if(!n.effort||!n.effort.length)return;
     PF.root.querySelectorAll('#year [data-id="'+n.id+'"]').forEach(function(x){ x.classList.add('eff'); if(solo&&n.effort.indexOf(solo)>=0)x.classList.add('effon');
