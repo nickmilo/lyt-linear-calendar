@@ -632,12 +632,11 @@ function markGrid(c,onPick,noteKey){
   function opt(m,row,lock){var o=el('button',(m===c.mark?'on':'')+(lock?' locked':''));o.appendChild(mk(m));o.setAttribute('aria-label',markName(m)+(lock?' (book bonus, locked)':''));o.title=markName(m)+(lock?' · book bonus':'');
     o.onclick=function(){ if(lock){ pickNote=noteKey; onPick(null); return; } c.mark=m;pickNote=null;save();renderCats();renderYear();onPick(m);};row.appendChild(o);}
   MARKS.forEach(function(m){opt(m,r1,false)});
-  var rp=el('div','mrowp'); PEAKS.forEach(function(m){opt(m,rp,false)});
   BONUS.forEach(function(m,i){opt(m,i<6?r2:r3,!S.unlocked)});
   HARDCOVER.forEach(function(m,i){opt(m,i<6?r4:r5,!S.unlocked)});
   READER.forEach(function(m,i){opt(m,i<6?r6:r7,!S.unlocked)});
   function tag(s){ var x=el('div','tag',s); x.style.margin='4px 0 0'; return x; }
-  pk.appendChild(r1);pk.appendChild(tag('Peaks and flags'));pk.appendChild(rp);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
+  pk.appendChild(r1);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
   pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Word of Mouth'));pk.appendChild(r6);pk.appendChild(r7);
   if(pickNote===noteKey&&!S.unlocked){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
@@ -758,7 +757,7 @@ function itemPop(n,x,y,fresh,ar){
   p.appendChild(nm);
   var cp=el('div','catpick');   /* the category sits right under the name: you name a thing, say what kind it is, then act on it */
   S.cats.forEach(function(c){var b=el('button','chip'+(n.category===c.id?' on':''));b.dataset.cat=c.id;b.appendChild(mk(c.mark));b.appendChild(document.createTextNode(c.name));
-    b.onclick=function(){n.category=n.category===c.id?'':c.id;if(n.category)S.lastCat=c.id;save();renderYear();cp.querySelectorAll('.chip[data-cat]').forEach(function(x){x.classList.toggle('on',x.dataset.cat===n.category);});};cp.appendChild(b);});
+    b.onclick=function(){n.category=n.category===c.id?'':c.id;if(n.category)S.lastCat=c.id;save();renderYear();cp.querySelectorAll('.chip[data-cat]').forEach(function(x){x.classList.toggle('on',x.dataset.cat===n.category);}); if(p.__kinds)p.__kinds();};cp.appendChild(b);});
   catsOverflow(cp,[].slice.call(cp.querySelectorAll('.chip[data-cat]')),function(x){ return x.dataset.cat===n.category; });
   p.appendChild(cp);
   /* the effort: optional, any name; it's written as a link whether or not the note exists */
@@ -783,10 +782,12 @@ function itemPop(n,x,y,fresh,ar){
     if(e.key==='Enter'&&e.shiftKey){ e.preventDefault(); e.stopPropagation(); addEff(ein.value); return; }   /* exactly what you typed */
     if(e.key==='Enter'||(e.key==='Tab'&&sugI>=0)){ e.preventDefault(); e.stopPropagation(); addEff(sugI>=0?sugL[sugI].name:ein.value); } };
   ebox.appendChild(ein); er.appendChild(ebox); er.appendChild(sug); if(PF.advanced)p.appendChild(er); drawEff();
-  /* Landmark (Nov 30): a single day can stand out as a peak, in its category's gradient */
-  if(n.start&&(!n.end||n.end===n.start)){ var lr=el('label','chk lmrow'), lc=el('input'); lc.type='checkbox'; lc.checked=!!n.landmark;
-    lc.onchange=function(){ if(lc.checked)n.landmark=true; else delete n.landmark; save(); renderYear(); };
-    lr.appendChild(lc); lr.appendChild(mk('peak g')); lr.appendChild(document.createTextNode('Landmark')); p.appendChild(lr); }
+  /* Mark as (Nov 30): a single day can be a landmark, milestone or occasion; the icons wear the item's category gradient */
+  if(n.start&&(!n.end||n.end===n.start)){ var kr=el('div','kindrow'); kr.appendChild(el('span','l','Mark as'));
+    var drawKinds=function(){ [].slice.call(kr.querySelectorAll('.kind')).forEach(function(x){ x.remove(); }); var cm=cat(n.category), col=mcol((cm?cm.mark:'g').split(' ').pop()); if(!MKG[col])col='g';
+      Object.keys(KINDS).forEach(function(k){ var on=!!n[k], b=el('button','kind'+(on?' on':'')); b.setAttribute('aria-pressed',on); b.appendChild(mk(KINDS[k].shape+' '+col)); b.appendChild(document.createTextNode(KINDS[k].name));
+        b.onclick=function(e){ e.stopPropagation(); var was=!!n[k]; Object.keys(KINDS).forEach(function(x){ delete n[x]; }); if(!was)n[k]=true; save(); renderYear(); drawKinds(); }; kr.appendChild(b); }); };
+    drawKinds(); p.__kinds=drawKinds; p.appendChild(kr); }
   var acts=el('div','row acts');
   if(fresh){ var addb=el('button','primary');addb.appendChild(document.createTextNode('Add'));addb.appendChild(el('span','kbd','↵'));addb.style.display='flex';addb.style.gap='8px';addb.style.alignItems='center';addb.onclick=closePop;acts.appendChild(addb); }
   function act(b,ic){ b.classList.add('act'); var sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 24 24'); sv.setAttribute('aria-hidden','true'); sv.innerHTML=ic; b.insertBefore(sv,b.firstChild); return b; }
