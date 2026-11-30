@@ -256,7 +256,7 @@ function renderCats0(){
       if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push(k.id); if(e&&e.altKey&&gi<0)G.push(k.id); }
       save();renderCats();renderYear();};
     c.appendChild(b);
-    var efs=effortsOf(k.id);
+    var efs=PF.advanced?effortsOf(k.id):[];
     /* the efforts toggle sits inside the chip, at a size you can see and hit (Nick, Nov 30: never tiny collapse arrows) */
     if(efs.length){ var open=!!(S.set.effOpen||{})[k.id], cr=el('span','effcaret'+(open?' open':'')); cr.innerHTML=chev(open?'d':'r');
       cr.setAttribute('role','button'); cr.tabIndex=0; cr.title=(open?'Hide':'Show')+' the efforts in '+k.name; cr.setAttribute('aria-label',cr.title); cr.setAttribute('aria-expanded',String(open));
@@ -595,7 +595,7 @@ function openGlance(y){ GY=y||Y;
   days.forEach(function(d){ if(d.place) tally[d.place]=(tally[d.place]||0)+1; else unknown++; });
   var w=el('div','fld'), wl=el('div','l','Where you were '), HELP='These are calculated from the location category, and if you use the travel category (i.e., showing your flights to and from different locations), that will also inform the analysis of where you were.';
   var qb=el('button','qhelp','?'), qt=el('div','small qtext',HELP); qb.title=HELP; qb.setAttribute('aria-label','How this is worked out'); qb.setAttribute('aria-expanded','false'); qt.hidden=true;
-  qb.onclick=function(){ qt.hidden=!qt.hidden; qb.setAttribute('aria-expanded',!qt.hidden); }; wl.appendChild(qb); var al=el('button','plopen','Across the years \u2192'); al.onclick=function(){ openPlacesLife(); }; wl.appendChild(al); w.appendChild(wl); w.appendChild(qt);
+  qb.onclick=function(){ qt.hidden=!qt.hidden; qb.setAttribute('aria-expanded',!qt.hidden); }; wl.appendChild(qb); if(PF.advanced){ var al=el('button','plopen','Across the years \u2192'); al.onclick=function(){ openPlacesLife(); }; wl.appendChild(al); } w.appendChild(wl); w.appendChild(qt);
   var rows=Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; });
   if(unknown) rows.push('');
   rows.forEach(function(k){ var c=k?tally[k]:unknown, r=el('div','gbar'+(k?'':' unknown'));
@@ -620,7 +620,7 @@ function openGlance(y){ GY=y||Y;
   p.appendChild(cf);
   var ed={}; S.notes.forEach(function(n){ if(!n.start||!n.effort)return; var a=n.start>ys?n.start:ys, b=(n.end||n.start)<ye?(n.end||n.start):ye; if(a>b)return;
     var k=Math.round((Date.parse(b)-Date.parse(a))/864e5)+1; n.effort.forEach(function(x){ ed[x]=(ed[x]||0)+k; }); });
-  if(Object.keys(ed).length){ var ef=el('div','fld'); ef.appendChild(el('div','l','Days per effort'));
+  if(PF.advanced&&Object.keys(ed).length){ var ef=el('div','fld'); ef.appendChild(el('div','l','Days per effort'));
     Object.keys(ed).sort(function(a,b){return ed[b]-ed[a]}).forEach(function(x){ var r=el('div','gcat'); r.appendChild(el('span','','↳')); r.appendChild(el('span','',x)); r.appendChild(el('span','gnum num',ed[x]+' d')); ef.appendChild(r); }); p.appendChild(ef); }
   unanchor(); p.classList.add('open'); renderYear();
 }
@@ -782,7 +782,7 @@ function itemPop(n,x,y,fresh,ar){
     if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sugL.length){ e.preventDefault(); sugI=(sugI+(e.key==='ArrowDown'?1:-1)+sugL.length)%sugL.length; markSug(); return; }
     if(e.key==='Enter'&&e.shiftKey){ e.preventDefault(); e.stopPropagation(); addEff(ein.value); return; }   /* exactly what you typed */
     if(e.key==='Enter'||(e.key==='Tab'&&sugI>=0)){ e.preventDefault(); e.stopPropagation(); addEff(sugI>=0?sugL[sugI].name:ein.value); } };
-  ebox.appendChild(ein); er.appendChild(ebox); er.appendChild(sug); p.appendChild(er); drawEff();
+  ebox.appendChild(ein); er.appendChild(ebox); er.appendChild(sug); if(PF.advanced)p.appendChild(er); drawEff();
   /* Landmark (Nov 30): a single day can stand out as a peak, in its category's gradient */
   if(n.start&&(!n.end||n.end===n.start)){ var lr=el('label','chk lmrow'), lc=el('input'); lc.type='checkbox'; lc.checked=!!n.landmark;
     lc.onchange=function(){ if(lc.checked)n.landmark=true; else delete n.landmark; save(); renderYear(); };
@@ -1322,6 +1322,7 @@ ON(window,'resize',relayout);
 $('printBtn').onclick=function(e){ e.stopPropagation(); openPrint(); };
 $('placesBtn').onclick=function(){ S.set.places=!S.set.places; if(S.set.view==='life')setView('year'); save(); renderYear(); };
 $('lifeBtn').onclick=function(){ setView(S.set.view==='life'?'year':'life'); };
+if(!PF.advanced){ $('advBtn').hidden=true; if(S.set.view==='lived')S.set.view='year'; }
 $('advBtn').onclick=function(e){ e.stopPropagation(); setView(S.set.view==='lived'?'year':'lived'); };   /* one view for now, so one click (Nick, Nov 30); a menu returns when there are more */
 /* in Where you've lived, the calendar's own controls (year, Whole, Half, year note) take you back to the calendar and then do their job (Nov 30) */
 ON(PF.root,'click',function(e){ if(S.set.view!=='lived'||!e.target.closest)return; if(e.target.closest('#shape,.yr,#yearNote'))setView('year'); },true);

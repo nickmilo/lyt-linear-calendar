@@ -10,7 +10,7 @@ var EX = { year: true, past: true };
 var PLUGIN = null, VIEW = null, FOLDER = 'Calendar/Linear';   /* the ACE home for it: Calendar */
 
 /* ---------- the place the interface lives ---------- */
-var PF = { root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false,
+var PF = { advanced: true, root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false,
   sy: function () { return PF.scroller.scrollTop; },
   vh: function () { return PF.scroller.clientHeight; },
   active: function () { return !!(PLUGIN && VIEW && PLUGIN.app.workspace.getActiveViewOfType(LinearCalendarView) === VIEW); },

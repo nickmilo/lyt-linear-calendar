@@ -51,7 +51,7 @@ function mk(m,extra,leg){ var NS='http://www.w3.org/2000/svg', k=(m||'none').spl
     var pole=document.createElementNS(NS,'path'); pole.setAttribute('d','M50 42V3'); pole.setAttribute('class','mkpole'); pole.setAttribute('stroke','currentColor'); pole.setAttribute('stroke-width','7'); pole.setAttribute('stroke-linecap','round'); sv.appendChild(pole);
     var fl=document.createElementNS(NS,'polygon'); fl.setAttribute('points','53,3 90,13 53,24'); fl.setAttribute('class','mkshape'); if(MKG[col])fl.setAttribute('fill','url(#lc-g-'+col+')'); sv.appendChild(fl); return sv; }
   if(shape==='peak'){ var mt=document.createElementNS(NS,'polygon'); mt.setAttribute('points','50,2 98,98 2,98'); mt.setAttribute('class','mkshape'); if(MKG[col])mt.setAttribute('fill','url(#lc-gv-'+col+')'); sv.appendChild(mt);
-    var cap=document.createElementNS(NS,'polygon'); cap.setAttribute('points','50,22 59,40 54.5,37 50,43 45.5,36 41,40');   /* inside the peak, so a rim of the gradient outlines the white on a white page */ cap.setAttribute('class','mkcap'); cap.setAttribute('fill','#fff'); sv.appendChild(cap); return sv; }
+    var cap=document.createElementNS(NS,'polygon'); cap.setAttribute('points','50,26 67,61 59,55 50,64 41,54 33,61');   /* inside the peak, so a rim of the gradient outlines the white on a white page */ cap.setAttribute('class','mkcap'); cap.setAttribute('fill','#fff'); sv.appendChild(cap); return sv; }
   var sh=shape==='c'?document.createElementNS(NS,'circle'):shape==='t'?document.createElementNS(NS,'polygon'):document.createElementNS(NS,'rect');
   if(shape==='c'){ sh.setAttribute('cx','50');sh.setAttribute('cy','50');sh.setAttribute('r',col==='none'?'46':'50'); } else if(shape==='t'){ sh.setAttribute('points',leg?'50,0 76,75 24,75':'50,0 100,100 0,100'); } else { sh.setAttribute('width','100');sh.setAttribute('height','100'); }
   if(col==='xo'){ if(shape==='s'){ sh=document.createElementNS(NS,'path'); sh.setAttribute('d','M14 14L86 86M86 14L14 86'); sh.setAttribute('class','mkshape mkx'); }
@@ -230,8 +230,8 @@ function placeDays(){ var ys={}; PF.root.querySelectorAll('#year .day[data-date]
   var map={}, i=0; while(i<all.length){ var j=i; while(j+1<all.length&&all[j+1].place===all[i].place)j++;
     for(var k=i;k<=j;k++)map[all[k].day]={place:all[k].place,len:j-i+1}; i=j+1; }
   return map; }
-function placeColors(){ var root=$('year'), on=!!S.set.places&&S.set.view!=='life'&&S.set.view!=='lived', btn=$('placesBtn');
-  var has=whereEvents().length>0; if(btn){ btn.hidden=!has; btn.classList.toggle('on',on&&has); btn.setAttribute('aria-pressed',on&&has); }
+function placeColors(){ var root=$('year'), on=!!PF.advanced&&!!S.set.places&&S.set.view!=='life'&&S.set.view!=='lived', btn=$('placesBtn');
+  var has=!!PF.advanced&&whereEvents().length>0; if(btn){ btn.hidden=!has; btn.classList.toggle('on',on&&has); btn.setAttribute('aria-pressed',on&&has); }
   root.classList.toggle('places',on&&has); placeLegend.k=null;
   if(!on||!has){ placeLegend(); return; } var order=placeOrder(), keys=placeKeys(order), map=placeDays();
   root.querySelectorAll('.day[data-date]').forEach(function(c){ var w=map[c.dataset.date]; if(!w||!w.place)return; var k=keys[w.place];
@@ -240,7 +240,7 @@ function placeColors(){ var root=$('year'), on=!!S.set.places&&S.set.view!=='lif
 /* the legend sits in the categories bar, so it stays in sight; with scrolling months it names only the places in the months on screen */
 function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.contains('places'), old=bar.querySelector('.plegend');
   /* in Where you've lived the same legend stays, and the link in the same spot leads back (Nick, Nov 30: back and forth without moving the mouse) */
-  if(S.set.view==='lived'){ var L=placeLegend.last||[], ks=placeKeys(), lg0=el('div','plegend');
+  if(S.set.view==='lived'&&PF.advanced){ var L=placeLegend.last||[], ks=placeKeys(), lg0=el('div','plegend');
     L.forEach(function(p){ var it=airAttr(el('span','pli'),p), sw=el('span','psw'); sw.style.backgroundImage=placeBg(ks[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p)); lg0.appendChild(it); });
     var bk=el('button','plopen','\u2190 Back to the calendar'); bk.onclick=function(e){ e.stopPropagation(); setView('year'); }; lg0.appendChild(bk);
     if(old)old.replaceWith(lg0); else bar.appendChild(lg0); placeLegend.k=null; return; }
@@ -261,7 +261,7 @@ function placePick(anchor,p,cur){ var old=PF.root.querySelector('.ppick'); if(ol
     b.onclick=function(e){ e.stopPropagation(); S.set.placeColor=S.set.placeColor||{}; S.set.placeColor[p]=k; save(); renderYear(); }; r.appendChild(b); }); pk.appendChild(r); });
   if((S.set.placeColor||{})[p]){ var a=el('button','pauto','Automatic'); a.onclick=function(e){ e.stopPropagation(); delete S.set.placeColor[p]; save(); renderYear(); }; pk.appendChild(a); }
   anchor.parentNode.appendChild(pk); pk.style.left=anchor.offsetLeft+'px'; pk.style.top=(anchor.offsetTop+anchor.offsetHeight+4)+'px'; }
-function effortMarks(){ if(S.set.view==='life'||S.set.view==='lived')return; var solo=S.set.effSolo, root=$('year'); root.classList.toggle('effsolo',!!solo);
+function effortMarks(){ if(!PF.advanced||S.set.view==='life'||S.set.view==='lived')return; var solo=S.set.effSolo, root=$('year'); root.classList.toggle('effsolo',!!solo);
   S.notes.forEach(function(n){ if(!n.effort||!n.effort.length)return;
     PF.root.querySelectorAll('#year [data-id="'+n.id+'"]').forEach(function(x){ x.classList.add('eff'); if(solo&&n.effort.indexOf(solo)>=0)x.classList.add('effon');
       if(S.set.effTagsOff||S.set.noNames)return; var lab=x.querySelector('.lab'); if(!lab||lab.querySelector('.etag'))return;
@@ -269,7 +269,7 @@ function effortMarks(){ if(S.set.view==='life'||S.set.view==='lived')return; var
       var tg=document.createElement('span'); tg.className='etag'; tg.textContent=txt; tg.title='Effort: '+n.effort.join(', '); lab.insertBefore(tg,lab.firstChild); }); }); }
 function renderYear0(){
   if(S.set.view==='life'){ renderLife(); return; }
-  if(S.set.view==='lived'){ renderLived(); return; }
+  if(S.set.view==='lived'&&PF.advanced){ renderLived(); return; }
   $('year').classList.remove('livedv');
   $('year').classList.remove('life');
   hovDate=null; hovId=null;

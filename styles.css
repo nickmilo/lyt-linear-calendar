@@ -114,6 +114,7 @@
 .lytlc:not(#lytlc-x) .setdd .sdh{margin:0;font-size:16px;font-weight:800;color:var(--title);padding:12px 4px 10px;flex:1}
 .lytlc:not(#lytlc-x) .tools{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .lytlc:not(#lytlc-x) .icon{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.lytlc:not(#lytlc-x) .icon[hidden]{display:none}
 .lytlc:not(#lytlc-x) .close{width:40px;height:40px;flex:none}
 .lytlc:not(#lytlc-x) .close:hover{border-color:var(--ink)}
 .lytlc:not(#lytlc-x) .cats{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 20px;border-bottom:1px solid var(--line);font-size:13px}
