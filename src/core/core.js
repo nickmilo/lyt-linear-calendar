@@ -115,8 +115,10 @@ function labEl(n){ if(!named(n))return el('span','lab hid'); var r=rt(n), l=el('
 function closeBtn(){var b=el('button','ghost icon close');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('show')},2600)}
 /* a hidden category's second click (Nov 30): even its faint traces go */
-function goneCat(n){ return !!n.category&&(S.set.gone||[]).indexOf(n.category)>=0; }
-function visible(n){ if(n.category&&S.hidden.indexOf(n.category)>=0)return false;
+/* items with no category (or one that's gone) form their own group, '__none', so filters reach them too (Nick, Nov 30) */
+function catKey(n){ return n.category&&cat(n.category)?n.category:'__none'; }
+function goneCat(n){ return (S.set.gone||[]).indexOf(catKey(n))>=0; }
+function visible(n){ if(S.hidden.indexOf(catKey(n))>=0)return false;
   var he=S.set.hiddenEff||[]; if(n.effort&&n.effort.length&&he.length&&n.effort.every(function(x){return he.indexOf(x)>=0}))return false;
   return true; }
 /* the efforts in use, each under the category most of its items carry */
