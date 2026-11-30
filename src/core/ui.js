@@ -522,7 +522,7 @@ function exportTab(p){
     ro.onclick=function(){ e.props=sorted; var same=function(pre){ var ref=propsFor(pre); return e.props.length===ref.length&&e.props.every(function(q,i){ return q.id===ref[i].id&&q.key===ref[i].key&&!!q.on===!!ref[i].on&&(q.val||'')===(ref[i].val||''); }); };
       if(same('basic'))e.preset='basic'; else if(same('lyt'))e.preset='lyt'; save(); openSettings(); };
     fph.appendChild(ro); }
-  var segs=seg([['basic','Minimal'],['lyt','LYT Style'],['custom','Custom']],e.preset,function(v){ if(v!=='custom'){ e.props=propsFor(v); } e.preset=v; save(); openSettings(); });
+  var segs=seg([['lyt','LYT Style'],['basic','Minimal'],['custom','Custom']],e.preset,function(v){ if(v!=='custom'){ e.props=propsFor(v); } e.preset=v; save(); openSettings(); });
   fp.appendChild(segs);
   fp.appendChild(el('div','small',e.preset==='basic'?'Dates and category only.':e.preset==='lyt'?'Your LYT header first (up, related, created, collections), then the dates.':'Rename, switch off or add properties. Import reads the same names back.'));
   var plist=el('div','plist');

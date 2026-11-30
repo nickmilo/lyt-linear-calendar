@@ -282,9 +282,9 @@ var PROPDEF=[
   {id:'hide',key:'hide-name',hint:'only when a name is hidden'}];
 var NAMEPAT={one:'{date} {title}',span:'{start} {title}',some:'{month} {title}'};
 function propsFor(preset){ return PROPDEF.map(function(d){ return {id:d.id,key:d.key,val:d.val||'',on:preset==='lyt'?true:!d.lyt}; }); }
-function exDefaults(){ return {preset:'basic',props:propsFor('basic'),extra:[],perCat:{},catAs:'text',catNotes:true,names:JSON.parse(JSON.stringify(NAMEPAT)),folders:'flat',ics:false}; }
+function exDefaults(){ return {preset:'lyt',props:propsFor('lyt'),extra:[],perCat:{},catAs:'text',catNotes:true,names:JSON.parse(JSON.stringify(NAMEPAT)),folders:'flat',ics:false}; }
 function exo(){ var e=S.set.ex; if(!e||!e.props){ e=S.set.ex=exDefaults(); }
-  PROPDEF.forEach(function(d){ if(!e.props.some(function(p){return p.id===d.id}))e.props.push({id:d.id,key:d.key,val:d.val||'',on:!d.lyt}); });
+  PROPDEF.forEach(function(d){ if(!e.props.some(function(p){return p.id===d.id}))e.props.push({id:d.id,key:d.key,val:d.val||'',on:e.preset==='lyt'||!d.lyt}); });
   e.props.forEach(function(p){ if(p.id==='up'&&!p.val)p.val='[[{year} Linear Calendar]]'; });   /* up gained a value (Nov 29): it links to the year note unless you say otherwise */
   e.ics=false;   /* calendar files are switched off for now (Nov 29) */
   e.names=e.names||JSON.parse(JSON.stringify(NAMEPAT)); e.extra=e.extra||[]; e.perCat=e.perCat||{};
