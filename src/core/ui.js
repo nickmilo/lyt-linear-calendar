@@ -186,14 +186,14 @@ function newNote(f){
 function dropEmpty(keep){ var before=S.notes.length; S.notes=S.notes.filter(function(n){return n.id===keep||(n.title||'').trim()||(n.plan||'').trim()||(n.reflection||'').trim()}); if(S.notes.length!==before)save(); }
 /* No sidebar: an item's card opens beside the item, as tall as the window allows, with a small pointer to it
    (Nick, Nov 29: option 1 of three; never a centred peek). The year note and settings keep the top-right spot. */
-var LASTPT=null, ANCHOR=null;
+var LASTPT=null, ANCHOR=null, ANCHORPT=null;
 function itemEl(id){ var all=PF.root.querySelectorAll('.seg[data-id="'+id+'"]:not(.ghost),.sch[data-id="'+id+'"],.cellmark .mk[data-id="'+id+'"]'), best=null, bd=1e9;
   all.forEach(function(x){ var r=x.getBoundingClientRect(); if(!r.width&&!r.height)return; var d=LASTPT?Math.hypot(Math.max(r.left-LASTPT.x,0,LASTPT.x-r.right),Math.max(r.top-LASTPT.y,0,LASTPT.y-r.bottom)):0; if(d<bd){bd=d;best=x;} });
   return best; }
 function unanchor(){ ANCHOR=null; var p=$('panel'); p.classList.remove('beside'); p.style.removeProperty('left'); p.style.removeProperty('right'); var q=$('panelptr'); if(q)q.remove(); }
 function anchorPanel(id){
   var p=$('panel'), it=itemEl(id); if(!it){ unanchor(); return; }
-  ANCHOR=id;
+  if(ANCHOR!==id)ANCHORPT=LASTPT; ANCHOR=id;
   var r=it.getBoundingClientRect(), b=PF.root.getBoundingClientRect(), w=p.offsetWidth||470, gap=16, m=12, left, side;
   if(r.right+gap+w<=b.right-m){ left=r.right+gap; side='r'; }
   else if(r.left-gap-w>=b.left+m){ left=r.left-gap-w; side='l'; }
@@ -221,6 +221,11 @@ function openNote(id,fresh){
   t.oninput=function(){n.title=t.value;save();renderYear();pv();};
   t.onkeydown=function(e){ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); closePanel(); } };
   hd.appendChild(t);
+  /* back to the small card: the details card and the item's quick card are one thing at two sizes */
+  var sm=el('button','ghost icon');sm.title='Smaller';sm.setAttribute('aria-label','Back to the small card');
+  sm.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg>';
+  sm.onclick=function(){ var pt=ANCHORPT, it=itemEl(n.id), r=it?it.getBoundingClientRect():null; closePanel(); itemPop(n, r?Math.min(Math.max(r.left,(pt?pt.x:r.left)-60),r.right):($('panel').getBoundingClientRect().left), r?r.bottom+8:120); };
+  hd.appendChild(sm);
   var x=closeBtn();x.setAttribute('aria-label','Close');x.onclick=closePanel;hd.appendChild(x);
   p.appendChild(hd);
 
