@@ -17,7 +17,7 @@ function livedBody(box,mode){ var ev=whereEvents();
   var body=el('div','plbody'); box.appendChild(body);
   var tally={}; years.forEach(function(Y0){ Y0.t={}; Y0.days.forEach(function(d){ if(d.place){ Y0.t[d.place]=(Y0.t[d.place]||0)+1; tally[d.place]=(tally[d.place]||0)+1; } }); });
   if(mode==='days'){
-    var LW=44, avail=Math.max(600,(box.clientWidth||1000)-LW-12), CW=avail/366, RH=Math.max(16,Math.min(34,Math.floor((PF.vh()-260)/years.length))), cv=document.createElement('canvas'), W=LW+Math.ceil(366*CW)+8, H=22+years.length*RH, dpr=window.devicePixelRatio||1;
+    var LW=44, avail=Math.max(600,(box.clientWidth||1000)-LW-12), CW=avail/366, RH=18,   /* the same row height in both modes (Nov 30) */ cv=document.createElement('canvas'), W=LW+Math.ceil(366*CW)+8, H=22+years.length*RH, dpr=window.devicePixelRatio||1;
     cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px'; var c=cv.getContext('2d'); c.scale(dpr,dpr);
     var cs=getComputedStyle(box); c.font='600 11px '+cs.fontFamily; c.fillStyle=cs.color;
     MN.forEach(function(m,i){ var d=Math.round((Date.UTC(2001,i,1)-Date.UTC(2001,0,1))/864e5); c.fillText(m,LW+d*CW,12); });
@@ -29,10 +29,12 @@ function livedBody(box,mode){ var ev=whereEvents();
     cv.onmouseleave=function(){ tip.hidden=true; };
     cv.__place=function(e){ var r=cv.getBoundingClientRect(), xi=Math.floor((e.clientX-r.left-LW)/CW), yi=Math.floor((e.clientY-r.top-20)/RH), Y0=years[yi], d=Y0&&Y0.days[xi]; return d&&d.place; };
   } else {
-    years.forEach(function(Y0){ var row=el('div','plrow'); row.appendChild(el('span','num ply',String(Y0.y))); var bar=el('div','plbar'), tot=0; Object.keys(Y0.t).forEach(function(p){ tot+=Y0.t[p]; });
+    years.forEach(function(Y0){ var row=el('div','plrow'); row.appendChild(el('span','num ply',String(Y0.y))); var bar=el('div','plbar'), tot=Y0.days.length, known=0; Object.keys(Y0.t).forEach(function(p){ known+=Y0.t[p]; });
+      /* the bar is the whole year: days no note covers show as an empty stretch first, so a year with little data reads as one (Nov 30: 2004) */
+      if(known<tot){ var nd=el('span','plseg plnone'), npc=(tot-known)/tot*100; nd.style.width=npc+'%'; nd.title='No data \u00b7 '+(tot-known)+' days'; if(npc>=9)nd.textContent='no data'; bar.appendChild(nd); }
       order.filter(function(p){ return Y0.t[p]; }).forEach(function(p){ var pc=Y0.t[p]/tot*100, seg=el('span','plseg'); seg.dataset.place=p; seg.style.width=pc+'%'; seg.style.background=col(p);
         seg.title=p+' · '+Y0.t[p]+' days · '+Math.round(pc)+'%'; if(pc>=9)seg.textContent=p+' '+Math.round(pc)+'%'; bar.appendChild(seg); });
-      if(!tot)bar.classList.add('none'); row.appendChild(bar); body.appendChild(row); });
+      if(!known)bar.classList.add('none'); row.appendChild(bar); body.appendChild(row); });
   }
   /* every place here is right-clickable (and clickable) for its color, as in the calendar's legend (Nov 30) */
   var lg=el('div','plleg'), items={}; order.filter(function(p){ return tally[p]; }).forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; it.title='Choose a color for '+p; var s2=el('span','psw'); s2.style.background=col(p); it.appendChild(s2); it.appendChild(document.createTextNode(p+' · '+tally[p]+' d'));
@@ -80,13 +82,13 @@ function printCss(){ var all=[].slice.call(document.querySelectorAll('style,link
   return (ours.length>1?ours:all).map(function(x){ return x.outerHTML; }).join(''); }
 /* the sheet as a page of its own; o: {bw, blank, shapes, year, paper} */
 function printDoc(o){ var bw=!!o.bw;
-  var keep={some:S.set.someMin,sy:PF.sy(),y:Y,scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=o.year;
-  S.set.scroll=false; S.set.half=false; S.set.places=false; S.set.view='year'; S.set.condensed=false; S.year=y; Y=y; if(o.someMin!=null)S.set.someMin=o.someMin;
+  var keep={hid:S.hidden,ghost:S.set.ghost,some:S.set.someMin,sy:PF.sy(),y:Y,scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=o.year;
+  S.set.scroll=false; S.set.half=false; S.set.places=false; S.set.view='year'; S.set.condensed=false; S.year=y; Y=y; if(o.someMin!=null)S.set.someMin=o.someMin; if(o.hidden){ S.hidden=o.hidden; S.set.ghost=false; }
   var html; try{ renderYear(); var cl=$('year').cloneNode(true); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); var ts=o.ts||1; if(ts!==1&&!o.blank)[].forEach.call(cl.querySelectorAll('.mrow'),function(r,i){ var k=0; r.style.gridTemplateRows=(r.style.gridTemplateRows||'').replace(/([\d.]+)px/g,function(m,n){ var f=k++===0?1+(ts-1)*.5:ts; return Math.round(n*f)+'px'; }); });   /* rows grow with the text, so names never run into the day numbers */ html=cl.outerHTML; }
-  finally{ S.set.someMin=keep.some; S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=keep.y; holdScroll=Date.now()+600; renderYear(); PF.scroller.scrollTo(0,keep.sy); }
+  finally{ S.hidden=keep.hid; S.set.ghost=keep.ghost; S.set.someMin=keep.some; S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=keep.y; holdScroll=Date.now()+600; renderYear(); PF.scroller.scrollTo(0,keep.sy); }
   var A4=o.paper==='a4', W=A4?1050:990, H=A4?715:730, css=printCss();
   var defs=document.getElementById('lc-mkdefs'), root=PF.root, te=PF.themeEl;
-  var legend=o.blank?'':S.cats.filter(function(c){ return S.hidden.indexOf(c.id)<0&&!c.more; }).map(function(c){ return '<span class="pr-li">'+mk(c.mark).outerHTML+esc(c.name)+'</span>'; }).join('');
+  var hid=o.hidden||S.hidden, legend=o.blank?'':S.cats.filter(function(c){ return hid.indexOf(c.id)<0&&!c.more; }).map(function(c){ return '<span class="pr-li">'+mk(c.mark).outerHTML+esc(c.name)+'</span>'; }).join('');
   var P='@page{size:'+(A4?'A4':'letter')+' landscape;margin:8mm}html,body{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}'+
     '.pr-sheet{position:relative;width:'+W+'px;height:'+H+'px;overflow:hidden;background:#fff;color:#1f1d1e;--bg:#fff!important;--ink:#1f1d1e!important;--title:#1f1d1e!important;--muted:#6b6b6b!important;--faint:#9a9a9a!important;--line:#dedede!important;--edge:#cfcfcf!important;--band:#f6f6f6!important;--weekend:'+(bw?'#f3f3f3':'#f6f5f8')+'!important;--sel:transparent!important}'+
     '.pr-cover{position:absolute;left:0;top:0;pointer-events:none}'+
@@ -128,7 +130,7 @@ function printInWindow(O,f){ var D=printDoc(O), old=document.getElementById('lyt
   window.print(); }
 var prv=null;
 function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } if(printInWindow.done)printInWindow.done(); }   /* keeps the choices for next time */
-function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.set.print||{}; O={ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
+function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
   var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=document.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
   stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
   v.onclick=function(e){ if(e.target===v)closePrint(); };
@@ -149,6 +151,11 @@ function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.
   function tsShow(){ tv.textContent=O.ts+'\u00d7'; var d=f.contentDocument; if(!d)return; var yr=d.querySelector('.pr-body .year'), m=(yr&&yr.style.transform.match(/scale\(([\d.]+)\)/)), k=m?+m[1]:1;
     var pt=function(sel){ var e=d.querySelector(sel); return e?Math.round(parseFloat(getComputedStyle(e).fontSize)*k*0.75*2)/2:null; }, a=pt('.pr-sheet .seg .lab:not(.route)')||pt('.pr-sheet .sch span:last-child'), b=pt('.pr-sheet .day');
     tpt.textContent=(a?'Names '+a+' pt \u00b7 ':'')+(b?'day numbers '+b+' pt':''); }
+  /* the categories on the page: they start as the calendar shows them; fewer means roomier rows and larger text (Nov 30) */
+  var cg=el('div','prvg'); cg.appendChild(el('div','l','Categories')); var cw=el('div','prvcats'); cg.appendChild(cw); side.appendChild(cg);
+  function drawCats(){ cw.textContent=''; S.cats.forEach(function(k){ var off=O.hidden.indexOf(k.id)>=0, b=el('button','chip'+(off?' off':'')); b.appendChild(mk(k.mark)); b.appendChild(document.createTextNode(k.name));
+    b.onclick=function(){ var i=O.hidden.indexOf(k.id); if(i>=0)O.hidden.splice(i,1); else O.hidden.push(k.id); drawCats(); draw(); }; cw.appendChild(b); }); }
+  drawCats();
   group('Sometime column',[[false,'Shown'],[true,'Folded']],'someMin');
   group('Paper',[['letter','Letter'],['a4','A4']],'paper');
   var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ if(PF.root===document.body){ f.contentWindow.focus(); f.contentWindow.print(); } else printInWindow(O,f); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
@@ -201,6 +208,7 @@ function applySet(){
 /* more than seven categories (Nov 30): the first seven show, the rest wait behind "More…", a small pop-up
    under it. The chips keep their own clicks; one that is chosen (or Cmd-clicked) is promoted to the visible row */
 var MAXCATS=7;
+var moreOpen=false;
 function catsOverflow(box,chips,keep){
   var always=chips.filter(function(c){ var k=cat(c.dataset.cat); return k&&k.more&&!(keep&&keep(c)); });   /* categories you tucked behind More… (Holidays starts there) */
   var main=chips.filter(function(c){ return always.indexOf(c)<0; });
@@ -212,10 +220,12 @@ function catsOverflow(box,chips,keep){
   var pop=el('div','morecats'); pop.hidden=true; pop.setAttribute('role','group'); pop.setAttribute('aria-label','More categories');
   rest.forEach(function(c){ pop.appendChild(c); });
   var after=vis[vis.length-1]; after.after(more); more.after(pop);
-  function close(){ pop.hidden=true; more.setAttribute('aria-expanded','false'); }
-  more.onclick=function(e){ e.stopPropagation(); pop.hidden=!pop.hidden; more.setAttribute('aria-expanded',String(!pop.hidden));
-    if(!pop.hidden){ var br=box.getBoundingClientRect(), mr=more.getBoundingClientRect(); pop.style.left=Math.max(0,Math.min(mr.left-br.left,br.width-220))+'px'; pop.style.top=(mr.bottom-br.top+4)+'px'; } };
-  pop.addEventListener('click',function(){ setTimeout(close,0); });
+  var bar=box.id==='cats';   /* in the bar, More… stays open while you toggle what's in it, until you click away (Nov 30) */
+  function close(){ pop.hidden=true; more.setAttribute('aria-expanded','false'); if(bar)moreOpen=false; }
+  function place(){ var br=box.getBoundingClientRect(), mr=more.getBoundingClientRect(); pop.style.left=Math.max(0,Math.min(mr.left-br.left,br.width-220))+'px'; pop.style.top=(mr.bottom-br.top+4)+'px'; }
+  more.onclick=function(e){ e.stopPropagation(); pop.hidden=!pop.hidden; more.setAttribute('aria-expanded',String(!pop.hidden)); if(bar)moreOpen=!pop.hidden; if(!pop.hidden)place(); };
+  if(bar&&moreOpen){ pop.hidden=false; more.setAttribute('aria-expanded','true'); requestAnimationFrame(place); }
+  if(!bar)pop.addEventListener('click',function(){ setTimeout(close,0); });
 }
 /* ---------- categories bar ---------- */
 function renderCats(){ renderCats0(); placeLegend.k=null; placeLegend(); }
@@ -224,18 +234,21 @@ function renderCats0(){
   c.appendChild(el('span','lbl','Categories'));
   /* All off / All on (Nov 30): a clear calendar in one click, everything back in one more */
   var allOff=S.cats.length&&S.cats.every(function(k){ return S.hidden.indexOf(k.id)>=0; }), ab=el('button','allcats',allOff?'All on':'All off');
-  ab.title=allOff?'Show every category':'Hide every category'; ab.onclick=function(){ S.hidden=allOff?[]:S.cats.map(function(k){ return k.id; }); save(); renderCats(); renderYear(); }; c.appendChild(ab);
+  ab.title=allOff?'Show every category':'Hide every category'; ab.onclick=function(){ S.hidden=allOff?[]:S.cats.map(function(k){ return k.id; }); if(allOff)S.set.gone=[]; save(); renderCats(); renderYear(); }; c.appendChild(ab);
   S.cats.forEach(function(k){
-    var b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':''));b.dataset.cat=k.id;
+    var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':''));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));
-    b.title='Show or hide '+k.name+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' · drag to reorder · right-click to edit';
+    b.title=(S.hidden.indexOf(k.id)<0?(S.set.ghost===false?'Click to hide ':'Click to fade to traces: ')+k.name:isGone?'Click to show '+k.name:'Click again to clear its traces')+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' · drag to reorder · right-click to edit';
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
     b.onclick=function(e){if(chipDrag.just){chipDrag.just=false;return;} if(e&&e.target.closest&&e.target.closest('.effcaret'))return;
       /* Cmd/Ctrl-click (Nov 30): show only this category; the same click again brings every category back */
       if(e&&(e.metaKey||e.ctrlKey)){ var others=S.cats.filter(function(x){return x.id!==k.id}).map(function(x){return x.id});
         var solo=S.hidden.indexOf(k.id)<0&&others.every(function(id){return S.hidden.indexOf(id)>=0});
         S.hidden=solo?[]:others; save();renderCats();renderYear(); return; }
-      var i=S.hidden.indexOf(k.id);if(i>=0)S.hidden.splice(i,1);else S.hidden.push(k.id);save();renderCats();renderYear();};
+      /* shown, then faint traces, then gone, then shown again (Nov 30); with traces off in Display it's just shown and gone */
+      var i=S.hidden.indexOf(k.id), G=S.set.gone=S.set.gone||[], gi=G.indexOf(k.id);
+      if(i<0)S.hidden.push(k.id); else if(S.set.ghost!==false&&gi<0&&k.id!=='hol')G.push(k.id);   /* Holidays never draws traces */ else { S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); }
+      save();renderCats();renderYear();};
     c.appendChild(b);
     var efs=effortsOf(k.id);
     /* the efforts toggle sits inside the chip, at a size you can see and hit (Nick, Nov 30: never tiny collapse arrows) */
@@ -1212,7 +1225,7 @@ ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key
 ON(document,'pointerdown',function(e){ if(ymenu&&!(e.target.closest&&e.target.closest('.ymenu,#yearNote')))closeYearMenu(); },true);
 ON(window,'keydown',function(e){ if(panelMode!=='glance'||!$('panel').classList.contains('open')||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.metaKey||e.ctrlKey||e.altKey)return; var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return; e.preventDefault(); openGlance(GY+(e.key==='ArrowLeft'?-1:1)); });
 ON(document,'pointerdown',function(e){ var pk=PF.root.querySelector('.ppick'); if(pk&&!(e.target.closest&&e.target.closest('.ppick,.plegend .pli,.plleg .pli')))pk.remove(); },true);
-ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.morecats,.chip.more'))return; [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); },true);   /* a click elsewhere closes More… */
+ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.morecats,.chip.more'))return; [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); moreOpen=false; },true);   /* a click elsewhere closes More… */
 ON(document,'pointerdown',function(e){ var mc=PF.root.querySelector('.mcal'); if(mc&&!e.target.closest('.mcal,.dbtn'))mc.remove(); },true);
 ON(document,'contextmenu',function(e){
   var it=e.target.closest('#year .seg:not(.ghost),#year .sch:not(.ghost),.cellmark .mk');

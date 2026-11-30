@@ -78,6 +78,8 @@ function named(n){ return !S.set.noNames&&!n.hide; }
 function labEl(n){ if(!named(n))return el('span','lab hid'); var r=rt(n), l=el('span','lab'); if(r){ l.classList.add('route'); l.appendChild(el('span','',r[0])); l.appendChild(el('span','',r[1])); l.setAttribute('aria-label',n.title); } else l.textContent=n.title||'Untitled'; return l; }
 function closeBtn(){var b=el('button','ghost icon close');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('show')},2600)}
+/* a hidden category's second click (Nov 30): even its faint traces go */
+function goneCat(n){ return !!n.category&&(S.set.gone||[]).indexOf(n.category)>=0; }
 function visible(n){ if(n.category&&S.hidden.indexOf(n.category)>=0)return false;
   var he=S.set.hiddenEff||[]; if(n.effort&&n.effort.length&&he.length&&n.effort.every(function(x){return he.indexOf(x)>=0}))return false;
   return true; }
@@ -103,7 +105,7 @@ function segsFor(y,m,d0,d1){
   var first=iso(new Date(y,m,d0)), last=iso(new Date(y,m,d1));
   var out=[];
   S.notes.forEach(function(n){
-    var gh=!visible(n); if(!n.start||(gh&&S.set.ghost===false))return;
+    var gh=!visible(n); if(!n.start||(gh&&(S.set.ghost===false||goneCat(n))))return;
     var e=n.end||n.start;
     if(e<first||n.start>last)return;
     var a=n.start<first?first:n.start, b=e>last?last:e;
@@ -308,7 +310,7 @@ function renderYear0(){
     var mkey=yy+'-'+pad(m+1);
     var shown=0, extra=0, names=[];
     S.notes.forEach(function(n){
-      var gh=!visible(n); if(n.start||n.month!==mkey||(gh&&S.set.ghost===false))return;
+      var gh=!visible(n); if(n.start||n.month!==mkey||(gh&&(S.set.ghost===false||goneCat(n))))return;
       if(!gh)names.push(n.title||'Untitled');
       if(S.set.someMin){ if(gh)return; if(shown>=2){extra++;return;} shown++; }
       var x=el('button','sch'+(gh?' ghost':'')+(n.id===pickedId?' picked':''));if(gh){x.tabIndex=-1;x.setAttribute('aria-hidden','true');}x.dataset.id=n.id;x.title=(n.title||'Untitled')+' · sometime in '+MNL[m];
