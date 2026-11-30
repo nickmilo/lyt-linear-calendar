@@ -70,6 +70,9 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 #shape button.on{background:var(--ink);color:var(--bg)}
 #lifeBtn{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75;margin:0 6px 0 -6px}
 #lifeBtn:hover{background:var(--band);opacity:1}
+#advBtn{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75;margin:0 6px 0 -10px}
+#advBtn:hover{background:var(--band);opacity:1}
+#advBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 #placesBtn{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75;margin:0 6px 0 -10px}
 #placesBtn:hover{background:var(--band);opacity:1}
 #placesBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
@@ -523,3 +526,9 @@ body.alt .lseg{cursor:copy}
 .expath{display:block;white-space:normal;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font-family:inherit}
 .expath .exdir{color:var(--muted)}.expath .exsep{color:var(--faint);padding:0 5px}
 .expath .exfile{display:block;margin-top:3px;font-weight:700;color:var(--title);font-size:1.05em}.expath .exext{font-weight:400;color:var(--faint)}
+.year.livedv{padding:6px 0 30px}
+.livedv .plhd{margin-bottom:16px}.livedv .plhd h2{font-size:22px}
+.plback{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);background:none;padding:5px 10px 5px 6px;font-size:13px;color:var(--ink)}
+.plback:hover{background:var(--band)}
+.ymenu .ymi.cur{font-weight:700}
+.livedview .cats{display:none}

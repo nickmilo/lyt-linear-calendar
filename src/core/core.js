@@ -152,7 +152,7 @@ function holidayNotes(){ var c=holCat(); if(!c||S.hidden.indexOf(c.id)>=0) retur
   var mine={}; S.notes.forEach(function(n){ if(n.category===c.id&&n.start) mine[n.start]=1; });
   var out=[]; Object.keys(ys).forEach(function(y){ holidays(+y).forEach(function(h){ if(!mine[h[1]]) out.push({id:'hol-'+h[1],title:h[0],start:h[1],category:c.id,virtual:true}); }); });
   return out; }
-function renderYear(){ if(S.set.view!=='life'&&(!S.set.scroll||Y==null))Y=S.year; var real=S.notes, hn=S.set.view==='life'?[]:holidayNotes(); if(!hn.length){ renderYear0(); effortMarks(); placeColors(); return; }
+function renderYear(){ if(S.set.view!=='life'&&S.set.view!=='lived'&&(!S.set.scroll||Y==null))Y=S.year; var real=S.notes, hn=(S.set.view==='life'||S.set.view==='lived')?[]:holidayNotes(); if(!hn.length){ renderYear0(); effortMarks(); placeColors(); return; }
   S.notes=real.concat(hn); try{ renderYear0(); } finally{ S.notes=real; } effortMarks(); placeColors(); }
 /* efforts on the calendar (Nov 30): a small tag before the name (Display can hide the tags), and Cmd-click an
    effort to show it alone: everything else fades but keeps its place */
@@ -192,7 +192,7 @@ function placeDays(){ var ys={}; PF.root.querySelectorAll('#year .day[data-date]
   var map={}, i=0; while(i<all.length){ var j=i; while(j+1<all.length&&all[j+1].place===all[i].place)j++;
     for(var k=i;k<=j;k++)map[all[k].day]={place:all[k].place,len:j-i+1}; i=j+1; }
   return map; }
-function placeColors(){ var root=$('year'), on=!!S.set.places&&S.set.view!=='life', btn=$('placesBtn');
+function placeColors(){ var root=$('year'), on=!!S.set.places&&S.set.view!=='life'&&S.set.view!=='lived', btn=$('placesBtn');
   var has=whereEvents().length>0; if(btn){ btn.hidden=!has; btn.classList.toggle('on',on&&has); btn.setAttribute('aria-pressed',on&&has); }
   root.classList.toggle('places',on&&has); placeLegend.k=null;
   if(!on||!has){ placeLegend(); return; } var order=placeOrder(), keys=placeKeys(order), map=placeDays();
@@ -218,7 +218,7 @@ function placePick(anchor,p,cur){ var old=PF.root.querySelector('.ppick'); if(ol
     b.onclick=function(e){ e.stopPropagation(); S.set.placeColor=S.set.placeColor||{}; S.set.placeColor[p]=k; save(); renderYear(); }; r.appendChild(b); }); pk.appendChild(r); });
   if((S.set.placeColor||{})[p]){ var a=el('button','pauto','Automatic'); a.onclick=function(e){ e.stopPropagation(); delete S.set.placeColor[p]; save(); renderYear(); }; pk.appendChild(a); }
   anchor.parentNode.appendChild(pk); pk.style.left=anchor.offsetLeft+'px'; pk.style.top=(anchor.offsetTop+anchor.offsetHeight+4)+'px'; }
-function effortMarks(){ if(S.set.view==='life')return; var solo=S.set.effSolo, root=$('year'); root.classList.toggle('effsolo',!!solo);
+function effortMarks(){ if(S.set.view==='life'||S.set.view==='lived')return; var solo=S.set.effSolo, root=$('year'); root.classList.toggle('effsolo',!!solo);
   S.notes.forEach(function(n){ if(!n.effort||!n.effort.length)return;
     PF.root.querySelectorAll('#year [data-id="'+n.id+'"]').forEach(function(x){ x.classList.add('eff'); if(solo&&n.effort.indexOf(solo)>=0)x.classList.add('effon');
       if(S.set.effTagsOff||S.set.noNames)return; var lab=x.querySelector('.lab'); if(!lab||lab.querySelector('.etag'))return;
@@ -226,6 +226,8 @@ function effortMarks(){ if(S.set.view==='life')return; var solo=S.set.effSolo, r
       var tg=document.createElement('span'); tg.className='etag'; tg.textContent=txt; tg.title='Effort: '+n.effort.join(', '); lab.insertBefore(tg,lab.firstChild); }); }); }
 function renderYear0(){
   if(S.set.view==='life'){ renderLife(); return; }
+  if(S.set.view==='lived'){ renderLived(); return; }
+  $('year').classList.remove('livedv');
   $('year').classList.remove('life');
   hovDate=null; hovId=null;
   var cw=PF.root.querySelector('.day[data-date]'); if(cw&&cw.offsetWidth)COLW=cw.offsetWidth;
