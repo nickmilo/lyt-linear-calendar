@@ -130,6 +130,14 @@ with sync_playwright() as p:
   # a change made in Obsidian shows up
   pg.evaluate("()=>{ var f=window.__F['Linear/2027-03-20 Ski trip.md']; f.text=f.text.replace('start: 2027-03-20','start: 2027-04-20').replace('end: 2027-03-24','end: 2027-04-24'); window.__fire('meta','changed',f); }"); settle(900)
   check('an edit in Obsidian redraws the calendar', pg.locator('.mrow[data-m="3"] .seg', has_text='Ski trip').count()>=1)
+  # renaming in the small card while the name field keeps focus: the file follows once typing stops (Nov 30)
+  def rn(a,b_):
+    pg.locator('.seg', has_text=a).first.click(); pg.wait_for_timeout(300); f=pg.locator('.pop input').first; f.fill(b_); pg.wait_for_timeout(1600)
+    pg.keyboard.press('Escape'); settle(1800)
+    return [l for l in pg.evaluate("window.__log") if l.startswith('rename') and l.endswith(b_+'.md')]
+  r1=rn('Ski trip','Ski weekend')
+  check('a rename made while typing reaches the file ('+str(r1)+')', len(r1)==1)
+  rn('Ski weekend','Ski trip')
   # the item panel draws properties, not raw Markdown
   pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.locator('.pop button', has_text='Expand').click(); pg.wait_for_timeout(300)
   pk=pg.locator('aside .props .pk').all_text_contents()
