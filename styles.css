@@ -626,6 +626,15 @@
 .lytlc:not(#lytlc-x) .gml2 .gsr.none{background:var(--hair)}
 .lytlc:not(#lytlc-x) .gml2 .gsr.gap{background:none}
 .lytlc:not(#lytlc-x) .gml2 .gsr[data-air]:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lytlc:not(#lytlc-x) .ppick .pfoot{display:flex;justify-content:space-between;align-self:stretch}
+.lytlc:not(#lytlc-x) .ppick .pdel{color:#c0392b;margin-left:auto}
+.lytlc:not(#lytlc-x) .fld .gbar{margin:0;line-height:1.2;grid-template-columns:110px 1fr 92px;font-size:13px}
+.lytlc:not(#lytlc-x) .gbar .gname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lytlc:not(#lytlc-x) .gfocus .gname{display:flex}
+.lytlc:not(#lytlc-x) .gbar .gnum{font-size:12px}
+.lytlc:not(#lytlc-x) .gfmon{gap:1px;margin-top:6px}
+.lytlc:not(#lytlc-x) .gfmt{height:10px}
+.lytlc:not(#lytlc-x) .gfm{line-height:1.1}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

@@ -328,7 +328,12 @@ function placePick(anchor,p,cur,store){ store=store||'placeColor'; var old=PF.ro
     rn.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); var v=rn.value.trim(); if(v&&v!==p){ focusRename(p,v); pk.remove(); } } }; pk.appendChild(rn); }
   PLACEROWS.forEach(function(row){ var r=el('div','prow2'); row.forEach(function(k){ var b=el('button','pswatch'+(k===cur?' on':'')); b.style.backgroundImage=placeBg(k); b.title=placePal(k).n; b.setAttribute('aria-label',placePal(k).n);
     b.onclick=function(e){ e.stopPropagation(); S.set[store]=S.set[store]||{}; S.set[store][p]=k; save(); renderYear(); }; r.appendChild(b); }); pk.appendChild(r); });
+  if(store==='focusColor'){ var n=focusList().filter(function(f){ return f.eff===p; }).length, dl=el('button','pauto pdel','Delete');   /* delete a focus effort and its stretches (Nick, Nov 30) */
+    dl.onclick=function(e){ e.stopPropagation(); if(!dl.dataset.sure){ dl.dataset.sure=1; dl.textContent='Delete '+p+' and its '+n+(n===1?' stretch':' stretches')+'?'; return; }
+      S.focus=focusList().filter(function(f){ return f.eff!==p; }); ['focusColor','focusAuto'].forEach(function(k){ if(S.set[k])delete S.set[k][p]; }); if(S.set.focusOrder)S.set.focusOrder=S.set.focusOrder.filter(function(x){ return x!==p; });
+      pk.remove(); save(); renderYear(); toast('Deleted '+p); }; }
   if((S.set[store]||{})[p]){ var a=el('button','pauto','Automatic'); a.onclick=function(e){ e.stopPropagation(); delete S.set[store][p]; save(); renderYear(); }; pk.appendChild(a); }
+  if(dl){ var fr=el('div','pfoot'); if(a)fr.appendChild(a); fr.appendChild(dl); pk.appendChild(fr); }
   anchor.parentNode.appendChild(pk); pk.style.left=anchor.offsetLeft+'px'; pk.style.top=(anchor.offsetTop+anchor.offsetHeight+4)+'px'; }
 function effortMarks(){ if(!PF.advanced||S.set.view==='life'||S.set.view==='lived')return; var solo=S.set.effSolo, root=$('year'); root.classList.toggle('effsolo',!!solo);
   S.notes.forEach(function(n){ if(!n.effort||!n.effort.length)return;

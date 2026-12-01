@@ -298,6 +298,7 @@ var SYNC = {
       if (!ef) ef = app.metadataCache.getFirstLinkpathDest(eff, '');
       if (!ef) { if (!lines.length) { delete FSNAP[eff]; continue; } var npf = freePath(FOLDER + '/Efforts/' + clean(eff) + '.md'); await ensureFolder(npf); mine(npf); ef = await vault.create(npf, '---\nfocus:\n---\n'); }
       mine(ef.path); await fmgr.processFrontMatter(ef, function (fm) { if (lines.length) fm.focus = lines; else delete fm.focus; });
+      if (!lines.length && ef.path.indexOf(FOLDER + '/Efforts/') === 0) { var left = (await vault.read(ef)).replace(/^---\s*---\s*/, '').trim(); if (!left || /^---\s*\n---$/.test(left)) { mine(ef.path); await fmgr.trashFile(ef); } }   /* a note the calendar made, now empty, goes to the trash */
       if (lines.length) { FOCF[eff] = ef.path; FSNAP[eff] = ser; } else { delete FOCF[eff]; delete FSNAP[eff]; } }
     for (var tid of Object.keys(TFILE)) { if (tl[tid]) continue; var tff = vault.getAbstractFileByPath(TFILE[tid]); if (tff) { mine(tff.path); await fmgr.trashFile(tff); } delete TFILE[tid]; delete TSNAP[tid]; }
   }

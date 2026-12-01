@@ -594,3 +594,7 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .plegend .pli.lifting{opacity:.4}.plegend .pli.dropl{box-shadow:inset 3px 0 0 var(--accent)}.plegend .pli.dropr{box-shadow:inset -3px 0 0 var(--accent)}
 .gmonths{display:flex;flex-direction:column;margin-top:4px}.gmr{display:grid;grid-template-columns:30px 1fr;align-items:center}.gml{font-size:10px;font-weight:600;color:var(--muted);line-height:1}
 .gml2{display:flex;height:11px}.gml2 .gsr{display:block;min-width:0;height:100%}.gml2 .gsr.none{background:var(--hair)}.gml2 .gsr.gap{background:none}.gml2 .gsr[data-air]:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ppick .pfoot{display:flex;justify-content:space-between;align-self:stretch}.ppick .pdel{color:#c0392b;margin-left:auto}
+.fld .gbar{margin:0;line-height:1.2;grid-template-columns:110px 1fr 92px;font-size:13px}
+.gbar .gname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gfocus .gname{display:flex}.gbar .gnum{font-size:12px}
+.gfmon{gap:1px;margin-top:6px}.gfmt{height:10px}.gfm{line-height:1.1}

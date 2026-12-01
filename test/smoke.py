@@ -27,7 +27,7 @@ Object.keys(window.__files).forEach(function(p){ mkf(p,window.__files[p]); });
 var H={}; function on(n){ return function(ev,fn){ (H[n+':'+ev]=H[n+':'+ev]||[]).push(fn); return {}; }; }
 window.__fire=function(n,ev,a,b){ (H[n+':'+ev]||[]).forEach(function(f){f(a,b);}); };
 var vault={ getMarkdownFiles:function(){ return Object.values(F); }, getAbstractFileByPath:function(p){ return F[p]||(window.__dirs[p]?{path:p}:null); },
-  cachedRead:async function(f){ return f.text; }, create:async function(p,t){ if(F[p])throw new Error('exists '+p); __log.push('create '+p); return mkf(p,t); },
+  cachedRead:async function(f){ return f.text; }, read:async function(f){ return f.text; }, create:async function(p,t){ if(F[p])throw new Error('exists '+p); __log.push('create '+p); return mkf(p,t); },
   modify:async function(f,t){ __log.push('modify '+f.path); f.text=t; }, process:async function(f,fn){ __log.push('process '+f.path); f.text=fn(f.text); return f.text; },
   createFolder:async function(p){ window.__dirs[p]=1; }, on:on('vault') };
 window.__dirs={};
@@ -157,6 +157,9 @@ with sync_playwright() as p:
   pg.click('.plegend .pli:has-text("New Push")'); pg.wait_for_timeout(150); pg.fill('.ppick .prename','Big Push'); pg.keyboard.press('Enter'); settle()
   nf=pg.evaluate("Object.keys(window.__F).filter(function(p){return /Push/.test(p)})")
   check('renaming a focus effort renames the note the calendar made ('+str(nf)+')', nf==['Linear/Efforts/Big Push.md'])
+  pg.click('.plegend .pli:has-text("Big Push")'); pg.wait_for_timeout(150); pg.click('.ppick .pdel'); pg.click('.ppick .pdel'); settle()
+  nf=pg.evaluate("Object.keys(window.__F).filter(function(p){return /Push/.test(p)})")
+  check('deleting a focus effort clears it and trashes the empty note the calendar made ('+str(nf)+')', nf==[] and pg.locator('.plegend .pli:has-text("Big Push")').count()==0)
   pg.click('#placesBtn'); pg.wait_for_timeout(200)
   # the item panel draws properties, not raw Markdown
   pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.locator('.pop button', has_text='Expand').click(); pg.wait_for_timeout(300)
