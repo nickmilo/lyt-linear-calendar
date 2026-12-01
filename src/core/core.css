@@ -585,3 +585,7 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .fpop .frow{display:flex;align-items:center;gap:5px;margin:4px 0}.fpop .frow .fn{flex:1;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .fpop .fsw,.plegend .fsw{display:inline-block;width:12px;height:12px;flex:none}
 .ppick .prename{width:100%;box-sizing:border-box;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:4px 7px}
+.gfocus .gname{display:inline-flex;align-items:center;gap:4px}.gfocus .gfill{background-color:var(--ink)}
+.gfmon{display:flex;flex-direction:column;gap:3px;margin-top:10px}.gfm{display:grid;grid-template-columns:32px 1fr 40px;align-items:center;gap:8px;font-size:12px}
+.gfml{color:var(--muted);font-weight:600}.gfmt{display:flex;height:12px;background:var(--hair)}.gfmt span{display:block;height:100%}.gfm .gnum{text-align:right}
+.gfocus .fsw{display:inline-block;width:12px;height:12px;flex:none}

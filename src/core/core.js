@@ -294,6 +294,7 @@ function focusLegend(bar,old){ var keys=focusKeys(), seen={}; $('year').querySel
   var lg=el('div','plegend'); list.forEach(function(e){ var it=el('button','pli'); it.dataset.place=e; it.title='Click or right-click to choose a color for '+e; var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[e]); it.appendChild(sw); it.appendChild(document.createTextNode(e));
     var pick=function(ev){ ev.preventDefault(); ev.stopPropagation(); placePick(it,e,keys[e],'focusColor'); }; it.onclick=pick; it.oncontextmenu=pick; lg.appendChild(it); });
   if(!list.length)lg.appendChild(el('span','pli','Drag across days to mark where your focus went'));
+  else { var gl=el('button','plopen','Focus at a glance \u2192'); gl.onclick=function(e){ e.stopPropagation(); openGlance(Y); }; lg.appendChild(gl); }
   if(old)old.replaceWith(lg); else bar.appendChild(lg); }
 /* the legend sits in the categories bar, so it stays in sight; with scrolling months it names only the places in the months on screen */
 function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.contains('places'), old=bar.querySelector('.plegend');

@@ -635,6 +635,21 @@ function yearMenu(){
 }
 function pickReview(){ PF.pickNote(function(path){ S.set.review=S.set.review||{}; S.set.review[Y]=path; save(); toast('Review note for '+Y+' set'); }); }
 
+function focusGlance(y){ var tot={}, mon=[], any=0, ndays=0, keys=focusKeys(), d=new Date(y,0,1);
+  for(var m=0;m<12;m++)mon.push({});
+  while(d.getFullYear()===y){ var ds=iso(d), w=focusAt(ds); ndays++; if(w.length){ any++; w.forEach(function(x){ tot[x.f.eff]=(tot[x.f.eff]||0)+x.w; mon[d.getMonth()][x.f.eff]=(mon[d.getMonth()][x.f.eff]||0)+x.w; }); } d.setDate(d.getDate()+1); }
+  if(!any)return null; var sum=Object.keys(tot).reduce(function(a,k){ return a+tot[k]; },0), order=Object.keys(tot).sort(function(a,b){ return tot[b]-tot[a]; });
+  var f=el('div','fld gfocus'), l=el('div','l','Focus '), HELP='Days you marked as focus on an effort. A day shared between efforts counts by its shares, so the percentages are of all your focus days.';
+  var qb=el('button','qhelp','?'), qt=el('div','small qtext',HELP); qb.title=HELP; qb.setAttribute('aria-label','How this is worked out'); qt.hidden=true; qb.onclick=function(){ qt.hidden=!qt.hidden; }; l.appendChild(qb); f.appendChild(l); f.appendChild(qt);
+  f.appendChild(el('div','small num',any+' of '+ndays+' days had a focus ('+Math.round(any/ndays*100)+'%)'));
+  order.forEach(function(k){ var r=el('div','gbar'), nm=el('span','gname'), sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[k]); nm.appendChild(sw); nm.appendChild(document.createTextNode(' '+k)); r.appendChild(nm);
+    var t=el('span','gtrack'), fl=el('span','gfill'); fl.style.width=(tot[k]/sum*100).toFixed(1)+'%'; fl.style.backgroundImage=placeBar(keys[k]); t.appendChild(fl); r.appendChild(t);
+    var dd=Math.round(tot[k]*10)/10; r.appendChild(el('span','gnum num',dd+' d · '+Math.round(tot[k]/sum*100)+'%')); f.appendChild(r); });
+  /* month by month: each bar is the month's days, colored by where the focus went */
+  var mg=el('div','gfmon'); MNL.forEach(function(nm,i){ var r=el('div','gfm'), dim=new Date(y,i+1,0).getDate(); r.appendChild(el('span','gfml',nm.slice(0,3)));
+    var tr=el('span','gfmt'); Object.keys(mon[i]).sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); }).forEach(function(k){ var s=el('span'); s.style.width=(mon[i][k]/dim*100).toFixed(2)+'%'; s.style.backgroundImage=placeBar(keys[k]); s.title=nm+': '+k+' · '+Math.round(mon[i][k]*10)/10+' d'; tr.appendChild(s); });
+    r.appendChild(tr); var md=Object.keys(mon[i]).reduce(function(a,k){ return a+mon[i][k]; },0); r.appendChild(el('span','gnum num',md?Math.round(md/dim*100)+'%':'')); mg.appendChild(r); });
+  f.appendChild(mg); return f; }
 var GY=null;   /* the year the summary shows; ‹ › and the arrow keys step it */
 function openGlance(y){ GY=y||Y;
   closeSettings(); dropEmpty(); pickedId=null; panelMode='glance'; $('panel').dataset.mode='glance'; $('panel').scrollTop=0;
@@ -642,6 +657,8 @@ function openGlance(y){ GY=y||Y;
   var p=$('panel'); p.textContent='';
   var hd=el('div','ph'); var gp=el('button','gstep'), gn=el('button','gstep'); gp.innerHTML=chev('l'); gn.innerHTML=chev('r'); gp.title='Previous year (\u2190)'; gn.title='Next year (\u2192)'; gp.setAttribute('aria-label','Previous year'); gn.setAttribute('aria-label','Next year'); gp.onclick=function(){ openGlance(GY-1); }; gn.onclick=function(){ openGlance(GY+1); };
   var gt=el('div','gtitle'); gt.appendChild(gp); gt.appendChild(el('h2','',GY+' at a glance')); gt.appendChild(gn); hd.appendChild(gt); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePanel; hd.appendChild(x); p.appendChild(hd);
+  /* Focus (Nick, Nov 30): where your attention went this year, by effort, weighted by shares; and month by month */
+  var fsec=PF.advanced?focusGlance(GY):null; if(fsec&&hlMode()==='focus')p.appendChild(fsec);
   var days=whereDays(GY), n=days.length, tally={}, unknown=0;
   days.forEach(function(d){ if(d.place) tally[d.place]=(tally[d.place]||0)+1; else unknown++; });
   var w=el('div','fld'), wl=el('div','l','Where you were '), HELP='These are calculated from the location category, and if you use the travel category (i.e., showing your flights to and from different locations), that will also inform the analysis of where you were.';
@@ -652,7 +669,7 @@ function openGlance(y){ GY=y||Y;
   rows.forEach(function(k){ var c=k?tally[k]:unknown, r=el('div','gbar'+(k?'':' unknown'));
     var gnm=el('span','gname',k||'Not known'); if(k)airAttr(gnm,k); r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; t.appendChild(f); r.appendChild(t);
     r.appendChild(el('span','gnum num',c+' d · '+Math.round(c/n*100)+'%')); w.appendChild(r); });
-  p.appendChild(w);
+  p.appendChild(w); if(fsec&&!fsec.parentNode)p.appendChild(fsec);
   /* stretches: the same days, read as a list */
   var st=el('div','fld'); st.appendChild(el('div','l','Stretches')); var ul=el('div','gstr');
   var run=null; days.concat([{day:'',place:'\u0000'}]).forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; return; } if(run&&run.p){ var li=el('div','gst num'); var sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); }, nd=Math.round((Date.parse(run.to)-Date.parse(run.from))/864e5)+1;
