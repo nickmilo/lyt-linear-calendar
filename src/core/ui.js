@@ -419,6 +419,36 @@ var ghost=null;
 function someAt(x,y){ var e=document.elementFromPoint(x,y), so=e&&e.closest&&e.closest('.some'); return so&&so.dataset.ym?so.dataset.ym:null; }
 function markDrop(mo){ PF.root.querySelectorAll('.some.drop').forEach(function(x){x.classList.remove('drop')}); if(mo){ var so=PF.root.querySelector('.mrow:not(.h2) .some[data-ym="'+mo+'"]'); if(so)so.classList.add('drop'); } }
 function liftSeg(id){ PF.root.querySelectorAll('.seg[data-id="'+id+'"],.sch[data-id="'+id+'"]').forEach(function(x){x.classList.add('lifted')}); }
+/* a small floating card: one at a time; Esc, a click away or a choice closes it */
+function floatCard(cls,x,y){ if(repClose)repClose(); var p=el('div',cls); PF.layer.appendChild(p);
+  var away=function(e){ if(!p.contains(e.target)&&!(e.target.closest&&e.target.closest('#hlCaret')))done(); }, done=function(){ p.remove(); if(repClose===done)repClose=null; document.removeEventListener('pointerdown',away,true); };
+  repClose=done; setTimeout(function(){ document.addEventListener('pointerdown',away,true); },0);
+  p.place=function(){ p.style.left=Math.max(8,Math.min(x,innerWidth-p.offsetWidth-8))+'px'; p.style.top=Math.max(8,Math.min(y,innerHeight-p.offsetHeight-8))+'px'; }; p.done=done; return p; }
+function hlMenu(){ var cb=$('hlCaret'); if(cb.classList.contains('open')&&repClose){ repClose(); return; } var r=cb.getBoundingClientRect(), p=floatCard('hlmenu',r.left-40,r.bottom+6), d0=p.done; p.setAttribute('role','menu');
+  cb.classList.add('open'); p.done=function(){ cb.classList.remove('open'); d0(); }; repClose=p.done;
+  [['places','Places','where you were'],['focus','Focus','where your attention went']].forEach(function(o){ var b=el('button'); b.setAttribute('role','menuitemradio'); b.setAttribute('aria-checked',hlMode()===o[0]);
+    b.appendChild(el('span','ck',hlMode()===o[0]?'✓':'')); var sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 24 24'); sv.setAttribute('width','16'); sv.setAttribute('height','16'); sv.setAttribute('fill','none'); sv.setAttribute('stroke','currentColor'); sv.setAttribute('stroke-width','1.7'); sv.innerHTML=HLICON[o[0]]; b.appendChild(sv);
+    b.appendChild(document.createTextNode(o[1])); b.appendChild(el('span','sm',o[2]));
+    b.onclick=function(){ S.set.hl=o[0]; S.set.places=true; if(S.set.view==='life')setView('year'); save(); p.done(); renderYear(); }; p.appendChild(b); });
+  p.place(); }
+function shortRange(a,b){ var A=parse(a), B=parse(b||a), m=function(d){ return MNL[d.getMonth()].slice(0,3)+' '+d.getDate(); }; return a===(b||a)?m(A):m(A)+' – '+(A.getMonth()===B.getMonth()?B.getDate():m(B)); }
+function focusMode(){ return $('year').classList.contains('focusing'); }
+/* mark days as focus on an effort: the efforts you've used, or type one */
+function focusPick(a,b,x,y){ var p=floatCard('fpop',x-20,y+14); p.appendChild(el('div','rph','Focus on '+(a===b?nice(a):nice(a)+' – '+nice(b))));
+  var add=function(eff){ eff=(eff||'').trim(); if(!eff)return; var L=focusList(), f={eff:eff,from:a,to:b};
+    L.filter(function(o){ return o.eff===eff&&o.from<=addDays(b,1)&&addDays(o.to||o.from,1)>=a; }).forEach(function(o){ f.from=o.from<f.from?o.from:f.from; f.to=(o.to||o.from)>f.to?(o.to||o.from):f.to; if(o.share)f.share=o.share; L.splice(L.indexOf(o),1); });
+    L.push(f); save(); p.done(); renderYear(); toast('Focus: '+eff); };
+  var names={}; focusOrder().concat(effortsAll().map(function(e){ return e.name; })).forEach(function(n){ names[n]=1; });
+  var keys=focusKeys(), ch=el('div','fch'); Object.keys(names).forEach(function(n){ var bt=el('button'); if(keys[n]){ var sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[n]); bt.appendChild(sw); } bt.appendChild(document.createTextNode(n)); bt.onclick=function(){ add(n); }; ch.appendChild(bt); });
+  if(ch.children.length)p.appendChild(ch);
+  var inp=el('input'); inp.placeholder='or type an effort, then Enter'; inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); add(inp.value); } }; p.appendChild(inp); p.place(); inp.focus(); }
+/* right-click a focused day: the efforts on it, their shares when they overlap, and remove */
+function focusDayMenu(ds,x,y){ var w=focusAt(ds); if(!w.length){ focusPick(ds,ds,x,y); return; } var keys=focusKeys(), p=floatCard('fpop',x,y); p.appendChild(el('div','rph',nice(ds)));
+  w.forEach(function(o){ var f=o.f, r=el('div','frow'), nm=el('span','fn'), sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[f.eff]); nm.appendChild(sw); nm.appendChild(document.createTextNode(f.eff+' · '+shortRange(f.from,f.to))); r.appendChild(nm);
+    var rm=el('button','','Remove'); rm.title='Remove this stretch of focus'; rm.onclick=function(){ focusList().splice(focusList().indexOf(f),1); save(); p.done(); renderYear(); }; r.appendChild(rm); p.appendChild(r);
+    if(w.length>1){ var sr=el('div','frow'); sr.appendChild(el('span','fn sm','Share of the days it overlaps'));
+      [25,50,75].forEach(function(v){ var b=el('button',f.share===v?'on':'',v+'%'); b.onclick=function(){ f.share=f.share===v?undefined:v; if(!f.share)delete f.share; save(); p.done(); renderYear(); }; sr.appendChild(b); }); p.appendChild(sr); } });
+  var more=el('div','frow'), ad=el('button','','+ Another effort on this day'); ad.onclick=function(){ p.done(); focusPick(ds,ds,x,y); }; more.appendChild(ad); p.appendChild(more); p.place(); }
 var repClose=null;   /* Esc closes the repeat question (escKey runs first) */
 function repAsk(n,rd,k,to,x,y){ var old=PF.root.querySelector('.reppop'); if(old)old.remove();
   var p=el('div','reppop'), yr=+rd.slice(0,4); p.setAttribute('role','dialog'); p.appendChild(el('div','rph','Move a repeating occasion'));
@@ -1259,6 +1289,7 @@ ON(window,'pointerup',function(ev){
   if(D.kind==='new'){
     if(D.closing&&!D.moved){ closePanel(); return; }
     var a=D.a<D.b?D.a:D.b, b=D.a<D.b?D.b:D.a;
+    if(focusMode()&&D.moved&&a!==b){ focusPick(a,b,ev.clientX,ev.clientY); return; }   /* with Focus showing, a drag marks focus; a click still adds an item */
     newNote(a===b?{start:a}:{start:a,end:b});
     return;
   }
@@ -1301,6 +1332,7 @@ ON(document,'pointerdown',function(e){ var mc=PF.root.querySelector('.mcal'); if
 ON(document,'contextmenu',function(e){
   var it=e.target.closest('#year .seg:not(.ghost),#year .sch:not(.ghost),.cellmark .mk');
   if(it){ var ni=find(it.dataset.id); if(ni){ e.preventDefault(); itemPop(ni,e.clientX,e.clientY,false,it.getBoundingClientRect()); return; } }
+  if(focusMode()&&e.target.closest('#year .mrow')&&!e.target.closest('.mname,.some')){ var fd=dateAt(e.clientX,e.clientY); if(fd){ e.preventDefault(); focusDayMenu(fd,e.clientX,e.clientY); return; } }
   var t=e.target.closest('[data-cat]'); if(!t)return;
   var c=cat(t.dataset.cat); if(!c)return;
   e.preventDefault(); catPop(c,e.clientX,e.clientY);
@@ -1375,6 +1407,7 @@ $('settingsBtn').onclick=function(){ if($('setdd').classList.contains('open'))cl
 
 ON(window,'resize',relayout);
 $('printBtn').onclick=function(e){ e.stopPropagation(); openPrint(); };
+$('hlCaret').onclick=function(e){ e.stopPropagation(); hlMenu(); };
 $('placesBtn').onclick=function(){ S.set.places=!S.set.places; if(S.set.view==='life')setView('year'); save(); renderYear(); };
 lifeSync();
 $('lifeBtn').onclick=function(){ setView(S.set.view==='life'?'year':'life'); };

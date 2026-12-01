@@ -572,3 +572,15 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .expsec{border-top:0;padding-top:2px;margin-top:10px}.expsec .advhd{font-size:13px;font-weight:700}.expsec .chk{margin-left:22px}
 .airtip .tipmk{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
 .reppop{position:fixed;z-index:85;background:var(--bg);border:1px solid var(--edge);padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:13px}.reppop .rph{font-weight:700;margin-bottom:8px;color:var(--title)}.reppop .rpb{display:flex;gap:6px}.reppop button{border:1px solid var(--edge);background:var(--bg);color:var(--ink);padding:4px 10px;font:inherit;font-weight:600;cursor:pointer}.reppop button.primary{background:var(--ink);color:var(--bg)}
+#hlCaret{border:0;background:none;color:var(--ink);width:18px;height:34px;opacity:.6;margin:0 8px 0 -14px}
+#hlCaret:hover,#hlCaret.open{background:var(--band);opacity:1}
+.hlmenu{position:fixed;z-index:85;background:var(--bg);border:1px solid var(--edge);padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.18);display:flex;flex-direction:column;min-width:200px}
+.hlmenu button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:6px 8px;text-align:left;cursor:pointer}
+.hlmenu button:hover{background:var(--band)}.hlmenu button .ck{width:14px;flex:none}.hlmenu .sm{font-weight:400;color:var(--muted);font-size:12px}
+.fpop{position:fixed;z-index:85;background:var(--bg);border:1px solid var(--edge);padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:13px;max-width:360px}
+.fpop .rph{font-weight:700;margin-bottom:8px;color:var(--title)}.fpop .fch{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.fpop .fch button,.fpop .frow button{border:1px solid var(--edge);background:var(--bg);color:var(--ink);padding:3px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.fpop .fch button:hover,.fpop .frow button:hover{background:var(--band)}.fpop .frow button.on{background:var(--ink);color:var(--bg)}
+.fpop input{width:100%;box-sizing:border-box;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;padding:5px 8px}
+.fpop .frow{display:flex;align-items:center;gap:5px;margin:4px 0}.fpop .frow .fn{flex:1;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.fpop .fsw,.plegend .fsw{display:inline-block;width:12px;height:12px;flex:none}

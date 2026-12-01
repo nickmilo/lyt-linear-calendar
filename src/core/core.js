@@ -247,13 +247,49 @@ function placeDays(){ var ys={}; PF.root.querySelectorAll('#year .day[data-date]
   var map={}, i=0; while(i<all.length){ var j=i; while(j+1<all.length&&all[j+1].place===all[i].place)j++;
     for(var k=i;k<=j;k++)map[all[k].day]={place:all[k].place,len:j-i+1}; i=j+1; }
   return map; }
-function placeColors(){ var root=$('year'), on=!!PF.advanced&&!!S.set.places&&S.set.view!=='life'&&S.set.view!=='lived', btn=$('placesBtn');
-  var has=!!PF.advanced&&whereEvents().length>0; if(btn){ btn.hidden=!has; btn.classList.toggle('on',on&&has); btn.setAttribute('aria-pressed',on&&has); }
-  root.classList.toggle('places',on&&has); placeLegend.k=null;
+/* Threads (Nick, Nov 30; first called the highlighter): one button turns it on and off; the arrow beside it picks the thread, Places or Focus. The button is a spool */
+var SPOOL='<path d="M6 3h12M6 21h12"/><rect x="7.5" y="5" width="9" height="14" rx="1"/><path d="M7.5 10l9-3M7.5 14l9-3M7.5 18l9-3"/><path d="M16.5 15c3 .5 4.5 2.5 3 5"/>';
+var HLICON={places:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  focus:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'};
+function hlMode(){ return S.set.hl==='focus'?'focus':'places'; }
+function placeColors(){ var root=$('year'), mode=hlMode(), vis=!!PF.advanced&&S.set.view!=='life'&&S.set.view!=='lived', btn=$('placesBtn'), car=$('hlCaret');
+  var has=!!PF.advanced&&(mode==='focus'||whereEvents().length>0), on=vis&&!!S.set.places&&has;
+  if(btn){ btn.hidden=!PF.advanced; btn.classList.toggle('on',on); btn.setAttribute('aria-pressed',on); var nm=mode==='focus'?'Focus':'Places';
+    if(!btn.dataset.spool){ btn.dataset.spool=1; btn.querySelector('svg').innerHTML=SPOOL; }
+    btn.title='Threads · '+nm+(mode==='focus'?': color the days by where your attention went (drag across days to mark them)':': color each day by where you were'); btn.setAttribute('aria-label','Threads: '+nm); }
+  if(car)car.hidden=!PF.advanced;
+  root.classList.toggle('focusing',on&&mode==='focus'); if(on&&mode==='focus'){ root.classList.remove('places'); placeLegend.k=null; focusPaint(); placeLegend(); return; }
+  root.classList.toggle('places',on); placeLegend.k=null;
   if(!on||!has){ placeLegend(); return; } var order=placeOrder(), keys=placeKeys(order), map=placeDays();
   root.querySelectorAll('.day[data-date]').forEach(function(c){ var w=map[c.dataset.date]; if(!w||!w.place)return; var k=keys[w.place];
     c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=(S.set.weekends&&c.classList.contains('we')?'linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent),color-mix(in srgb,var(--ink) 9%,transparent)),':'')+placeBg(k,S.set.placeTint||45); c.classList.add('placed'); c.dataset.place=w.place; c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; });
   placeLegend(); }
+/* ---------- Focus (Nick, Nov 30): where your intense attention went, painted day by day for an effort; a layer of its own, never events.
+   Stretches live on the effort's own note as a focus property, one line each: 2026-04-10 → 2026-04-17, with · 60% when shared */
+function focusList(){ return S.focus=S.focus||[]; }
+function focusAt(ds){ var on=focusList().filter(function(f){ return f.from<=ds&&ds<=(f.to||f.from); }); if(!on.length)return [];
+  var known=0, unk=0; on.forEach(function(f){ if(f.share>0)known+=f.share; else unk++; }); var rest=unk?Math.max(0,100-known)/unk:0;
+  var w=on.map(function(f){ return {f:f,w:f.share>0?f.share:(rest||100/on.length)}; }), sum=w.reduce(function(a,x){return a+x.w;},0)||1; w.forEach(function(x){ x.w=x.w/sum; }); return w; }
+function focusOrder(){ var c={}; focusList().forEach(function(f){ c[f.eff]=(c[f.eff]||0)+diff(f.from,f.to||f.from)+1; }); return Object.keys(c).sort(function(a,b){ return c[b]-c[a]||a.localeCompare(b); }); }
+function focusKeys(){ var fc=S.set.focusColor||{}, used={}, out={}, pool=['sv','sg','ss','sp','sn','so','st','sr'].concat(PLACEGRADS), k=0, order=focusOrder();
+  order.forEach(function(e){ if(PLACEPAL[fc[e]]||GRAD[fc[e]]){ out[e]=fc[e]; used[fc[e]]=1; } });
+  order.forEach(function(e){ if(out[e])return; while(k<pool.length&&used[pool[k]])k++; out[e]=pool[k%pool.length]||'dk'; used[out[e]]=1; k++; }); return out; }
+function focusLine(f){ return f.from+(f.to&&f.to!==f.from?' → '+f.to:'')+(f.share>0?' · '+f.share+'%':''); }
+function focusParse(eff,v){ return (Array.isArray(v)?v:[v]).map(function(x){ var m=String(x||'').trim().match(/^(\d{4}-\d{2}-\d{2})(?:\s*(?:→|->|–|—|-|to)\s*(\d{4}-\d{2}-\d{2}))?(?:\s*[·|,]?\s*(\d{1,3})\s*%)?$/);
+  if(!m)return null; var a=m[1], b=m[2]||m[1]; if(b<a){ var t=a; a=b; b=t; } var f={eff:eff,from:a,to:b}; if(m[3]&&+m[3]>0&&+m[3]<100)f.share=+m[3]; return f; }).filter(Boolean); }
+function focusPaint(){ var keys=focusKeys(), tint=S.set.placeTint||45, col=function(k){ return 'color-mix(in srgb,'+placePal(k).c[0]+' '+tint+'%,var(--bg))'; };
+  $('year').querySelectorAll('.day[data-date]').forEach(function(c){ var w=focusAt(c.dataset.date); if(!w.length)return;
+    var we=S.set.weekends&&c.classList.contains('we')?'linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent),color-mix(in srgb,var(--ink) 9%,transparent)),':'', bg;
+    if(w.length===1)bg=placeBg(keys[w[0].f.eff],tint); else { var at=0, st=[]; w.forEach(function(x){ var cc=col(keys[x.f.eff]); st.push(cc+' '+Math.round(at*100)+'%'); at+=x.w; st.push(cc+' '+Math.round(at*100)+'%'); }); bg='linear-gradient(180deg,'+st.join(',')+')'; }
+    c.style.backgroundImage=we+bg; c.classList.add('placed','focused'); c.dataset.focus=w.map(function(x){ return x.f.eff; }).join(' + ');
+    c.title=nice(c.dataset.date)+' · '+w.map(function(x){ return x.f.eff+(w.length>1?' '+Math.round(x.w*100)+'%':''); }).join(' + '); }); }
+function focusLegend(bar,old){ var keys=focusKeys(), seen={}; $('year').querySelectorAll('.day.focused').forEach(function(c){ focusAt(c.dataset.date).forEach(function(x){ seen[x.f.eff]=1; }); });
+  var list=focusOrder().filter(function(e){ return seen[e]; }), k='F|'+list.map(function(e){ return e+'='+keys[e]; }).join('|');
+  if(old&&placeLegend.k===k)return; placeLegend.k=k;
+  var lg=el('div','plegend'); list.forEach(function(e){ var it=el('button','pli'); it.dataset.place=e; it.title='Click or right-click to choose a color for '+e; var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[e]); it.appendChild(sw); it.appendChild(document.createTextNode(e));
+    var pick=function(ev){ ev.preventDefault(); ev.stopPropagation(); placePick(it,e,keys[e],'focusColor'); }; it.onclick=pick; it.oncontextmenu=pick; lg.appendChild(it); });
+  if(!list.length)lg.appendChild(el('span','pli','Drag across days to mark where your focus went'));
+  if(old)old.replaceWith(lg); else bar.appendChild(lg); }
 /* the legend sits in the categories bar, so it stays in sight; with scrolling months it names only the places in the months on screen */
 function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.contains('places'), old=bar.querySelector('.plegend');
   /* in Where you've lived the same legend stays, and the link in the same spot leads back (Nick, Nov 30: back and forth without moving the mouse) */
@@ -261,6 +297,7 @@ function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.con
     L.forEach(function(p){ var it=airAttr(el('span','pli'),p), sw=el('span','psw'); sw.style.backgroundImage=placeBg(ks[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p)); lg0.appendChild(it); });
     var bk=el('button','plopen','\u2190 Back to the calendar'); bk.onclick=function(e){ e.stopPropagation(); setView('year'); }; lg0.appendChild(bk);
     if(old)old.replaceWith(lg0); else bar.appendChild(lg0); placeLegend.k=null; return; }
+  if(root.classList.contains('focusing')){ focusLegend(bar,old); return; }
   if(!on){ if(old)old.remove(); placeLegend.k=null; return; }
   var seen={}, top=bar.getBoundingClientRect().bottom, vh=PF.vh();
   root.querySelectorAll('.mrow').forEach(function(r){ if(S.set.scroll){ var b=r.getBoundingClientRect(); if(b.bottom<top||b.top>vh+(PF.scroller===window?0:PF.scroller.getBoundingClientRect().top))return; }
@@ -272,11 +309,11 @@ function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.con
     it.onclick=it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); placePick(it,p,keys[p]); }; lg.appendChild(it); });
   var ay=el('button','plopen','Across the years \u2192'); ay.onclick=function(e){ e.stopPropagation(); openPlacesLife(); }; lg.appendChild(ay);
   if(old)old.replaceWith(lg); else bar.appendChild(lg); }
-function placePick(anchor,p,cur){ var old=PF.root.querySelector('.ppick'); if(old){ var same=old.dataset.place===p; old.remove(); if(same)return; }
+function placePick(anchor,p,cur,store){ store=store||'placeColor'; var old=PF.root.querySelector('.ppick'); if(old){ var same=old.dataset.place===p; old.remove(); if(same)return; }
   var pk=el('div','ppick'); pk.dataset.place=p; pk.setAttribute('role','group'); pk.setAttribute('aria-label','Color for '+p);
   PLACEROWS.forEach(function(row){ var r=el('div','prow2'); row.forEach(function(k){ var b=el('button','pswatch'+(k===cur?' on':'')); b.style.backgroundImage=placeBg(k); b.title=placePal(k).n; b.setAttribute('aria-label',placePal(k).n);
-    b.onclick=function(e){ e.stopPropagation(); S.set.placeColor=S.set.placeColor||{}; S.set.placeColor[p]=k; save(); renderYear(); }; r.appendChild(b); }); pk.appendChild(r); });
-  if((S.set.placeColor||{})[p]){ var a=el('button','pauto','Automatic'); a.onclick=function(e){ e.stopPropagation(); delete S.set.placeColor[p]; save(); renderYear(); }; pk.appendChild(a); }
+    b.onclick=function(e){ e.stopPropagation(); S.set[store]=S.set[store]||{}; S.set[store][p]=k; save(); renderYear(); }; r.appendChild(b); }); pk.appendChild(r); });
+  if((S.set[store]||{})[p]){ var a=el('button','pauto','Automatic'); a.onclick=function(e){ e.stopPropagation(); delete S.set[store][p]; save(); renderYear(); }; pk.appendChild(a); }
   anchor.parentNode.appendChild(pk); pk.style.left=anchor.offsetLeft+'px'; pk.style.top=(anchor.offsetTop+anchor.offsetHeight+4)+'px'; }
 function effortMarks(){ if(!PF.advanced||S.set.view==='life'||S.set.view==='lived')return; var solo=S.set.effSolo, root=$('year'); root.classList.toggle('effsolo',!!solo);
   S.notes.forEach(function(n){ if(!n.effort||!n.effort.length)return;

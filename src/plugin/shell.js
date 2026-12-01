@@ -102,7 +102,7 @@ function save() {
 }
 
 /* ---------- the vault ---------- */
-var FILE = {}, PATHID = {}, SNAP = {}, SECS = {}, YSNAP = {}, TFILE = {}, TSNAP = {}, WROTE = {};
+var FILE = {}, PATHID = {}, SNAP = {}, SECS = {}, YSNAP = {}, TFILE = {}, TSNAP = {}, WROTE = {}, FOCF = {}, FSNAP = {};   /* Focus: effort -> its note, and what was last written there */
 function snapNote(n) { return JSON.stringify([n.title || '', n.start || '', n.end || '', n.month || '', n.category || '', !!n.hide, n.plan || '', n.reflection || '', (n.effort || []).join('\u0001'), (n.landmark ? 'l' : '') + (n.milestone ? 'm' : '') + (n.occasion ? (n.once ? 'O' : 'o') + (n.skip || []).join(',') : '')]); }
 function snapYear(y) { var v = S.years[y] || {}; return JSON.stringify([v.intentions || '', v.reflection || '']); }
 function inFolder(p) { return p.indexOf(FOLDER + '/') === 0; }
@@ -155,14 +155,18 @@ async function readCatsNote(app) {
 }
 async function readVault(app) {
   await readCatsNote(app);
-  var notes = [], years = {}, trends = [], file = {}, pathid = {}, snap = {}, secs = {}, ysnap = {}, tfile = {}, tsnap = {};
+  var notes = [], years = {}, trends = [], file = {}, pathid = {}, snap = {}, secs = {}, ysnap = {}, tfile = {}, tsnap = {}, focus = [], focf = {}, fsnap = {};
   var oldT = {}; Object.keys(TFILE).forEach(function (id) { oldT[TFILE[id]] = id; });
   var list = app.vault.getMarkdownFiles().filter(function (f) {
     var fm = (app.metadataCache.getFileCache(f) || {}).frontmatter;
-    return hasDates(fm) || (inFolder(f.path) && (/^\d{4} Linear(?: Calendar)?$/.test(f.basename) || (/\/Trends\//.test('/' + f.path.slice(FOLDER.length)) && fm && fm.stretches)));
+    return hasDates(fm) || (fm && fm.focus != null) || (inFolder(f.path) && (/^\d{4} Linear(?: Calendar)?$/.test(f.basename) || (/\/Trends\//.test('/' + f.path.slice(FOLDER.length)) && fm && fm.stretches)));
   });
   for (var i = 0; i < list.length; i++) {
     var f = list[i], text;
+    var ffm = (app.metadataCache.getFileCache(f) || {}).frontmatter;
+    if (ffm && ffm.focus != null) {   /* an effort's note: its focus stretches (Nov 30) */
+      var fl = focusParse(f.basename, ffm.focus); focus = focus.concat(fl); focf[f.basename] = f.path; fsnap[f.basename] = JSON.stringify(fl.map(focusLine));
+      if (!hasDates(ffm)) continue; }
     try { text = await app.vault.cachedRead(f); } catch (e) { continue; }
     var r = parseMd(inFolder(f.path) ? f.path.slice(FOLDER.length + 1) : f.path, text); if (!r) continue;
     if (r.year) { if (!inFolder(f.path)) continue; years[r.year] = { intentions: r.intentions, reflection: r.reflection }; ysnap[r.year] = JSON.stringify([r.intentions || '', r.reflection || '']); continue; }
@@ -174,7 +178,7 @@ async function readVault(app) {
     r.id = PATHID[f.path] || r.id; notes.push(r);
     file[r.id] = f.path; pathid[f.path] = r.id; snap[r.id] = snapNote(r); secs[r.id] = /^##\s+(Plan|Reflection)\s*$/mi.test(text);
   }
-  S.notes = notes; S.years = years; S.trends = trends;
+  S.notes = notes; S.years = years; S.trends = trends; S.focus = focus; FOCF = focf; FSNAP = fsnap;
   FILE = file; PATHID = pathid; SNAP = snap; SECS = secs; YSNAP = ysnap; TFILE = tfile;
   TSNAP = {}; trendFiles().forEach(function (x) { TSNAP[x.id] = x.text; });
 }
@@ -284,6 +288,17 @@ var SYNC = {
       mine(tf.path);
       if (cur) await vault.modify(cur, tf.text); else { var ex = vault.getAbstractFileByPath(tf.path); if (ex) await vault.modify(ex, tf.text); else { await ensureFolder(tf.path); await vault.create(tf.path, tf.text); } }
       TFILE[tf.id] = tf.path; TSNAP[tf.id] = tf.text; }
+    /* Focus: each effort's stretches go on the effort's own note as a focus property; a note is made in Efforts/ only when none exists */
+    var fg = {}; (S.focus || []).forEach(function (x) { (fg[x.eff] = fg[x.eff] || []).push(x); });
+    var effs = Object.keys(fg).concat(Object.keys(FSNAP).filter(function (k) { return !fg[k]; }));
+    for (var eff of effs) {
+      var lines = (fg[eff] || []).slice().sort(function (a, b) { return a.from < b.from ? -1 : 1; }).map(focusLine), ser = JSON.stringify(lines);
+      if (FSNAP[eff] === ser) continue;
+      var ef = FOCF[eff] && vault.getAbstractFileByPath(FOCF[eff]);
+      if (!ef) ef = app.metadataCache.getFirstLinkpathDest(eff, '');
+      if (!ef) { if (!lines.length) { delete FSNAP[eff]; continue; } var npf = freePath(FOLDER + '/Efforts/' + clean(eff) + '.md'); await ensureFolder(npf); mine(npf); ef = await vault.create(npf, '---\nfocus:\n---\n'); }
+      mine(ef.path); await fmgr.processFrontMatter(ef, function (fm) { if (lines.length) fm.focus = lines; else delete fm.focus; });
+      if (lines.length) { FOCF[eff] = ef.path; FSNAP[eff] = ser; } else { delete FOCF[eff]; delete FSNAP[eff]; } }
     for (var tid of Object.keys(TFILE)) { if (tl[tid]) continue; var tff = vault.getAbstractFileByPath(TFILE[tid]); if (tff) { mine(tff.path); await fmgr.trashFile(tff); } delete TFILE[tid]; delete TSNAP[tid]; }
   }
 };

@@ -13,6 +13,7 @@ FILES={
  'Linear/Sometime/2027-06 Paint the porch.md':'---\nmonth: 2027-06\ncategory: Family\n---\nJust some words.\n',
  'Atlas/Some idea.md':'---\nup: "[[Home]]"\n---\nNo dates here.\n',
  'Linear/2027 Linear.md':'---\nyear: 2027\n---\n\n## Intentions\nWrite the book.\n\n## Reflection\n',
+ 'Efforts/LYT Book.md':'---\nfocus:\n  - "2027-02-01 → 2027-02-05"\n---\nThe book.\n',
  'Linear/Trends/Work/LYT.md':'---\ncategory: Work\ncolor: "#5b2e91"\nstretches:\n  - "2027-01 → 2027-06 · 60%"\n---\n',
 }
 STUB=r"""
@@ -34,7 +35,7 @@ var fileManager={ processFrontMatter:async function(f,fn){ __log.push('fm '+f.pa
   renameFile:async function(f,to){ __log.push('rename '+f.path+' -> '+to); var was=f.path; delete F[was]; f.path=to; f.name=to.split('/').pop(); f.basename=f.name.replace(/\.md$/,''); F[to]=f; window.__fire('vault','rename',f,was); },
   trashFile:async function(f){ __log.push('trash '+f.path); delete F[f.path]; } };
 var VIEWREF={v:null};
-var app={vault:vault,fileManager:fileManager, metadataCache:{getFileCache:function(f){ return {frontmatter:fmOf(f.text)}; },on:on('meta')},
+var app={vault:vault,fileManager:fileManager, metadataCache:{getFileCache:function(f){ return {frontmatter:fmOf(f.text)}; },getFirstLinkpathDest:function(n){ return Object.values(F).filter(function(f){ return f.basename===n; })[0]||null; },on:on('meta')},
   workspace:{get rootSplit(){ if(!window.__edOn)return null; function Split(){ this.containerEl=document.createElement('div'); this.containerEl.className='workspace-split'; } return window.__RS||(window.__RS=new Split()); },
     createLeafInParent:function(sp){ var l=document.createElement('div'); l.className='workspace-leaf'; sp.containerEl.appendChild(l); return {openFile:async function(f){ var e=document.createElement('div'); e.className='fake-editor'; e.contentEditable='true'; e.textContent=f.text; l.appendChild(e); window.__edFile=f.path; }, detach:function(){ l.remove(); window.__edFile=null; }}; },
     getLeavesOfType:function(){return [];},getActiveViewOfType:function(){ return window.__inactive?null:VIEWREF.v; },getLeaf:function(){return {setViewState:async function(){},openFile:function(f){window.__opened=f.path;}};},revealLeaf:function(){},on:on('ws')}};
@@ -138,6 +139,17 @@ with sync_playwright() as p:
   r1=rn('Ski trip','Ski weekend')
   check('a rename made while typing reaches the file ('+str(r1)+')', len(r1)==1)
   rn('Ski weekend','Ski trip')
+  # Focus (Nov 30): read from the effort's note, painted, and a new stretch is written back to it
+  pg.click('#hlCaret'); pg.wait_for_timeout(150); pg.click('.hlmenu button:has-text("Focus")'); pg.wait_for_timeout(300)
+  check('focus stretches read from the effort note paint their days', pg.locator('.day.focused').count()==5)
+  def fdrag(d1,d2):
+    a=pg.locator('.day[data-date="%s"]'%d1).bounding_box(); z=pg.locator('.day[data-date="%s"]'%d2).bounding_box()
+    pg.mouse.move(a['x']+5,a['y']+5); pg.mouse.down(); pg.mouse.move(z['x']+5,z['y']+5,steps=6); pg.mouse.up(); pg.wait_for_timeout(250)
+  fdrag('2027-03-02','2027-03-03'); pg.click('.fpop .fch button:has-text("LYT Book")'); settle()
+  fdrag('2027-03-10','2027-03-11'); pg.fill('.fpop input','New Push'); pg.keyboard.press('Enter'); settle()
+  tx=pg.evaluate("window.__F['Efforts/LYT Book.md'].text"); nf=pg.evaluate("Object.keys(window.__F).filter(function(p){return /New Push/.test(p)})")
+  check('focus is written to the effort note and a new effort gets a note ('+repr(tx[:90])+' '+str(nf)+')', '2027-03-02 → 2027-03-03' in tx and 'The book.' in tx and len(nf)==1)
+  pg.click('#placesBtn'); pg.wait_for_timeout(200)
   # the item panel draws properties, not raw Markdown
   pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.locator('.pop button', has_text='Expand').click(); pg.wait_for_timeout(300)
   pk=pg.locator('aside .props .pk').all_text_contents()
