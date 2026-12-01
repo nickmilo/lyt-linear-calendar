@@ -36,7 +36,7 @@ function cat(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return S.c
 var KINDS={landmark:{shape:'peak',name:'Landmark'},milestone:{shape:'spark',name:'Milestone'},occasion:{shape:'gift',name:'Occasion'}};
 function dayKind(n){ if(!n.start||(n.end&&n.end!==n.start))return null; for(var k in KINDS)if(n[k])return k; return null; }
 /* occasions repeat every year after their first, unless set to once (Nov 30); Feb 29 falls on Feb 28 */
-function yearly(n,y){ if(!n.occasion||n.once||dayKind(n)!=='occasion'||+n.start.slice(0,4)>=y)return null; var md=n.start.slice(5); if(md==='02-29'&&new Date(y,1,29).getMonth()!==1)md='02-28'; return y+'-'+md; }
+function yearly(n,y){ if(!n.occasion||n.once||dayKind(n)!=='occasion'||+n.start.slice(0,4)>=y||(n.skip||[]).indexOf(y)>=0)return null; var md=n.start.slice(5); if(md==='02-29'&&new Date(y,1,29).getMonth()!==1)md='02-28'; return y+'-'+md; }
 function markOf(n){var c=cat(n.category), m=c?c.mark:'none'; var kd=dayKind(n); if(kd){ var k=mcol(m.split(' ').pop()); return KINDS[kd].shape+' '+(MKG[k]?k:'g'); } return m}   /* a landmark day draws as a peak in its category's gradient (Nov 30) */
 /* marks are inline SVG (Obsidian's lint rules out clip-path): shape from the first token, gradient from the last */
 var MKG={v:[['#6c2f90',0],['#13b6e3',1]],m:[['#ed3982',0],['#ffcf34',1]],g:[['#03ae4b',0],['#7cd2f6',1]],p:[['#7a3a9e',0],['#a57be3',1]],y:[['#ffcf34',0],['#ffcf34',.45],['#9a5c73',1]],cy:[['#13b6e3',0],['#13b6e3',.45],['#c64e98',1]],pk:[['#ed3982',0],['#ed3982',.45],['#3a9ad3',1]],
@@ -329,7 +329,7 @@ function renderYear0(){
     L.segs.forEach(function(s){
       var b=el('button','seg'+(s.rep?' rep':'')+(s.one?' one':'')+(s.head?' head':' cont')+(s.tail?' tail':'')+(s.ghost?' ghost':'')+(s.n.id===pickedId?' picked':''));if(s.ghost){b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
       b.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);b.style.gridRow=(s.lane+2);
-      b.dataset.id=s.n.id;
+      b.dataset.id=s.n.id; if(s.rep)b.dataset.rep=s.rep;
       if(S.set.past&&(s.n.end||s.n.start)<TODAY&&!(drag&&drag.id===s.n.id))b.classList.add('old');
       var m2=markOf(s.n);
       if(S.set.lineColor){ var lg=GRAD[mcol(m2.split(' ').pop())]; if(lg)b.style.setProperty('--lc','linear-gradient(90deg,'+lg[0]+','+lg[1]+')'); }   /* the line takes its ends' colors (Nov 30) */
@@ -598,7 +598,7 @@ function parseMd(name,text){
   var n={id:uid(),title:title,category:cid,plan:plan||'',reflection:refl||''};
   if(String(fh).toLowerCase()==='true')n.hide=true;
   /* one property, kind: landmark, milestone or occasion (Nick, Nov 30: not three properties); an old landmark: true still reads */
-  var fk=String(fm.kind||'').toLowerCase().trim(); if(KINDS[fk])n[fk]=true; if(fk==='occasion'&&String(fm.yearly).toLowerCase()==='false')n.once=true; else if(String(fm.landmark).toLowerCase()==='true')n.landmark=true;
+  var fk=String(fm.kind||'').toLowerCase().trim(); if(KINDS[fk])n[fk]=true; if(fk==='occasion'&&String(fm.yearly).toLowerCase()==='false')n.once=true; if(fk==='occasion'&&fm.skip!=null){ var sk=(Array.isArray(fm.skip)?fm.skip:[fm.skip]).map(Number).filter(function(x){return x>1000;}); if(sk.length)n.skip=sk; } else if(String(fm.landmark).toLowerCase()==='true')n.landmark=true;
   /* efforts (Nov 30): effort is a list of links (or plain names) on the note; a link needn't have a note behind it */
   var fef=fm[pkey('effort')]!=null?fm[pkey('effort')]:fm.effort;
   if(fef!=null&&fef!==''){ var efl=(Array.isArray(fef)?fef:[fef]).map(function(x){ return String(x).replace(/^\[\[([^\]|]*)(\|[^\]]*)?\]\]$/,'$1').trim(); }).filter(Boolean); if(efl.length)n.effort=efl; }

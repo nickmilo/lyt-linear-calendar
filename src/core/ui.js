@@ -419,6 +419,17 @@ var ghost=null;
 function someAt(x,y){ var e=document.elementFromPoint(x,y), so=e&&e.closest&&e.closest('.some'); return so&&so.dataset.ym?so.dataset.ym:null; }
 function markDrop(mo){ PF.root.querySelectorAll('.some.drop').forEach(function(x){x.classList.remove('drop')}); if(mo){ var so=PF.root.querySelector('.mrow:not(.h2) .some[data-ym="'+mo+'"]'); if(so)so.classList.add('drop'); } }
 function liftSeg(id){ PF.root.querySelectorAll('.seg[data-id="'+id+'"],.sch[data-id="'+id+'"]').forEach(function(x){x.classList.add('lifted')}); }
+var repClose=null;   /* Esc closes the repeat question (escKey runs first) */
+function repAsk(n,rd,k,to,x,y){ var old=PF.root.querySelector('.reppop'); if(old)old.remove();
+  var p=el('div','reppop'), yr=+rd.slice(0,4); p.setAttribute('role','dialog'); p.appendChild(el('div','rph','Move a repeating occasion'));
+  var row=el('div','rpb'), done=function(){ p.remove(); repClose=null; document.removeEventListener('pointerdown',away,true); };
+  var b1=el('button','','Only '+yr); b1.onclick=function(){ var cp=JSON.parse(JSON.stringify(n)); cp.id=uid(); cp.start=addDays(rd,k); delete cp.end; delete cp.skip; cp.once=true; S.notes.push(cp); n.skip=(n.skip||[]).concat([yr]).sort(); save(); renderYear(); done(); toast((n.title||'Untitled')+' moved in '+yr+' only'); };
+  var b2=el('button','primary','Every year'); b2.onclick=function(){ n.start=to; save(); renderYear(); done(); toast((n.title||'Untitled')+' moved every year'); };
+  var b3=el('button','','Cancel'); b3.onclick=done;
+  row.appendChild(b1); row.appendChild(b2); row.appendChild(b3); p.appendChild(row); PF.layer.appendChild(p);
+  p.style.left=Math.max(8,Math.min(x-40,innerWidth-p.offsetWidth-8))+'px'; p.style.top=Math.max(8,Math.min(y+14,innerHeight-p.offsetHeight-8))+'px'; b2.focus();
+  function away(e){ if(!p.contains(e.target))done(); }
+  repClose=done; setTimeout(function(){ document.addEventListener('pointerdown',away,true); },0); }
 function revertDrag(D){ var n=find(D.id); if(!n||!D.orig)return; ['start','end','month'].forEach(function(k){ if(D.orig[k]!=null)n[k]=D.orig[k]; else delete n[k]; }); }
 /* ---------- notes ---------- */
 function find(id){for(var i=0;i<S.notes.length;i++)if(S.notes[i].id===id)return S.notes[i];return null}
@@ -1206,7 +1217,7 @@ ON($('year'),'pointerdown',function(ev){
   var sg=t.closest('.seg,.sch');
   if(sg){ ev.preventDefault(); var n=find(sg.dataset.id); if(!n)return;
     if(ev.altKey){ var cp=JSON.parse(JSON.stringify(n)); cp.id=uid(); S.notes.push(cp); var dupOf=n.id; n=cp; }
-    drag={kind:sg.classList.contains('sch')?'some':'move',lane0:(parseInt(sg.style.gridRow,10)||2)-2,id:n.id,dup:!!dupOf,x:ev.clientX,y:ev.clientY,from:dateAt(ev.clientX,ev.clientY),moved:false,el:sg};
+    drag={kind:sg.classList.contains('sch')?'some':'move',lane0:(parseInt(sg.style.gridRow,10)||2)-2,id:n.id,dup:!!dupOf,x:ev.clientX,y:ev.clientY,from:dateAt(ev.clientX,ev.clientY),moved:false,el:sg,rep:sg.dataset.rep||null};
     return; }
   var day=t.closest('.day[data-date]'), ds=day?day.dataset.date:null;
   if(!ds){ var row=t.closest('.mrow'); if(row&&!t.closest('.mname,.some'))ds=dayFromRow(row,ev.clientX); }
@@ -1260,6 +1271,8 @@ ON(window,'pointerup',function(ev){
   var d=dateAt(ev.clientX,ev.clientY);
   if(dmo&&D.orig){ delete n.start; delete n.end; n.month=dmo; if(D.dup)toast('Duplicated '+(n.title||'Untitled')); else if(D.kind==='move')toast((n.title||'Untitled')+' moved to Sometime in '+MNL[+dmo.slice(5)-1]); save(); renderYear(); if(pickedId===n.id)openNote(n.id); return; }
   if(!d||!D.orig){ revertDrag(D); renderYear(); return; }
+  /* a repeating occasion moved from a later year: ask, the way calendars do (Nick, Nov 30) */
+  if(D.rep&&D.kind==='move'&&!D.dup){ var to=n.start, k=diff(D.orig.start,to); revertDrag(D); renderYear(); if(k)repAsk(n,D.rep,k,to,ev.clientX,ev.clientY); return; }
   if(D.dup)toast('Duplicated '+(n.title||'Untitled'));
   if(D.kind==='some') toast((n.title||'Untitled')+' set for '+nice(n.start));
   save();renderYear(); if(pickedId===n.id)openNote(n.id);
@@ -1308,7 +1321,7 @@ ON(document,'pointerdown',function(e){
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
 
-function escKey(){ if(effSugClose){ effSugClose(); return; } if(amenu){ closeAdvMenu(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+function escKey(){ if(repClose){ repClose(); return; } if(effSugClose){ effSugClose(); return; } if(amenu){ closeAdvMenu(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;

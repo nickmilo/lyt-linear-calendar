@@ -577,6 +577,11 @@
 .lytlc:not(#lytlc-x) .expsec .advhd{font-size:13px;font-weight:700}
 .lytlc:not(#lytlc-x) .expsec .chk{margin-left:22px}
 .lytlc:not(#lytlc-x) .airtip .tipmk{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+.lytlc:not(#lytlc-x) .reppop{position:fixed;z-index:85;background:var(--bg);border:1px solid var(--edge);padding:10px 12px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:13px}
+.lytlc:not(#lytlc-x) .reppop .rph{font-weight:700;margin-bottom:8px;color:var(--title)}
+.lytlc:not(#lytlc-x) .reppop .rpb{display:flex;gap:6px}
+.lytlc:not(#lytlc-x) .reppop button{border:1px solid var(--edge);background:var(--bg);color:var(--ink);padding:4px 10px;font:inherit;font-weight:600;cursor:pointer}
+.lytlc:not(#lytlc-x) .reppop button.primary{background:var(--ink);color:var(--bg)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
