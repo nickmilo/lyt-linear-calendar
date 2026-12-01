@@ -265,13 +265,17 @@ function renderCats0(){
       cr.setAttribute('role','button'); cr.tabIndex=0; cr.title=(open?'Hide':'Show')+' the efforts in '+k.name; cr.setAttribute('aria-label',cr.title); cr.setAttribute('aria-expanded',String(open));
       var tog=function(e){ e.stopPropagation(); e.preventDefault(); S.set.effOpen=S.set.effOpen||{}; S.set.effOpen[k.id]=!open; save(); renderCats(); };
       cr.onclick=tog; cr.onkeydown=function(e){ if(e.key==='Enter'||e.key===' ')tog(e); }; cr.onpointerdown=function(e){ e.stopPropagation(); }; b.appendChild(cr);
+      /* the efforts open as a drop-down under their category, like More…, instead of along the bar (Nick, Nov 30) */
+      var ep=el('div','morecats effpop'); ep.setAttribute('role','group'); ep.setAttribute('aria-label','Efforts in '+k.name); ep.hidden=!open;
+      if(open)requestAnimationFrame(function(){ var br=c.getBoundingClientRect(), r=b.getBoundingClientRect(); ep.style.left=Math.max(0,r.left-br.left)+'px'; ep.style.top=(r.bottom-br.top+4)+'px'; });
+      c.appendChild(ep);
       if(open) efs.forEach(function(x){ var he=S.set.hiddenEff||[], solo=S.set.effSolo;
         var eb=el('button','chip effchip'+(he.indexOf(x)>=0?' off':'')+(solo===x?' solo':''),'↳ '+x); eb.dataset.eff=x;
         eb.title=x+' · click to show or hide · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show it alone';
         eb.onclick=function(e){ if(e.metaKey||e.ctrlKey){ S.set.effSolo=S.set.effSolo===x?null:x; }
           else { var h=S.set.hiddenEff=S.set.hiddenEff||[], i=h.indexOf(x); if(i>=0)h.splice(i,1); else h.push(x); }
           save(); renderCats(); renderYear(); };
-        c.appendChild(eb); }); }
+        ep.appendChild(eb); }); }
   });
   catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
@@ -1055,7 +1059,13 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=true; save(); } if(S.set.holAdded) return; S.set.holAdded=true; var hc0=holCat(); if(hc0&&hc0.more===undefined)hc0.more=true; if(!hc0){ S.cats.push({id:'hol',name:'Holidays',mark:'c m',more:true}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
 function initUI(){ ensureHolidays(); histBase();
   /* the airport tip: instant, under whatever names a code */
-  var at=null; ON(PF.root,'mouseover',function(e){ var t=e.target.closest&&e.target.closest('[data-air]'); if(!t){ if(at)at.hidden=true; return; }
+  var at=null, slow=0, px=0, py=0;
+  function showTip(text,r){ if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=text; at.hidden=false;
+    at.style.left=Math.max(4,Math.min(r.left,innerWidth-at.offsetWidth-8))+'px'; at.style.top=(r.bottom+6+at.offsetHeight>innerHeight?r.top-at.offsetHeight-6:r.bottom+6)+'px'; }
+  /* muted events don't take the pointer, so after a short rest we look for one under it and name it (Nov 30) */
+  ON(PF.root,'mousemove',function(e){ px=e.clientX; py=e.clientY; clearTimeout(slow); var row=e.target.closest&&e.target.closest('.mrow'); if(!row||e.target.closest('[data-air]'))return;
+    slow=setTimeout(function(){ var hit=null; [].some.call(row.querySelectorAll('.trace[data-air]'),function(t){ var r=t.getBoundingClientRect(); if(px>=r.left-2&&px<=r.right+2&&py>=r.top-6&&py<=r.bottom+6){ hit=t; return true; } }); if(hit)showTip(hit.dataset.air,hit.getBoundingClientRect()); },700); },{passive:true});
+  ON(PF.root,'mouseover',function(e){ var t=e.target.closest&&e.target.closest('[data-air]'); if(!t){ if(at)at.hidden=true; return; }
     if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=t.dataset.air; at.hidden=false; var r=t.getBoundingClientRect();
     at.style.left=Math.max(4,Math.min(r.left,innerWidth-at.offsetWidth-8))+'px'; at.style.top=(r.bottom+6+at.offsetHeight>innerHeight?r.top-at.offsetHeight-6:r.bottom+6)+'px'; });
   ON(PF.root,'mouseleave',function(){ if(at)at.hidden=true; });
@@ -1262,6 +1272,7 @@ ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key
 ON(document,'pointerdown',function(e){ if(ymenu&&!(e.target.closest&&e.target.closest('.ymenu,#yearNote')))closeYearMenu(); },true);
 ON(window,'keydown',function(e){ if(panelMode!=='glance'||!$('panel').classList.contains('open')||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.metaKey||e.ctrlKey||e.altKey)return; var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return; e.preventDefault(); openGlance(GY+(e.key==='ArrowLeft'?-1:1)); });
 ON(document,'pointerdown',function(e){ var pk=PF.root.querySelector('.ppick'); if(pk&&!(e.target.closest&&e.target.closest('.ppick,.plegend .pli,.plleg .pli')))pk.remove(); },true);
+ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.effpop,.effcaret'))return; var eo=S.set.effOpen||{}; if(Object.keys(eo).some(function(k){return eo[k];})){ S.set.effOpen={}; save(); renderCats(); } },true);
 ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.morecats,.chip.more'))return; [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); moreOpen=false; },true);   /* a click elsewhere closes More… */
 ON(document,'pointerdown',function(e){ var mc=PF.root.querySelector('.mcal'); if(mc&&!e.target.closest('.mcal,.dbtn'))mc.remove(); },true);
 ON(document,'contextmenu',function(e){

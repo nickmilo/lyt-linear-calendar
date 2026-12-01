@@ -569,6 +569,7 @@
 .lytlc:not(#lytlc-x) .advrow input{flex:1;accent-color:var(--accent)}
 .lytlc:not(#lytlc-x) .advv{min-width:38px;text-align:right}
 .lytlc:not(#lytlc-x) .advchk{margin-top:8px}
+.lytlc:not(#lytlc-x) .effpop{position:absolute;z-index:31;display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
