@@ -361,6 +361,9 @@ class LinearCalendarView extends obsidian.ItemView {
     var labels = layer.appendChild(document.createElement('div')); labels.hidden = true;
     var tidy = function () { untip(c, labels); untip(layer, labels); };
     this.tips = new MutationObserver(tidy); [c, layer].forEach(function (x) { self.tips.observe(x, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] }); });
+    /* renaming a focus effort: a note the calendar made in Efforts/ is renamed with it (links follow); any other note keeps its name and the focus moves to the new name's note */
+    PF.renameEffort = function (a, b) { var p = FOCF[a], f = p && self.app.vault.getAbstractFileByPath(p); if (!f || p.indexOf(FOLDER + '/Efforts/') !== 0 || self.app.metadataCache.getFirstLinkpathDest(b, '')) return;
+      var to = freePath(FOLDER + '/Efforts/' + clean(b) + '.md'); mine(p); mine(to); FOCF[b] = to; FSNAP[b] = FSNAP[a]; delete FOCF[a]; delete FSNAP[a]; self.app.fileManager.renameFile(f, to); };
     PF.root = c; PF.themeEl = c; PF.scroller = c; PF.scrollEl = c; PF.layer = layer; PF.signal = this.ac.signal;
     layer.addEventListener('focusout', function () { SYNC.later(); }, { signal: this.ac.signal });
     await readVault(this.app); SYNC.ready = true;

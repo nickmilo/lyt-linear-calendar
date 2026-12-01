@@ -584,3 +584,4 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .fpop input{width:100%;box-sizing:border-box;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;padding:5px 8px}
 .fpop .frow{display:flex;align-items:center;gap:5px;margin:4px 0}.fpop .frow .fn{flex:1;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .fpop .fsw,.plegend .fsw{display:inline-block;width:12px;height:12px;flex:none}
+.ppick .prename{width:100%;box-sizing:border-box;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:4px 7px}

@@ -149,6 +149,9 @@ with sync_playwright() as p:
   fdrag('2027-03-10','2027-03-11'); pg.fill('.fpop input','New Push'); pg.keyboard.press('Enter'); settle()
   tx=pg.evaluate("window.__F['Efforts/LYT Book.md'].text"); nf=pg.evaluate("Object.keys(window.__F).filter(function(p){return /New Push/.test(p)})")
   check('focus is written to the effort note and a new effort gets a note ('+repr(tx[:90])+' '+str(nf)+')', '2027-03-02 → 2027-03-03' in tx and 'The book.' in tx and len(nf)==1)
+  pg.click('.plegend .pli:has-text("New Push")'); pg.wait_for_timeout(150); pg.fill('.ppick .prename','Big Push'); pg.keyboard.press('Enter'); settle()
+  nf=pg.evaluate("Object.keys(window.__F).filter(function(p){return /Push/.test(p)})")
+  check('renaming a focus effort renames the note the calendar made ('+str(nf)+')', nf==['Linear/Efforts/Big Push.md'])
   pg.click('#placesBtn'); pg.wait_for_timeout(200)
   # the item panel draws properties, not raw Markdown
   pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.locator('.pop button', has_text='Expand').click(); pg.wait_for_timeout(300)

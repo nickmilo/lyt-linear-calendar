@@ -277,6 +277,8 @@ function focusKeys(){ var fc=S.set.focusColor||{}, fa=S.set.focusAuto=S.set.focu
   order.forEach(function(e){ var x=PLACEPAL[fc[e]]||GRAD[fc[e]]?fc[e]:(PLACEPAL[fa[e]]||GRAD[fa[e]]?fa[e]:null); if(x){ out[e]=x; used[x]=1; } });
   order.forEach(function(e){ if(out[e])return; while(k<pool.length&&used[pool[k]])k++; out[e]=pool[k%pool.length]||'dk'; used[out[e]]=1; fa[e]=out[e]; grew=true; k++; });
   if(grew)save(); return out; }
+function focusRename(a,b){ focusList().forEach(function(f){ if(f.eff===a)f.eff=b; }); ['focusColor','focusAuto'].forEach(function(k){ var m=S.set[k]; if(m&&m[a]){ if(!m[b])m[b]=m[a]; delete m[a]; } });
+  if(PF.renameEffort)PF.renameEffort(a,b); save(); renderYear(); toast('Renamed '+a+' to '+b); }
 function focusLine(f){ return f.from+(f.to&&f.to!==f.from?' → '+f.to:'')+(f.share>0?' · '+f.share+'%':''); }
 function focusParse(eff,v){ return (Array.isArray(v)?v:[v]).map(function(x){ var m=String(x||'').trim().match(/^(\d{4}-\d{2}-\d{2})(?:\s*(?:→|->|–|—|-|to)\s*(\d{4}-\d{2}-\d{2}))?(?:\s*[·|,]?\s*(\d{1,3})\s*%)?$/);
   if(!m)return null; var a=m[1], b=m[2]||m[1]; if(b<a){ var t=a; a=b; b=t; } var f={eff:eff,from:a,to:b}; if(m[3]&&+m[3]>0&&+m[3]<100)f.share=+m[3]; return f; }).filter(Boolean); }
@@ -314,6 +316,8 @@ function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.con
   if(old)old.replaceWith(lg); else bar.appendChild(lg); }
 function placePick(anchor,p,cur,store){ store=store||'placeColor'; var old=PF.root.querySelector('.ppick'); if(old){ var same=old.dataset.place===p; old.remove(); if(same)return; }
   var pk=el('div','ppick'); pk.dataset.place=p; pk.setAttribute('role','group'); pk.setAttribute('aria-label','Color for '+p);
+  if(store==='focusColor'){ var rn=el('input','prename'); rn.value=p; rn.setAttribute('aria-label','Rename '+p); rn.title='Rename this focus effort (Enter)';   /* rename a focus effort (Nick, Nov 30) */
+    rn.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); var v=rn.value.trim(); if(v&&v!==p){ focusRename(p,v); pk.remove(); } } }; pk.appendChild(rn); }
   PLACEROWS.forEach(function(row){ var r=el('div','prow2'); row.forEach(function(k){ var b=el('button','pswatch'+(k===cur?' on':'')); b.style.backgroundImage=placeBg(k); b.title=placePal(k).n; b.setAttribute('aria-label',placePal(k).n);
     b.onclick=function(e){ e.stopPropagation(); S.set[store]=S.set[store]||{}; S.set[store][p]=k; save(); renderYear(); }; r.appendChild(b); }); pk.appendChild(r); });
   if((S.set[store]||{})[p]){ var a=el('button','pauto','Automatic'); a.onclick=function(e){ e.stopPropagation(); delete S.set[store][p]; save(); renderYear(); }; pk.appendChild(a); }

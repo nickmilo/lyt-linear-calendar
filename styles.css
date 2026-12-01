@@ -599,6 +599,7 @@
 .lytlc:not(#lytlc-x) .fpop .frow{display:flex;align-items:center;gap:5px;margin:4px 0}
 .lytlc:not(#lytlc-x) .fpop .frow .fn{flex:1;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .lytlc:not(#lytlc-x) .fpop .fsw,.lytlc:not(#lytlc-x) .plegend .fsw{display:inline-block;width:12px;height:12px;flex:none}
+.lytlc:not(#lytlc-x) .ppick .prename{width:100%;box-sizing:border-box;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:4px 7px}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

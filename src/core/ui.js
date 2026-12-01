@@ -1251,6 +1251,8 @@ ON($('year'),'pointerdown',function(ev){
     return; }
   var day=t.closest('.day[data-date]'), ds=day?day.dataset.date:null;
   if(!ds){ var row=t.closest('.mrow'); if(row&&!t.closest('.mname,.some'))ds=dayFromRow(row,ev.clientX); }
+  if(ds&&focusMode()&&!ev.altKey){ var fw=focusAt(ds); if(fw.length){ ev.preventDefault(); var ff=fw[fw.length-1].f, one=ff.from===(ff.to||ff.from);
+    drag={kind:one?'fmove':ds===ff.from?'fl':ds===(ff.to||ff.from)?'fr':'fmove',f:ff,fo:{from:ff.from,to:ff.to||ff.from},from:ds,day:ds,x:ev.clientX,y:ev.clientY,moved:false}; return; } }
   if(ds){ ev.preventDefault(); drag={kind:'new',a:ds,b:ds,x:ev.clientX,y:ev.clientY,moved:false,closing:$('panel').classList.contains('open')}; if(!drag.closing)paintRange(drag.a,drag.b); }
   else if($('panel').classList.contains('open')&&!t.closest('.seg,.sch,.some .add'))closePanel();
 });
@@ -1259,6 +1261,9 @@ ON(window,'pointermove',function(ev){
   if(!drag.moved&&Math.abs(ev.clientX-drag.x)+Math.abs(ev.clientY-drag.y)<5)return;
   drag.moved=true;
   var d=dateAt(ev.clientX,ev.clientY);
+  if(drag.f){ if(!d)return; var F=drag.f, o=drag.fo; PF.root.classList.add(drag.kind==='fmove'?'moving':'resizing');
+    if(drag.kind==='fmove'){ var kk=diff(drag.from,d); F.from=addDays(o.from,kk); F.to=addDays(o.to,kk); } else if(drag.kind==='fl'){ F.from=d>o.to?o.to:d; F.to=o.to; } else { F.from=o.from; F.to=d<o.from?o.from:d; }
+    renderYear(); return; }
   if(drag.kind==='new'){ if(d){drag.b=d;paintRange(drag.a,drag.b);} return; }
   var n=find(drag.id); if(!n)return;
   if(!drag.orig){ drag.orig={start:n.start,end:n.end,month:n.month}; PF.root.classList.add(drag.kind==='resize'?'resizing':'moving');
@@ -1286,6 +1291,7 @@ ON(window,'pointerup',function(ev){
   if(!drag)return; var D=drag; drag=null;
   if(ghost){ghost.remove();ghost=null;} PF.root.classList.remove('moving');
   paintRange(null,null);
+  if(D.f){ PF.root.classList.remove('resizing'); if(D.moved){ save(); renderYear(); } else newNote({start:D.day}); return; }
   if(D.kind==='new'){
     if(D.closing&&!D.moved){ closePanel(); return; }
     var a=D.a<D.b?D.a:D.b, b=D.a<D.b?D.b:D.a;
@@ -1353,7 +1359,7 @@ ON(document,'pointerdown',function(e){
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
 
-function escKey(){ if(repClose){ repClose(); return; } if(effSugClose){ effSugClose(); return; } if(amenu){ closeAdvMenu(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+function escKey(){ if(repClose){ repClose(); return; } if(drag&&drag.f){ drag.f.from=drag.fo.from; drag.f.to=drag.fo.to; drag=null; PF.root.classList.remove('moving'); PF.root.classList.remove('resizing'); renderYear(); return; } if(effSugClose){ effSugClose(); return; } if(amenu){ closeAdvMenu(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;
