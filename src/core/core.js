@@ -271,9 +271,12 @@ function focusAt(ds){ var on=focusList().filter(function(f){ return f.from<=ds&&
   var known=0, unk=0; on.forEach(function(f){ if(f.share>0)known+=f.share; else unk++; }); var rest=unk?Math.max(0,100-known)/unk:0;
   var w=on.map(function(f){ return {f:f,w:f.share>0?f.share:(rest||100/on.length)}; }), sum=w.reduce(function(a,x){return a+x.w;},0)||1; w.forEach(function(x){ x.w=x.w/sum; }); return w; }
 function focusOrder(){ var c={}; focusList().forEach(function(f){ c[f.eff]=(c[f.eff]||0)+diff(f.from,f.to||f.from)+1; }); return Object.keys(c).sort(function(a,b){ return c[b]-c[a]||a.localeCompare(b); }); }
-function focusKeys(){ var fc=S.set.focusColor||{}, used={}, out={}, pool=['sv','sg','ss','sp','sn','so','st','sr'].concat(PLACEGRADS), k=0, order=focusOrder();
-  order.forEach(function(e){ if(PLACEPAL[fc[e]]||GRAD[fc[e]]){ out[e]=fc[e]; used[fc[e]]=1; } });
-  order.forEach(function(e){ if(out[e])return; while(k<pool.length&&used[pool[k]])k++; out[e]=pool[k%pool.length]||'dk'; used[out[e]]=1; k++; }); return out; }
+/* an effort keeps its color: your pick, or the one it got when it first appeared, remembered (Nick, Nov 30: colors kept changing as days were added) */
+function focusKeys(){ var fc=S.set.focusColor||{}, fa=S.set.focusAuto=S.set.focusAuto||{}, used={}, out={}, pool=['sv','sg','ss','sp','sn','so','st','sr'].concat(PLACEGRADS), k=0, grew=false;
+  var first={}; focusList().forEach(function(f){ if(!first[f.eff]||f.from<first[f.eff])first[f.eff]=f.from; }); var order=Object.keys(first).sort(function(a,b){ return first[a]<first[b]?-1:first[a]>first[b]?1:a.localeCompare(b); });
+  order.forEach(function(e){ var x=PLACEPAL[fc[e]]||GRAD[fc[e]]?fc[e]:(PLACEPAL[fa[e]]||GRAD[fa[e]]?fa[e]:null); if(x){ out[e]=x; used[x]=1; } });
+  order.forEach(function(e){ if(out[e])return; while(k<pool.length&&used[pool[k]])k++; out[e]=pool[k%pool.length]||'dk'; used[out[e]]=1; fa[e]=out[e]; grew=true; k++; });
+  if(grew)save(); return out; }
 function focusLine(f){ return f.from+(f.to&&f.to!==f.from?' → '+f.to:'')+(f.share>0?' · '+f.share+'%':''); }
 function focusParse(eff,v){ return (Array.isArray(v)?v:[v]).map(function(x){ var m=String(x||'').trim().match(/^(\d{4}-\d{2}-\d{2})(?:\s*(?:→|->|–|—|-|to)\s*(\d{4}-\d{2}-\d{2}))?(?:\s*[·|,]?\s*(\d{1,3})\s*%)?$/);
   if(!m)return null; var a=m[1], b=m[2]||m[1]; if(b<a){ var t=a; a=b; b=t; } var f={eff:eff,from:a,to:b}; if(m[3]&&+m[3]>0&&+m[3]<100)f.share=+m[3]; return f; }).filter(Boolean); }
