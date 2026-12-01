@@ -672,11 +672,17 @@ function openGlance(y){ GY=y||Y;
   p.appendChild(w); if(fsec&&!fsec.parentNode)p.appendChild(fsec);
   /* stretches (Nick, Nov 30): the whole year as one thin colored strip, a run per stretch; hover names it */
   var st=el('div','fld'); st.appendChild(el('div','l','Stretches')); var strip=el('div','gstrip'), pk=placeKeys(), sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); };
-  var run=null; days.concat([{day:'',place:'\u0000'}]).forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; return; }
-    if(run){ var nd=Math.round((Date.parse(run.to)-Date.parse(run.from))/864e5)+1, s=el('span','gsr'+(run.p?'':' none')); s.style.flexGrow=nd; if(run.p)s.style.backgroundImage=placeBar(pk[run.p]||'dk');
-      s.dataset.air=(run.p||'Not known')+' \u00b7 '+nd+(nd===1?' day':' days')+' \u00b7 '+sd(run.from)+(run.to!==run.from?' \u2013 '+sd(run.to):''); strip.appendChild(s); }
-    run={p:d.place,from:d.day,to:d.day}; });
-  st.appendChild(strip); var ticks=el('div','gticks'); MNL.forEach(function(m,i){ var t=el('span','',m.slice(0,1)); t.style.flexGrow=new Date(GY,i+1,0).getDate(); ticks.appendChild(t); }); st.appendChild(ticks); p.appendChild(st);
+  /* twelve thin rows, one per month, day by day (Nick, Nov 30); a stretch running over a month's end carries on in the next row and hovers with its whole length */
+  var runs=[], run=null; days.forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; run.n++; return; } run={p:d.place,from:d.day,to:d.day,n:1}; runs.push(run); });
+  var byDay={}; runs.forEach(function(r){ var x=parse(r.from); for(var q=0;q<r.n;q++){ byDay[iso(x)]=r; x.setDate(x.getDate()+1); } });
+  strip.className='gmonths';
+  MNL.forEach(function(mn,m){ var row=el('div','gmr'); row.appendChild(el('span','gml',mn.slice(0,3))); var line=el('div','gml2'), dim=new Date(GY,m+1,0).getDate(), cur=null, seg=null;
+    for(var dd=1;dd<=dim;dd++){ var r=byDay[GY+'-'+pad(m+1)+'-'+pad(dd)]; if(r!==cur||!seg){ cur=r; seg=el('span','gsr'+(r&&r.p?'':' none')); seg.style.flexGrow=0; if(r&&r.p)seg.style.backgroundImage=placeBar(pk[r.p]||'dk');
+        if(r)seg.dataset.air=(r.p||'Not known')+' \u00b7 '+r.n+(r.n===1?' day':' days')+' \u00b7 '+sd(r.from)+(r.to!==r.from?' \u2013 '+sd(r.to):''); line.appendChild(seg); }
+      seg.style.flexGrow=+seg.style.flexGrow+1; }
+    if(dim<31){ var gap=el('span','gsr gap'); gap.style.flexGrow=31-dim; line.appendChild(gap); }
+    row.appendChild(line); strip.appendChild(row); });
+  st.appendChild(strip); p.appendChild(st);
   /* travel */
   var legs=S.notes.filter(function(n){ return n.start&&n.start.slice(0,4)==String(GY)&&travelish(n)&&rt(n); });
   var tdays={}; legs.forEach(function(n){ tdays[n.start]=1; });
@@ -1135,10 +1141,12 @@ function initUI(){ ensureHolidays(); histBase();
   /* muted events don't take the pointer, so after a short rest we look for one under it and name it (Nov 30) */
   ON(PF.root,'mousemove',function(e){ px=e.clientX; py=e.clientY; clearTimeout(slow); var row=e.target.closest&&e.target.closest('.mrow'); if(!row||e.target.closest('[data-air]'))return;
     slow=setTimeout(function(){ var hit=null; [].some.call(row.querySelectorAll('.trace[data-air]'),function(t){ var r=t.getBoundingClientRect(); if(px>=r.left-2&&px<=r.right+2&&py>=r.top-6&&py<=r.bottom+6){ hit=t; return true; } }); if(hit)showTip(hit.dataset.air,hit.getBoundingClientRect(),true,find(hit.dataset.id)); },700); },{passive:true});
-  ON(PF.root,'mouseover',function(e){ var t=e.target.closest&&e.target.closest('[data-air]'); if(!t){ if(at)at.hidden=true; return; }
+  /* the root and the floating layer both (in Obsidian the panel lives in the layer, so its tips never showed: Nick, Nov 30) */
+  var airOver=function(e){ var t=e.target.closest&&e.target.closest('[data-air]'); if(!t){ if(at)at.hidden=true; return; }
     if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=t.dataset.air; at.hidden=false; var r=t.getBoundingClientRect();
-    at.style.left=Math.max(4,Math.min(r.left,innerWidth-at.offsetWidth-8))+'px'; at.style.top=(r.bottom+6+at.offsetHeight>innerHeight?r.top-at.offsetHeight-6:r.bottom+6)+'px'; });
-  ON(PF.root,'mouseleave',function(){ if(at)at.hidden=true; });
+    at.style.left=Math.max(4,Math.min(r.left,innerWidth-at.offsetWidth-8))+'px'; at.style.top=(r.bottom+6+at.offsetHeight>innerHeight?r.top-at.offsetHeight-6:r.bottom+6)+'px'; };
+  ON(PF.root,'mouseover',airOver); ON(PF.root,'mouseleave',function(){ if(at)at.hidden=true; });
+  if(PF.layer&&!PF.root.contains(PF.layer)){ ON(PF.layer,'mouseover',airOver); ON(PF.layer,'mouseleave',function(){ if(at)at.hidden=true; }); }
   ON(window,'keydown',function(e){ if(!(e.metaKey||e.ctrlKey)||e.altKey)return; var k=(e.key||'').toLowerCase(); if(k!=='z'&&k!=='y')return;
     var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;   /* text fields keep their own undo */
     e.preventDefault(); e.stopImmediatePropagation(); histGo(k==='y'||e.shiftKey?1:-1); },true);

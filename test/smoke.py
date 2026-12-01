@@ -139,6 +139,11 @@ with sync_playwright() as p:
   r1=rn('Ski trip','Ski weekend')
   check('a rename made while typing reaches the file ('+str(r1)+')', len(r1)==1)
   rn('Ski weekend','Ski trip')
+  # At a glance in the floating panel: the month rows name a stretch on hover (Nov 30)
+  pg.click('#yearNote'); pg.wait_for_timeout(150); pg.locator('.ymenu .ymi', has_text='at a glance').click(); pg.wait_for_timeout(400)
+  pg.locator('#panel .gmonths .gsr[data-air]').first.hover(); pg.wait_for_timeout(200)
+  check('a stretch in At a glance names itself on hover', pg.locator('.airtip').count()>0 and pg.locator('.airtip').first.is_visible())
+  pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
   # Focus (Nov 30): read from the effort's note, painted, and a new stretch is written back to it
   pg.click('#hlCaret'); pg.wait_for_timeout(150); pg.click('.hlmenu button:has-text("Focus")'); pg.wait_for_timeout(300)
   check('focus stretches read from the effort note paint their days', pg.locator('.day.focused').count()==5)
