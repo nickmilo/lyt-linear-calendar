@@ -635,6 +635,9 @@
 .lytlc:not(#lytlc-x) .gfmon{gap:1px;margin-top:6px}
 .lytlc:not(#lytlc-x) .gfmt{height:10px}
 .lytlc:not(#lytlc-x) .gfm{line-height:1.1}
+.lytlc:not(#lytlc-x) .fld .gcat{margin:0;line-height:1.2;font-size:13px;gap:6px;grid-template-columns:16px 1fr auto}
+.lytlc:not(#lytlc-x) .gcat .gnum{font-size:12px}
+.lytlc:not(#lytlc-x) .gcat .mk{width:12px;height:12px}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

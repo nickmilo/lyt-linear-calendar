@@ -598,3 +598,4 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .fld .gbar{margin:0;line-height:1.2;grid-template-columns:110px 1fr 92px;font-size:13px}
 .gbar .gname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gfocus .gname{display:flex}.gbar .gnum{font-size:12px}
 .gfmon{gap:1px;margin-top:6px}.gfmt{height:10px}.gfm{line-height:1.1}
+.fld .gcat{margin:0;line-height:1.2;font-size:13px;gap:6px;grid-template-columns:16px 1fr auto}.gcat .gnum{font-size:12px}.gcat .mk{width:12px;height:12px}
