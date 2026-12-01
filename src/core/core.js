@@ -270,7 +270,7 @@ function focusList(){ return S.focus=S.focus||[]; }
 function focusAt(ds){ var on=focusList().filter(function(f){ return f.from<=ds&&ds<=(f.to||f.from); }); if(!on.length)return [];
   var known=0, unk=0; on.forEach(function(f){ if(f.share>0)known+=f.share; else unk++; }); var rest=unk?Math.max(0,100-known)/unk:0;
   var w=on.map(function(f){ return {f:f,w:f.share>0?f.share:(rest||100/on.length)}; }), sum=w.reduce(function(a,x){return a+x.w;},0)||1; w.forEach(function(x){ x.w=x.w/sum; }); return w; }
-function focusOrder(){ var c={}; focusList().forEach(function(f){ c[f.eff]=(c[f.eff]||0)+diff(f.from,f.to||f.from)+1; }); return Object.keys(c).sort(function(a,b){ return c[b]-c[a]||a.localeCompare(b); }); }
+function focusOrder(){ var c={}, mine=S.set.focusOrder||[]; focusList().forEach(function(f){ c[f.eff]=(c[f.eff]||0)+diff(f.from,f.to||f.from)+1; }); return Object.keys(c).sort(function(a,b){ var ia=mine.indexOf(a), ib=mine.indexOf(b); if(ia>=0||ib>=0)return (ia<0?1e9:ia)-(ib<0?1e9:ib); return c[b]-c[a]||a.localeCompare(b); }); }
 /* an effort keeps its color: your pick, or the one it got when it first appeared, remembered (Nick, Nov 30: colors kept changing as days were added) */
 function focusKeys(){ var fc=S.set.focusColor||{}, fa=S.set.focusAuto=S.set.focusAuto||{}, used={}, out={}, pool=['sv','sg','ss','sp','sn','so','st','sr'].concat(PLACEGRADS), k=0, grew=false;
   var first={}; focusList().forEach(function(f){ if(!first[f.eff]||f.from<first[f.eff])first[f.eff]=f.from; }); var order=Object.keys(first).sort(function(a,b){ return first[a]<first[b]?-1:first[a]>first[b]?1:a.localeCompare(b); });
@@ -292,7 +292,14 @@ function focusLegend(bar,old){ var keys=focusKeys(), seen={}; $('year').querySel
   var list=focusOrder().filter(function(e){ return seen[e]; }), k='F|'+list.map(function(e){ return e+'='+keys[e]; }).join('|');
   if(old&&placeLegend.k===k)return; placeLegend.k=k;
   var lg=el('div','plegend'); list.forEach(function(e){ var it=el('button','pli'); it.dataset.place=e; it.title='Click or right-click to choose a color for '+e; var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[e]); it.appendChild(sw); it.appendChild(document.createTextNode(e));
-    var pick=function(ev){ ev.preventDefault(); ev.stopPropagation(); placePick(it,e,keys[e],'focusColor'); }; it.onclick=pick; it.oncontextmenu=pick; lg.appendChild(it); });
+    var pick=function(ev){ ev.preventDefault(); ev.stopPropagation(); placePick(it,e,keys[e],'focusColor'); }; it.onclick=pick; it.oncontextmenu=pick;
+    /* drag a name left or right to reorder; the order also stacks shared days and the summary (Nick, Nov 30) */
+    it.draggable=true; it.ondragstart=function(ev){ ev.dataTransfer.setData('text/plain',e); ev.dataTransfer.effectAllowed='move'; it.classList.add('lifting'); }; it.ondragend=function(){ it.classList.remove('lifting'); };
+    it.ondragover=function(ev){ ev.preventDefault(); var r=it.getBoundingClientRect(); it.classList.toggle('dropl',ev.clientX<r.left+r.width/2); it.classList.toggle('dropr',ev.clientX>=r.left+r.width/2); };
+    it.ondragleave=function(){ it.classList.remove('dropl','dropr'); };
+    it.ondrop=function(ev){ ev.preventDefault(); var from=ev.dataTransfer.getData('text/plain'), after=it.classList.contains('dropr'); it.classList.remove('dropl','dropr'); if(!from||from===e)return;
+      var o=focusOrder().filter(function(x){ return x!==from; }), at=o.indexOf(e)+(after?1:0); o.splice(at,0,from); S.set.focusOrder=o; placeLegend.k=null; save(); renderYear(); };
+    lg.appendChild(it); });
   if(!list.length)lg.appendChild(el('span','pli','Drag across days to mark where your focus went'));
   else { var gl=el('button','plopen','Focus at a glance \u2192'); gl.onclick=function(e){ e.stopPropagation(); openGlance(Y); }; lg.appendChild(gl); }
   if(old)old.replaceWith(lg); else bar.appendChild(lg); }

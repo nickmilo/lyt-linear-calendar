@@ -670,11 +670,13 @@ function openGlance(y){ GY=y||Y;
     var gnm=el('span','gname',k||'Not known'); if(k)airAttr(gnm,k); r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; t.appendChild(f); r.appendChild(t);
     r.appendChild(el('span','gnum num',c+' d · '+Math.round(c/n*100)+'%')); w.appendChild(r); });
   p.appendChild(w); if(fsec&&!fsec.parentNode)p.appendChild(fsec);
-  /* stretches: the same days, read as a list */
-  var st=el('div','fld'); st.appendChild(el('div','l','Stretches')); var ul=el('div','gstr');
-  var run=null; days.concat([{day:'',place:'\u0000'}]).forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; return; } if(run&&run.p){ var li=el('div','gst num'); var sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); }, nd=Math.round((Date.parse(run.to)-Date.parse(run.from))/864e5)+1;
-      li.appendChild(el('span','',sd(run.from)+(run.to!==run.from?' – '+sd(run.to):''))); var gpl=el('span','gplace',run.p); airAttr(gpl,run.p); li.appendChild(gpl); li.appendChild(el('span','gnum',nd+(nd===1?' day':' days'))); ul.appendChild(li); } run={p:d.place,from:d.day,to:d.day}; });
-  st.appendChild(ul); p.appendChild(st);
+  /* stretches (Nick, Nov 30): the whole year as one thin colored strip, a run per stretch; hover names it */
+  var st=el('div','fld'); st.appendChild(el('div','l','Stretches')); var strip=el('div','gstrip'), pk=placeKeys(), sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); };
+  var run=null; days.concat([{day:'',place:'\u0000'}]).forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; return; }
+    if(run){ var nd=Math.round((Date.parse(run.to)-Date.parse(run.from))/864e5)+1, s=el('span','gsr'+(run.p?'':' none')); s.style.flexGrow=nd; if(run.p)s.style.backgroundImage=placeBar(pk[run.p]||'dk');
+      s.dataset.air=(run.p||'Not known')+' \u00b7 '+nd+(nd===1?' day':' days')+' \u00b7 '+sd(run.from)+(run.to!==run.from?' \u2013 '+sd(run.to):''); strip.appendChild(s); }
+    run={p:d.place,from:d.day,to:d.day}; });
+  st.appendChild(strip); var ticks=el('div','gticks'); MNL.forEach(function(m,i){ var t=el('span','',m.slice(0,1)); t.style.flexGrow=new Date(GY,i+1,0).getDate(); ticks.appendChild(t); }); st.appendChild(ticks); p.appendChild(st);
   /* travel */
   var legs=S.notes.filter(function(n){ return n.start&&n.start.slice(0,4)==String(GY)&&travelish(n)&&rt(n); });
   var tdays={}; legs.forEach(function(n){ tdays[n.start]=1; });

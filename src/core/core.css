@@ -589,3 +589,6 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .gfmon{display:flex;flex-direction:column;gap:3px;margin-top:10px}.gfm{display:grid;grid-template-columns:32px 1fr 40px;align-items:center;gap:8px;font-size:12px}
 .gfml{color:var(--muted);font-weight:600}.gfmt{display:flex;height:12px;background:var(--hair)}.gfmt span{display:block;height:100%}.gfm .gnum{text-align:right}
 .gfocus .fsw{display:inline-block;width:12px;height:12px;flex:none}
+.gstrip{display:flex;height:30px;margin-top:4px;background:var(--hair)}.gstrip .gsr{display:block;min-width:1px;height:100%}.gstrip .gsr.none{background:var(--hair)}.gstrip .gsr:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.gticks{display:flex;font-size:10px;color:var(--muted);margin-top:3px}.gticks span{display:block;min-width:0;border-left:1px solid var(--line);padding-left:2px}
+.plegend .pli.lifting{opacity:.4}.plegend .pli.dropl{box-shadow:inset 3px 0 0 var(--accent)}.plegend .pli.dropr{box-shadow:inset -3px 0 0 var(--accent)}
