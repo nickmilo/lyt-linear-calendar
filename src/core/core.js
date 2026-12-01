@@ -282,7 +282,7 @@ function effortMarks(){ if(!PF.advanced||S.set.view==='life'||S.set.view==='live
   S.notes.forEach(function(n){ if(!n.effort||!n.effort.length)return;
     PF.root.querySelectorAll('#year [data-id="'+n.id+'"]').forEach(function(x){ x.classList.add('eff'); if(solo&&n.effort.indexOf(solo)>=0)x.classList.add('effon');
       if(S.set.effTagsOff||S.set.noNames)return; var lab=x.querySelector('.lab'); if(!lab||lab.querySelector('.etag'))return;
-      var t=n.effort[0], one=x.classList.contains('one'), ch=Array.from(t.trim()), txt=one?Array.from(t.trim().split(/\s+/).map(function(w){return Array.from(w)[0]||''}).join('')).slice(0,3).join(''):(ch.length>12?ch.slice(0,11).join('')+'…':t);   /* by characters, so an emoji stays whole */
+      var t=n.effort[0], txt=Array.from(t.trim().split(/\s+/).map(function(w){return Array.from(w)[0]||''}).join('')).slice(0,3).join('');   /* initials everywhere, spans too (Nick, Nov 30); by characters, so an emoji stays whole */
       var tg=document.createElement('span'); tg.className='etag'; tg.textContent=txt; tg.title='Effort: '+n.effort.join(', '); lab.insertBefore(tg,lab.firstChild); }); }); }
 function renderYear0(){
   if(S.set.view==='life'){ renderLife(); return; }
