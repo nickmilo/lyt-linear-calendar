@@ -240,10 +240,11 @@ function renderCats0(){
   c.appendChild(el('span','lbl','Categories'));
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
   var ids=S.cats.map(function(k){ return k.id; }).concat(['__none']), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
-  var cur=!S.hidden.length?'on':allGone?'off':allHid?'hid':'', ag=el('span','allcats'); ag.appendChild(el('span','al','All'));
-  [['on','On'],['hid','Muted'],['off','Off']].forEach(function(o){ var b=el('button','alb'+(cur===o[0]?' on':''),o[1]); b.setAttribute('aria-pressed',cur===o[0]);
-    b.onclick=function(){ S.hidden=o[0]==='on'?[]:ids.slice(); S.set.gone=o[0]==='off'?ids.slice():[]; save(); renderCats(); renderYear(); }; ag.appendChild(b); });
-  c.appendChild(ag);
+  /* every category at once (Nick, Nov 30): one two-part button at the end of the row. Left: Show all when anything is hidden, Mute all when everything shows. Right: Turn all off */
+  var ag=el('span','allcats'), setAll=function(h,g){ S.hidden=h; S.set.gone=g; save(); renderCats(); renderYear(); };
+  var a1=el('button','alb',S.hidden.length?'Show all':'Mute all'); a1.onclick=function(){ if(S.hidden.length)setAll([],[]); else setAll(ids.slice(),[]); };
+  var a2=el('button','alb'+(allGone?' on':''),'Turn all off'); a2.setAttribute('aria-pressed',!!allGone); a2.onclick=function(){ setAll(ids.slice(),ids.slice()); };
+  ag.appendChild(a1); ag.appendChild(a2);
   S.cats.forEach(function(k){
     var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':''));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));
@@ -279,6 +280,7 @@ function renderCats0(){
   });
   catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
+  c.appendChild(ag);
 }
 
 /* drag a category chip to reorder */
@@ -354,7 +356,8 @@ function lifePop(x,y,o){
   keepIn(p,x,y+12);
   if(editing)ok.focus(); else nm.focus();
 }
-function setView(v){ S.set.view=v; save(); PF.root.classList.toggle('lifeview',v==='life'||v==='lived'); PF.root.classList.toggle('livedview',v==='lived'); $('advBtn').classList.toggle('on',v==='lived'); $('lifeBtn').classList.toggle('on',v==='life'); $('lifeBtn').setAttribute('aria-pressed',v==='life'); closeLifePop(); if(v!=='life')$('year').classList.remove('life'); PF.scroller.scrollTo(0,0); renderYear(); }
+function lifeSync(){ $('lifeBtn').hidden=!S.set.lifeOn; if(!S.set.lifeOn&&S.set.view==='life')setView('year'); }
+function setView(v){ S.set.view=v; save(); PF.root.classList.toggle('lifeview',v==='life'||v==='lived'); PF.root.classList.toggle('livedview',v==='lived'); $('advBtn').classList.toggle('on',v==='lived'); $('lifeBtn').classList.toggle('on',v==='life'); $('lifeBtn').setAttribute('aria-pressed',v==='life'); closeLifePop(); if(v!=='life')$('year').classList.remove('life'); PF.scroller.scrollTo(0,0); if(v==='year'&&S.set.scroll){ SCR=null; renderYear(); goYear(S.year); } else renderYear(); }
 
 /* ---------- whole ↔ half months, animated ---------- */
 function shapeSync(){ PF.root.querySelectorAll('#shape button').forEach(function(b){ var on=(b.dataset.half==='1')===!!S.set.half; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
@@ -855,7 +858,7 @@ function propsGear(){ var g=el('button','ghost icon gear');g.title='Note propert
   g.onclick=function(e){ e.stopPropagation(); openSettings('export'); }; return g; }
 function labWithGear(t){ var r=el('div','l lgear'); r.appendChild(document.createTextNode(t)); r.appendChild(propsGear()); return r; }
 var setTab=null;
-function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear();};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
+function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear(); if(o[0]==='lifeOn')lifeSync();};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
 var TABS=[['cats','Categories'],['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
 function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
@@ -997,6 +1000,9 @@ function openSettings(tab){
     if(S.set.advOpen&&PF.advanced){ var pr=el('label','advrow'); pr.appendChild(el('span','','Places color strength')); var rg=document.createElement('input'); rg.type='range'; rg.min='10'; rg.max='90'; rg.step='5'; rg.value=String(S.set.placeTint||45);
       var rv=el('span','num advv',(S.set.placeTint||45)+'%'); rg.oninput=function(){ S.set.placeTint=+rg.value; rv.textContent=rg.value+'%'; renderYear(); }; rg.onchange=function(){ save(); };
       pr.appendChild(rg); pr.appendChild(rv); adv.appendChild(pr); }
+    if(S.set.advOpen){ var ex=el('div','fld advsec expsec'), eh=el('button','advhd'); eh.setAttribute('aria-expanded',!!S.set.expOpen);   /* Experimental (Nick, Nov 30): what isn't ready, folded inside Advanced */
+      eh.innerHTML=chev(S.set.expOpen?'d':'r')+'<span>Experimental</span>'; eh.onclick=function(){ S.set.expOpen=!S.set.expOpen; save(); openSettings('cal'); }; ex.appendChild(eh);
+      if(S.set.expOpen)[['lifeOn','Life Trends']].forEach(CHK(ex)); adv.appendChild(ex); }
     p.appendChild(adv); }
 
   }
@@ -1063,11 +1069,12 @@ function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=tru
 function initUI(){ ensureHolidays(); histBase();
   /* the airport tip: instant, under whatever names a code */
   var at=null, slow=0, px=0, py=0;
-  function showTip(text,r){ if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=text; at.hidden=false;
-    at.style.left=Math.max(4,Math.min(r.left,innerWidth-at.offsetWidth-8))+'px'; at.style.top=(r.bottom+6+at.offsetHeight>innerHeight?r.top-at.offsetHeight-6:r.bottom+6)+'px'; }
+  /* above: the browser's own date tip shows below the pointer (Nick, Nov 30) */
+  function showTip(text,r,up,n){ if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=''; if(n){ var m=mk(markOf(n)); m.classList.add('tipmk'); at.appendChild(m); } at.appendChild(document.createTextNode(text)); at.hidden=false;
+    at.style.left=Math.max(4,Math.min(r.left,innerWidth-at.offsetWidth-8))+'px'; var above=r.top-at.offsetHeight-6; at.style.top=((up&&above>0)||r.bottom+6+at.offsetHeight>innerHeight?above:r.bottom+6)+'px'; }
   /* muted events don't take the pointer, so after a short rest we look for one under it and name it (Nov 30) */
   ON(PF.root,'mousemove',function(e){ px=e.clientX; py=e.clientY; clearTimeout(slow); var row=e.target.closest&&e.target.closest('.mrow'); if(!row||e.target.closest('[data-air]'))return;
-    slow=setTimeout(function(){ var hit=null; [].some.call(row.querySelectorAll('.trace[data-air]'),function(t){ var r=t.getBoundingClientRect(); if(px>=r.left-2&&px<=r.right+2&&py>=r.top-6&&py<=r.bottom+6){ hit=t; return true; } }); if(hit)showTip(hit.dataset.air,hit.getBoundingClientRect()); },700); },{passive:true});
+    slow=setTimeout(function(){ var hit=null; [].some.call(row.querySelectorAll('.trace[data-air]'),function(t){ var r=t.getBoundingClientRect(); if(px>=r.left-2&&px<=r.right+2&&py>=r.top-6&&py<=r.bottom+6){ hit=t; return true; } }); if(hit)showTip(hit.dataset.air,hit.getBoundingClientRect(),true,find(hit.dataset.id)); },700); },{passive:true});
   ON(PF.root,'mouseover',function(e){ var t=e.target.closest&&e.target.closest('[data-air]'); if(!t){ if(at)at.hidden=true; return; }
     if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=t.dataset.air; at.hidden=false; var r=t.getBoundingClientRect();
     at.style.left=Math.max(4,Math.min(r.left,innerWidth-at.offsetWidth-8))+'px'; at.style.top=(r.bottom+6+at.offsetHeight>innerHeight?r.top-at.offsetHeight-6:r.bottom+6)+'px'; });
@@ -1198,8 +1205,8 @@ ON($('year'),'pointerdown',function(ev){
   if(cmk){ var segFor=PF.root.querySelector('.seg[data-id="'+cmk.dataset.id+'"]'); if(segFor)t=segFor; }
   var sg=t.closest('.seg,.sch');
   if(sg){ ev.preventDefault(); var n=find(sg.dataset.id); if(!n)return;
-    var isRep=sg.classList.contains('rep'); if(ev.altKey&&!isRep){ var cp=JSON.parse(JSON.stringify(n)); cp.id=uid(); S.notes.push(cp); var dupOf=n.id; n=cp; }
-    drag={kind:sg.classList.contains('sch')?'some':'move',lane0:(parseInt(sg.style.gridRow,10)||2)-2,id:n.id,dup:!!dupOf,x:ev.clientX,y:ev.clientY,from:dateAt(ev.clientX,ev.clientY),moved:false,el:sg,rep:isRep};
+    if(ev.altKey){ var cp=JSON.parse(JSON.stringify(n)); cp.id=uid(); S.notes.push(cp); var dupOf=n.id; n=cp; }
+    drag={kind:sg.classList.contains('sch')?'some':'move',lane0:(parseInt(sg.style.gridRow,10)||2)-2,id:n.id,dup:!!dupOf,x:ev.clientX,y:ev.clientY,from:dateAt(ev.clientX,ev.clientY),moved:false,el:sg};
     return; }
   var day=t.closest('.day[data-date]'), ds=day?day.dataset.date:null;
   if(!ds){ var row=t.closest('.mrow'); if(row&&!t.closest('.mname,.some'))ds=dayFromRow(row,ev.clientX); }
@@ -1209,7 +1216,6 @@ ON($('year'),'pointerdown',function(ev){
 ON(window,'pointermove',function(ev){
   if(!drag)return;
   if(!drag.moved&&Math.abs(ev.clientX-drag.x)+Math.abs(ev.clientY-drag.y)<5)return;
-  if(drag.rep)return;
   drag.moved=true;
   var d=dateAt(ev.clientX,ev.clientY);
   if(drag.kind==='new'){ if(d){drag.b=d;paintRange(drag.a,drag.b);} return; }
@@ -1233,7 +1239,7 @@ ON(window,'pointermove',function(ev){
   } else {
     if(d){ n.start=d; delete n.end; delete n.month; } else { delete n.start; n.month=o.month; }
   }
-  renderYear(); liftSeg(n.id); markDrop(mo); if(n.start)paintRange(n.start,n.end||n.start);
+  renderYear(); liftSeg(n.id); markDrop(mo); var ry=n.start&&drag.from&&yearly(n,+drag.from.slice(0,4)); if(ry)paintRange(ry,ry); else if(n.start)paintRange(n.start,n.end||n.start);
 });
 ON(window,'pointerup',function(ev){
   if(!drag)return; var D=drag; drag=null;
@@ -1341,7 +1347,7 @@ var userScrollT=0; function userScrolled(){ userScrollT=Date.now(); }
 ON(PF.scrollEl,'pointerdown',userScrolled,{passive:true}); ON(PF.scrollEl,'pointermove',function(e){ if(e.buttons)userScrolled(); },{passive:true});
 ON(window,'blur',function(){ var D=chipDrag; if(D&&D.el){ chipDrag={}; PF.root.classList.remove('moving'); D.el.classList.remove('lifting'); D.el.style.transform=''; if(D.on){ renderCats(); } } });
 ON(PF.scrollEl,'scroll',function(){ if(S.set.places&&!placeLegend.t)placeLegend.t=requestAnimationFrame(function(){ placeLegend.t=0; placeLegend(); }); },{passive:true});
-ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||scrollBusy||drag||Date.now()<holdScroll)return; scrollBusy=true; requestAnimationFrame(function(){ scrollBusy=false;
+ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||(S.set.view&&S.set.view!=='year')||scrollBusy||drag||Date.now()<holdScroll)return; scrollBusy=true; requestAnimationFrame(function(){ scrollBusy=false;
   var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0, rows=PF.root.querySelectorAll('.mrow:not(.h2)'), top=null;
   for(var i=0;i<rows.length;i++){ if(rows[i].getBoundingClientRect().bottom>hdr+40){ top=rows[i]; break; } }
   if(top&&+top.dataset.y!==Y){ Y=+top.dataset.y; S.year=Y; $('ylab').textContent=Y; save(); }
@@ -1357,6 +1363,7 @@ $('settingsBtn').onclick=function(){ if($('setdd').classList.contains('open'))cl
 ON(window,'resize',relayout);
 $('printBtn').onclick=function(e){ e.stopPropagation(); openPrint(); };
 $('placesBtn').onclick=function(){ S.set.places=!S.set.places; if(S.set.view==='life')setView('year'); save(); renderYear(); };
+lifeSync();
 $('lifeBtn').onclick=function(){ setView(S.set.view==='life'?'year':'life'); };
 if(!PF.advanced){ $('advBtn').hidden=true; if(S.set.view==='lived')S.set.view='year'; }
 $('advBtn').onclick=function(e){ e.stopPropagation(); setView(S.set.view==='lived'?'year':'lived'); };   /* one view for now, so one click (Nick, Nov 30); a menu returns when there are more */

@@ -224,7 +224,9 @@ function placeBg(k,tint){ var P=placePal(k), n=P.c.length, col=function(c){ retu
   var stops=P.c.map(function(c,i){ return col(c)+' '+Math.round(i*100/(n-1))+'%'; }).join(',');
   return P.t==='rad'?'radial-gradient(circle at 50% 50%,'+stops+')':'linear-gradient(180deg,'+stops+')'; }
 /* stops for drawing a place in a stripe or bar: top to bottom; a radial is mirrored so it glows from the middle; bands stay hard (Nov 30) */
+function shade(h,f){ var x=parseInt(h.slice(1),16), r=x>>16, g=x>>8&255, b=x&255; return 'rgb('+Math.round(r*f)+','+Math.round(g*f)+','+Math.round(b*f)+')'; }
 function placeStops(k){ var P=placePal(k), c=P.c, n=c.length;
+  if(!PLACEPAL[k]&&k!=='pe'&&/^#[0-9a-f]{6}$/i.test(c[0]))return [[c[0],0],[shade(c[0],.86),1]];   /* the basic colors: one color, a touch of shade (Nick, Nov 30) */
   if(P.t==='rad'){ var r=c.slice().reverse().concat(c.slice(1)), m=r.length; return r.map(function(x,i){ return [x,i/(m-1)]; }); }
   if(P.t==='band'){ var o=[]; c.forEach(function(x,i){ o.push([x,i/n],[x,(i+1)/n]); }); return o; }
   return c.map(function(x,i){ return [x,n>1?i/(n-1):0]; }); }
@@ -246,7 +248,7 @@ function placeColors(){ var root=$('year'), on=!!PF.advanced&&!!S.set.places&&S.
   root.classList.toggle('places',on&&has); placeLegend.k=null;
   if(!on||!has){ placeLegend(); return; } var order=placeOrder(), keys=placeKeys(order), map=placeDays();
   root.querySelectorAll('.day[data-date]').forEach(function(c){ var w=map[c.dataset.date]; if(!w||!w.place)return; var k=keys[w.place];
-    c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=placeBg(k,S.set.placeTint||45); c.classList.add('placed'); c.dataset.place=w.place; c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; });
+    c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=(S.set.weekends&&c.classList.contains('we')?'linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent),color-mix(in srgb,var(--ink) 9%,transparent)),':'')+placeBg(k,S.set.placeTint||45); c.classList.add('placed'); c.dataset.place=w.place; c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; });
   placeLegend(); }
 /* the legend sits in the categories bar, so it stays in sight; with scrolling months it names only the places in the months on screen */
 function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.contains('places'), old=bar.querySelector('.plegend');
@@ -352,7 +354,7 @@ function renderYear0(){
       row.appendChild(b);
     });
     L.ghosts.forEach(function(s){
-      var t=el('div','trace'+(s.one?'':(s.head?' head':'')+(s.tail?' tail':'')));t.dataset.air=(s.n.title||'Untitled')+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end));t.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);if(s.top){t.style.gridRow=2;t.style.alignSelf='start';t.style.marginTop=(4+s.lane*6)+'px';} else {t.style.gridRow=(L.lanes+2);t.style.alignSelf='start';t.style.marginTop=(s.lane*6)+'px';}t.setAttribute('aria-hidden','true');
+      var t=el('div','trace'+(s.one?'':(s.head?' head':'')+(s.tail?' tail':'')));t.dataset.id=s.n.id;t.dataset.air=(s.n.title||'Untitled')+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end));t.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);if(s.top){t.style.gridRow=2;t.style.alignSelf='start';t.style.marginTop=(4+s.lane*6)+'px';} else {t.style.gridRow=(L.lanes+2);t.style.alignSelf='start';t.style.marginTop=(s.lane*6)+'px';}t.setAttribute('aria-hidden','true');
       var m3=markOf(s.n);
       if(s.one){t.appendChild(legMark(s.n,m3));t.style.justifyContent='center';}
       else{t.appendChild(mk(m3,s.head?'':'gone'));t.appendChild(el('i'));t.appendChild(mk(m3,s.tail?'':'gone'));}

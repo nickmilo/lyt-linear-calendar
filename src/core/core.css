@@ -532,7 +532,7 @@ body.alt .lseg{cursor:copy}
 .plback{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);background:none;padding:5px 10px 5px 6px;font-size:13px;color:var(--ink)}
 .plback:hover{background:var(--band)}
 .ymenu .ymi.cur{font-weight:700}
-.allcats{display:inline-flex;align-items:stretch;margin:0 10px 0 6px;border:1px solid var(--edge);font-size:12px;color:var(--muted)}
+.allcats{display:inline-flex;align-items:stretch;margin:0 0 0 6px;border:1px solid var(--edge);font-size:12px;color:var(--muted)}
 .allcats .al{display:inline-flex;align-items:center;padding:0 7px;font-weight:600;color:var(--faint);border-right:1px solid var(--edge)}
 .allcats .alb{border:0;background:none;padding:3px 8px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
 .allcats .alb+.alb{border-left:1px solid var(--line)}
@@ -569,3 +569,5 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .effpop{position:absolute;z-index:31;display:flex;flex-wrap:wrap;gap:5px;max-width:420px}
 
 .yrow{margin:-4px 0 6px 60px;font-size:12px;color:var(--muted);width:max-content;gap:6px}.yrow input{width:15px;height:15px}.yrow input:checked::before{width:4px;height:8px}
+.expsec{border-top:0;padding-top:2px;margin-top:10px}.expsec .advhd{font-size:13px;font-weight:700}.expsec .chk{margin-left:22px}
+.airtip .tipmk{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}

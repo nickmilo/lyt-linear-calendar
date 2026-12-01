@@ -249,7 +249,10 @@ var SYNC = {
       if (!held && (n.title || '').trim()) {
         var on = { title: old[0], category: old[4] }; if (old[1]) { on.start = old[1]; if (old[2]) on.end = old[2]; } else on.month = old[3];
         var was = f.path, oldName = fileName(on, {}), newName = fileName(n, {});
-        if (oldName !== newName && was.slice(-oldName.split('/').pop().length) === oldName.split('/').pop()) {
+        var wb = was.split('/').pop().replace(/\.md$/, ''), ok = was.slice(-oldName.split('/').pop().length) === oldName.split('/').pop();
+        /* a calendar-style name whose date went stale (the date changed in the note's properties) still follows the name (Nov 30) */
+        if (!ok && old[0] && titleFrom(wb, on.start ? (on.end && on.end > on.start ? 'span' : 'one') : 'some') === old[0] && wb !== clean(old[0])) ok = true;
+        if (oldName !== newName && ok) {
           var want = inFolder(was) ? FOLDER + '/' + newName : was.replace(/[^/]*$/, '') + newName.split('/').pop();
           if (want !== was) { want = freePath(want); await ensureFolder(want); mine(was); mine(want); await fmgr.renameFile(f, want);
             delete PATHID[was]; FILE[n.id] = want; PATHID[want] = n.id; } }

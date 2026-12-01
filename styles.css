@@ -530,7 +530,7 @@
 .lytlc:not(#lytlc-x) .plback{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);background:none;padding:5px 10px 5px 6px;font-size:13px;color:var(--ink)}
 .lytlc:not(#lytlc-x) .plback:hover{background:var(--band)}
 .lytlc:not(#lytlc-x) .ymenu .ymi.cur{font-weight:700}
-.lytlc:not(#lytlc-x) .allcats{display:inline-flex;align-items:stretch;margin:0 10px 0 6px;border:1px solid var(--edge);font-size:12px;color:var(--muted)}
+.lytlc:not(#lytlc-x) .allcats{display:inline-flex;align-items:stretch;margin:0 0 0 6px;border:1px solid var(--edge);font-size:12px;color:var(--muted)}
 .lytlc:not(#lytlc-x) .allcats .al{display:inline-flex;align-items:center;padding:0 7px;font-weight:600;color:var(--faint);border-right:1px solid var(--edge)}
 .lytlc:not(#lytlc-x) .allcats .alb{border:0;background:none;padding:3px 8px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
 .lytlc:not(#lytlc-x) .allcats .alb+.alb{border-left:1px solid var(--line)}
@@ -573,6 +573,10 @@
 .lytlc:not(#lytlc-x) .yrow{margin:-4px 0 6px 60px;font-size:12px;color:var(--muted);width:max-content;gap:6px}
 .lytlc:not(#lytlc-x) .yrow input{width:15px;height:15px}
 .lytlc:not(#lytlc-x) .yrow input:checked::before{width:4px;height:8px}
+.lytlc:not(#lytlc-x) .expsec{border-top:0;padding-top:2px;margin-top:10px}
+.lytlc:not(#lytlc-x) .expsec .advhd{font-size:13px;font-weight:700}
+.lytlc:not(#lytlc-x) .expsec .chk{margin-left:22px}
+.lytlc:not(#lytlc-x) .airtip .tipmk{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
