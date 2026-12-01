@@ -1427,7 +1427,9 @@ ON(window,'blur',function(){ var D=chipDrag; if(D&&D.el){ chipDrag={}; PF.root.c
 ON(PF.scrollEl,'scroll',function(){ if(S.set.places&&!placeLegend.t)placeLegend.t=requestAnimationFrame(function(){ placeLegend.t=0; placeLegend(); }); },{passive:true});
 ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||(S.set.view&&S.set.view!=='year')||scrollBusy||drag||Date.now()<holdScroll)return; scrollBusy=true; requestAnimationFrame(function(){ scrollBusy=false;
   var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0, rows=PF.root.querySelectorAll('.mrow:not(.h2)'), top=null;
-  for(var i=0;i<rows.length;i++){ if(rows[i].getBoundingClientRect().bottom>hdr+40){ top=rows[i]; break; } }
+  /* the year shown is the one a quarter of the way down the view, so a tall December no longer holds back the new year (Nick, Dec 1) */
+  var vh=PF.scrollEl.getBoundingClientRect&&PF.scrollEl!==document.documentElement&&PF.scrollEl!==document.scrollingElement?PF.scrollEl.getBoundingClientRect().bottom:innerHeight, probe=hdr+Math.min(160,Math.max(40,(vh-hdr)*.25));
+  for(var i=0;i<rows.length;i++){ if(rows[i].getBoundingClientRect().bottom>probe){ top=rows[i]; break; } }
   if(top&&+top.dataset.y!==Y){ Y=+top.dataset.y; S.year=Y; $('ylab').textContent=Y; save(); }
   var doc=PF.themeEl; if(Date.now()-userScrollT>1500)return;
   if(PF.sy()+PF.vh()>doc.scrollHeight-900){ SCR.to+=12; if(SCR.to-SCR.from>59){ var cut=yearRow(Math.floor(SCR.from/12)+1), h0=cut?cut.getBoundingClientRect().top:0; SCR.from+=12; renderYear(); var cut2=yearRow(Math.floor(SCR.from/12)); if(cut2)PF.scroller.scrollBy(0,cut2.getBoundingClientRect().top-h0); } else renderYear(); }
