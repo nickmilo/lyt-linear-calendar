@@ -35,6 +35,8 @@ function cat(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return S.c
 /* single days can be marked a landmark (peak), milestone (flag) or occasion (gift), drawn in their category's gradient (Nov 30) */
 var KINDS={landmark:{shape:'peak',name:'Landmark'},milestone:{shape:'spark',name:'Milestone'},occasion:{shape:'gift',name:'Occasion'}};
 function dayKind(n){ if(!n.start||(n.end&&n.end!==n.start))return null; for(var k in KINDS)if(n[k])return k; return null; }
+/* occasions repeat every year after their first, unless set to once (Nov 30); Feb 29 falls on Feb 28 */
+function yearly(n,y){ if(!n.occasion||n.once||dayKind(n)!=='occasion'||+n.start.slice(0,4)>=y)return null; var md=n.start.slice(5); if(md==='02-29'&&new Date(y,1,29).getMonth()!==1)md='02-28'; return y+'-'+md; }
 function markOf(n){var c=cat(n.category), m=c?c.mark:'none'; var kd=dayKind(n); if(kd){ var k=mcol(m.split(' ').pop()); return KINDS[kd].shape+' '+(MKG[k]?k:'g'); } return m}   /* a landmark day draws as a peak in its category's gradient (Nov 30) */
 /* marks are inline SVG (Obsidian's lint rules out clip-path): shape from the first token, gradient from the last */
 var MKG={v:[['#6c2f90',0],['#13b6e3',1]],m:[['#ed3982',0],['#ffcf34',1]],g:[['#03ae4b',0],['#7cd2f6',1]],p:[['#7a3a9e',0],['#a57be3',1]],y:[['#ffcf34',0],['#ffcf34',.45],['#9a5c73',1]],cy:[['#13b6e3',0],['#13b6e3',.45],['#c64e98',1]],pk:[['#ed3982',0],['#ed3982',.45],['#3a9ad3',1]],
@@ -144,6 +146,7 @@ function segsFor(y,m,d0,d1){
   var out=[];
   S.notes.forEach(function(n){
     var gh=!visible(n); if(!n.start||(gh&&(S.set.ghost===false||goneCat(n))))return;
+    var ry=yearly(n,y); if(ry){ if(ry>=first&&ry<=last){ var rd=parse(ry).getDate(); out.push({n:n,ghost:gh,a:rd,b:rd,head:true,tail:true,one:true,rep:ry}); } return; }
     var e=n.end||n.start;
     if(e<first||n.start>last)return;
     var a=n.start<first?first:n.start, b=e>last?last:e;
@@ -322,13 +325,13 @@ function renderYear0(){
       row.appendChild(c);
     }
     L.segs.forEach(function(s){
-      var b=el('button','seg'+(s.one?' one':'')+(s.head?' head':' cont')+(s.tail?' tail':'')+(s.ghost?' ghost':'')+(s.n.id===pickedId?' picked':''));if(s.ghost){b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
+      var b=el('button','seg'+(s.rep?' rep':'')+(s.one?' one':'')+(s.head?' head':' cont')+(s.tail?' tail':'')+(s.ghost?' ghost':'')+(s.n.id===pickedId?' picked':''));if(s.ghost){b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
       b.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);b.style.gridRow=(s.lane+2);
       b.dataset.id=s.n.id;
       if(S.set.past&&(s.n.end||s.n.start)<TODAY&&!(drag&&drag.id===s.n.id))b.classList.add('old');
       var m2=markOf(s.n);
       if(S.set.lineColor){ var lg=GRAD[mcol(m2.split(' ').pop())]; if(lg)b.style.setProperty('--lc','linear-gradient(90deg,'+lg[0]+','+lg[1]+')'); }   /* the line takes its ends' colors (Nov 30) */
-      b.title=(s.n.title||'Untitled')+' · '+(s.one?nice(s.n.start):nice(s.n.start)+' – '+nice(s.n.end));
+      b.title=(s.n.title||'Untitled')+' · '+(s.rep?nice(s.rep)+' · every year since '+s.n.start.slice(0,4):s.one?nice(s.n.start):nice(s.n.start)+' – '+nice(s.n.end));
       var isRt=s.one&&rt(s.n);
       if(s.one){ if(s.side==='l')b.classList.add('lft'); if(isRt)b.classList.add('rt'); b.appendChild(legMark(s.n,m2)); b.appendChild(labEl(s.n)); }
       else if(S.set.condensed){
@@ -349,7 +352,7 @@ function renderYear0(){
       row.appendChild(b);
     });
     L.ghosts.forEach(function(s){
-      var t=el('div','trace'+(s.one?'':(s.head?' head':'')+(s.tail?' tail':'')));t.dataset.air=(s.n.title||'Untitled')+' \u00b7 '+(s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end));t.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);if(s.top){t.style.gridRow=2;t.style.alignSelf='start';t.style.marginTop=(4+s.lane*6)+'px';} else {t.style.gridRow=(L.lanes+2);t.style.alignSelf='start';t.style.marginTop=(s.lane*6)+'px';}t.setAttribute('aria-hidden','true');
+      var t=el('div','trace'+(s.one?'':(s.head?' head':'')+(s.tail?' tail':'')));t.dataset.air=(s.n.title||'Untitled')+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end));t.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);if(s.top){t.style.gridRow=2;t.style.alignSelf='start';t.style.marginTop=(4+s.lane*6)+'px';} else {t.style.gridRow=(L.lanes+2);t.style.alignSelf='start';t.style.marginTop=(s.lane*6)+'px';}t.setAttribute('aria-hidden','true');
       var m3=markOf(s.n);
       if(s.one){t.appendChild(legMark(s.n,m3));t.style.justifyContent='center';}
       else{t.appendChild(mk(m3,s.head?'':'gone'));t.appendChild(el('i'));t.appendChild(mk(m3,s.tail?'':'gone'));}
@@ -593,7 +596,7 @@ function parseMd(name,text){
   var n={id:uid(),title:title,category:cid,plan:plan||'',reflection:refl||''};
   if(String(fh).toLowerCase()==='true')n.hide=true;
   /* one property, kind: landmark, milestone or occasion (Nick, Nov 30: not three properties); an old landmark: true still reads */
-  var fk=String(fm.kind||'').toLowerCase().trim(); if(KINDS[fk])n[fk]=true; else if(String(fm.landmark).toLowerCase()==='true')n.landmark=true;
+  var fk=String(fm.kind||'').toLowerCase().trim(); if(KINDS[fk])n[fk]=true; if(fk==='occasion'&&String(fm.yearly).toLowerCase()==='false')n.once=true; else if(String(fm.landmark).toLowerCase()==='true')n.landmark=true;
   /* efforts (Nov 30): effort is a list of links (or plain names) on the note; a link needn't have a note behind it */
   var fef=fm[pkey('effort')]!=null?fm[pkey('effort')]:fm.effort;
   if(fef!=null&&fef!==''){ var efl=(Array.isArray(fef)?fef:[fef]).map(function(x){ return String(x).replace(/^\[\[([^\]|]*)(\|[^\]]*)?\]\]$/,'$1').trim(); }).filter(Boolean); if(efl.length)n.effort=efl; }
