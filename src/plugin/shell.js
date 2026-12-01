@@ -211,7 +211,7 @@ var SYNC = {
     if (SYNC.again) { SYNC.again = false; SYNC.later(); }
   },
   write: async function () {
-    var app = PLUGIN.app, vault = app.vault, fmgr = app.fileManager, held = typing(), e = exo(), live = {};
+    var app = PLUGIN.app, vault = app.vault, fmgr = app.fileManager, held = typing(), e = exo(), live = {}, retry = false;
     for (var n of S.notes.slice()) {
       live[n.id] = 1;
       var p = FILE[n.id], f = p && vault.getAbstractFileByPath(p);
@@ -257,8 +257,11 @@ var SYNC = {
           if (want !== was) { want = freePath(want); await ensureFolder(want); mine(was); mine(want); await fmgr.renameFile(f, want);
             delete PATHID[was]; FILE[n.id] = want; PATHID[want] = n.id; } }
       }
-      SNAP[n.id] = snapNote(n);
+      /* while someone is typing, a new name waits: keep the old name in the snapshot so the file is renamed once typing stops (Nov 30: renames were being dropped) */
+      if (held && (n.title || '') !== old[0]) { var sn = JSON.parse(snapNote(n)); sn[0] = old[0]; SNAP[n.id] = JSON.stringify(sn); retry = true; }
+      else SNAP[n.id] = snapNote(n);
     }
+    if (retry) SYNC.later();
     /* the categories note follows the calendar's categories (written once there is a note to sit beside) */
     var ct = catsText();
     if (ct !== CSNAP && (S.notes.length || vault.getAbstractFileByPath(catsPath()))) { var cp = catsPath(), cf = vault.getAbstractFileByPath(cp); mine(cp);
