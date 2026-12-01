@@ -169,9 +169,13 @@ function segsFor(y,m,d0,d1){
   if(held){ var hs=span_(held,held.side); while(occ.length<=drag.lane0)occ.push([]); occ[drag.lane0].push(hs); }
   out.forEach(function(s){
     var i=0, sp;
+    /* a name to the right that would run over the next day's item goes to the left instead, when there's room, so back-to-back days share a line (Nick, Nov 30) */
+    var w=s.one?labDays(s):0, crowd=s.one&&out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+w-1; }), canL=s.one&&s.a-w+1>=d0;
     for(;;i++){
-      sp=span_(s); if(free(i,sp[0],sp[1])){ s.side='r'; break; }
-      if(s.one){ var lp=span_(s,'l'); if(s.a-labDays(s)+1>=d0&&free(i,lp[0],lp[1])){ sp=lp; s.side='l'; break; } }
+      var rp=span_(s), lp=s.one?span_(s,'l'):null;
+      if(crowd&&canL&&free(i,lp[0],lp[1])){ sp=lp; s.side='l'; break; }
+      if(free(i,rp[0],rp[1])){ sp=rp; s.side='r'; break; }
+      if(canL&&free(i,lp[0],lp[1])){ sp=lp; s.side='l'; break; }
     }
     while(occ.length<=i)occ.push([]); occ[i].push(sp); s.lane=i;
   });
