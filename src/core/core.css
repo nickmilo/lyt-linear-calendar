@@ -602,3 +602,5 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .some{position:relative}.somegrip{position:absolute;left:-5px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:3}
 .somegrip:hover,.somedrag .somegrip{background:linear-gradient(90deg,transparent 3px,var(--accent) 3px,var(--accent) 6px,transparent 6px)}
 .somedrag,.somedrag *{cursor:col-resize}
+.seg.flat.out .bar .lab{flex:0 0 4px;min-width:4px;padding:0}.seg.flat.out .olab{position:absolute;bottom:2px;white-space:nowrap;font-weight:600;font-size:11px;pointer-events:none;line-height:1.2}
+.seg.flat.outr .olab{left:100%;padding-left:4px}.seg.flat.outl .olab{right:100%;padding-right:4px}

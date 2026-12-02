@@ -164,7 +164,9 @@ function segsFor(y,m,d0,d1){
   if(drag&&drag.orig&&drag.lane0!=null){ held=out.filter(function(x){return x.n.id===drag.id})[0]||null; if(held)out=out.filter(function(x){return x!==held}); }
   var occ=[];   // per row: the day ranges already taken
   function labDays(s){ if(!named(s.n))return 1; var r=rt(s.n), px=r?22+Math.max(r[0].length,r[1].length)*6:22+(s.n.title||'Untitled').length*6.6; return Math.max(1,Math.ceil(px/COLW)); }
-  function span_(s,side){ if(!s.one)return [s.a,s.b]; var w=labDays(s); if(side==='l')return [Math.max(d0,s.a-w+1),s.a]; return [s.a,Math.min(d1,s.a+w-1)]; }
+  /* condensed (Nick, Dec 2): a span too short to show at least six letters of its name puts the name outside, to the right or left, like a single day */
+  function shortOut(s){ if(!S.set.condensed||s.one||!s.head||!s.tail||!named(s.n))return false; var t=s.n.title||'Untitled'; return (s.b-s.a+1)*COLW-49 < Math.max(29,Math.min(t.length,6)*7.4+10); }
+  function span_(s,side){ if(s.out){ var w2=labDays(s); return side==='l'?[Math.max(d0,s.a-w2),s.b]:[s.a,Math.min(d1,s.b+w2)]; } if(!s.one)return [s.a,s.b]; var w=labDays(s); if(side==='l')return [Math.max(d0,s.a-w+1),s.a]; return [s.a,Math.min(d1,s.a+w-1)]; }
   function free(i,a,b){ return !(occ[i]||[]).some(function(r){return a<=r[1]&&b>=r[0];}); }
   if(held){ var hs=span_(held,held.side); while(occ.length<=drag.lane0)occ.push([]); occ[drag.lane0].push(hs); }
   /* names may run into the Sometime Sidebar, but not when it holds items of its own (Nick, Dec 2) */
@@ -172,9 +174,10 @@ function segsFor(y,m,d0,d1){
   out.forEach(function(s){
     var i=0, sp;
     /* a name to the right that would run over the next day's item goes to the left instead, when there's room, so back-to-back days share a line (Nick, Nov 30) */
-    var w=s.one?labDays(s):0, over=s.one&&s.a+w-1>d1&&someFull, crowd=s.one&&(over||out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+w-1; })), canL=s.one&&s.a-w+1>=d0;
+    s.out=shortOut(s); var lo=s.one||s.out, e0=s.out?s.b:s.a, w=lo?labDays(s)-(s.out?0:1):0;
+    var over=lo&&e0+w>d1&&someFull, crowd=lo&&(over||out.some(function(o){ return o!==s&&o.a>e0&&o.a<=e0+w; })), canL=lo&&s.a-w>=d0;
     for(;;i++){
-      var rp=span_(s), lp=s.one?span_(s,'l'):null;
+      var rp=span_(s), lp=lo?span_(s,'l'):null;
       if(crowd&&canL&&free(i,lp[0],lp[1])){ sp=lp; s.side='l'; break; }
       if(free(i,rp[0],rp[1])&&!(over&&canL)){ sp=rp; s.side='r'; break; }   /* never run into the Sometime Sidebar when a lower line has room on the left */
       if(canL&&free(i,lp[0],lp[1])){ sp=lp; s.side='l'; break; }
@@ -403,9 +406,10 @@ function renderYear0(){
         b.classList.add('flat');
         var bar=el('span','bar');
         if(s.head)bar.appendChild(mk(m2)); else bar.appendChild(el('i')).style.flex='0 0 10px';
-        bar.appendChild(el('span','lab',named(s.n)?(s.n.title||'Untitled'):''));bar.appendChild(el('i'));
+        bar.appendChild(el('span','lab',named(s.n)&&!s.out?(s.n.title||'Untitled'):''));bar.appendChild(el('i'));
         if(s.tail)bar.appendChild(mk(m2));
         b.appendChild(bar);
+        if(s.out){ b.classList.add('out',s.side==='l'?'outl':'outr'); b.appendChild(el('span','olab',s.n.title||'Untitled')); }
       }
       else{
         b.appendChild(el('span','lab',named(s.n)?(s.n.title||'Untitled'):''));
