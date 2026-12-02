@@ -170,11 +170,11 @@ function segsFor(y,m,d0,d1){
   out.forEach(function(s){
     var i=0, sp;
     /* a name to the right that would run over the next day's item goes to the left instead, when there's room, so back-to-back days share a line (Nick, Nov 30) */
-    var w=s.one?labDays(s):0, crowd=s.one&&out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+w-1; }), canL=s.one&&s.a-w+1>=d0;
+    var w=s.one?labDays(s):0, over=s.one&&s.a+w-1>d1, crowd=s.one&&(over||out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+w-1; })), canL=s.one&&s.a-w+1>=d0;
     for(;;i++){
       var rp=span_(s), lp=s.one?span_(s,'l'):null;
       if(crowd&&canL&&free(i,lp[0],lp[1])){ sp=lp; s.side='l'; break; }
-      if(free(i,rp[0],rp[1])){ sp=rp; s.side='r'; break; }
+      if(free(i,rp[0],rp[1])&&!(over&&canL)){ sp=rp; s.side='r'; break; }   /* never run into the Sometime Sidebar when a lower line has room on the left */
       if(canL&&free(i,lp[0],lp[1])){ sp=lp; s.side='l'; break; }
     }
     while(occ.length<=i)occ.push([]); occ[i].push(sp); s.lane=i;
