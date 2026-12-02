@@ -377,7 +377,7 @@ function renderYear0(){
     function pack(list){ var tl=[]; list.sort(function(x,y){return x.a-y.a}).forEach(function(g){ for(var i=0;i<tl.length;i++){ if(tl[i]<g.a){tl[i]=g.b;g.lane=i;return;} } g.lane=Math.min(tl.length,2); if(tl.length<3)tl.push(g.b); else tl[2]=Math.max(tl[2],g.b); }); return tl.length; }
     var gTop=[], gLow=[]; L.ghosts.forEach(function(g){ (L.segs.some(function(v){return v.a<=g.b&&v.b>=g.a;})?gLow:gTop).push(g); g.top=gLow.indexOf(g)<0; });
     pack(gTop); var gl=pack(gLow);
-    row.style.gridTemplateRows='24px repeat('+L.lanes+','+(S.set.condensed?'19px':'31px')+')'+(gl?' '+(gl*6)+'px':'')+' 4px';
+    row.style.gridTemplateRows='24px repeat('+L.lanes+','+(S.set.condensed?'19px':'31px')+')'+(gl?' '+(gl*6)+'px':'')+' minmax(4px,auto)';   /* the last track grows when the Sometime Sidebar holds more than the days need (Nick, Dec 2) */
     var nm=el('div','mname',bi?'':MN[m]);nm.dataset.m=m;nm.dataset.ym=yy+'-'+pad(m+1);if(S.set.scroll&&!bi&&(m===0||(SCR&&yy*12+m===SCR.from)))nm.appendChild(el('span','myr num',yy));row.appendChild(nm);
     for(var d=d0;d<d0+NC;d++){
       var c=el('div','day');c.style.gridColumn=(d-off+1);
