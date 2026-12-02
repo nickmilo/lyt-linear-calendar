@@ -1442,6 +1442,13 @@ $('settingsBtn').onclick=function(){ if($('setdd').classList.contains('open'))cl
 
 ON(window,'resize',relayout);
 $('printBtn').onclick=function(e){ e.stopPropagation(); openPrint(); };
+/* the Sometime Sidebar's left edge: grab on hover, drag to widen or narrow (Nick, Dec 2) */
+ON(PF.root,'pointerdown',function(e){ var g=e.target.closest&&e.target.closest('.somegrip'); if(!g)return; e.preventDefault(); e.stopPropagation();
+  var x0=e.clientX, w0=Math.max(90,Math.min(480,S.set.someW||150)), w=w0; PF.root.classList.add('somedrag');
+  var mv=function(ev){ w=Math.max(90,Math.min(480,w0-(ev.clientX-x0))); PF.root.style.setProperty('--somew',w+'px'); };
+  var up=function(){ window.removeEventListener('pointermove',mv,true); window.removeEventListener('pointerup',up,true); PF.root.classList.remove('somedrag'); if(w!==w0){ S.set.someW=Math.round(w); save(); renderYear(); } };
+  window.addEventListener('pointermove',mv,true); window.addEventListener('pointerup',up,true); },true);
+ON(PF.root,'dblclick',function(e){ if(e.target.closest&&e.target.closest('.somegrip')){ delete S.set.someW; save(); renderYear(); } });
 $('hlCaret').onclick=function(e){ e.stopPropagation(); hlMenu(); };
 $('placesBtn').onclick=function(){ S.set.places=!S.set.places; if(S.set.view==='life')setView('year'); save(); renderYear(); };
 lifeSync();

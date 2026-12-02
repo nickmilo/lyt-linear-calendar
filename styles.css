@@ -638,6 +638,10 @@
 .lytlc:not(#lytlc-x) .fld .gcat{margin:0;line-height:1.2;font-size:13px;gap:6px;grid-template-columns:16px 1fr auto}
 .lytlc:not(#lytlc-x) .gcat .gnum{font-size:12px}
 .lytlc:not(#lytlc-x) .gcat .mk{width:12px;height:12px}
+.lytlc:not(#lytlc-x) .some{position:relative}
+.lytlc:not(#lytlc-x) .somegrip{position:absolute;left:-5px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:3}
+.lytlc:not(#lytlc-x) .somegrip:hover,.lytlc:not(#lytlc-x) .somedrag .somegrip{background:linear-gradient(90deg,transparent 3px,var(--accent) 3px,var(--accent) 6px,transparent 6px)}
+.lytlc:not(#lytlc-x) .somedrag,.lytlc:not(#lytlc-x) .somedrag *{cursor:col-resize}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

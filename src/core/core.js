@@ -350,7 +350,7 @@ function renderYear0(){
   var cw=PF.root.querySelector('.day[data-date]'); if(cw&&cw.offsetWidth)COLW=cw.offsetWidth;
   if(!S.set.scroll||Y==null)Y=S.year; $('ylab').textContent=Y;
   var root=$('year');root.textContent='';
-  var HALF=!!S.set.half, NC=HALF?16:31, COLS='44px repeat('+NC+',minmax(0,1fr)) '+(S.set.someMin?'34px':'150px');
+  var HALF=!!S.set.half, NC=HALF?16:31, COLS='44px repeat('+NC+',minmax(0,1fr)) '+(S.set.someMin?'34px':'var(--somew,150px)'); PF.root.style.setProperty('--somew',Math.max(90,Math.min(480,S.set.someW||150))+'px');
   root.classList.toggle('scrolly',!!S.set.scroll);
   root.classList.toggle('half',HALF); root.classList.toggle('cond',!!S.set.condensed);
   root.style.setProperty('--ho',Math.max(0,Math.round(COLW/2-5.5))+'px');
@@ -421,7 +421,7 @@ function renderYear0(){
       else{t.appendChild(mk(m3,s.head?'':'gone'));t.appendChild(el('i'));t.appendChild(mk(m3,s.tail?'':'gone'));}
       row.appendChild(t);
     });
-    var so=el('div','some'+(S.set.someMin?' mini':''));so.dataset.m=m;so.dataset.ym=yy+'-'+pad(m+1);so.style.gridColumn=(NC+2);
+    var so=el('div','some'+(S.set.someMin?' mini':''));so.dataset.m=m;so.dataset.ym=yy+'-'+pad(m+1);so.style.gridColumn=(NC+2); if(!S.set.someMin){ var sg=el('div','somegrip'); sg.title='Drag to widen or narrow the Sometime Sidebar · double-click to reset'; so.appendChild(sg); }
     if(bi){ row.appendChild(so); root.appendChild(row); return; }
     var mkey=yy+'-'+pad(m+1);
     var shown=0, extra=0, names=[];
