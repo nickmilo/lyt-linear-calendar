@@ -167,10 +167,12 @@ function segsFor(y,m,d0,d1){
   function span_(s,side){ if(!s.one)return [s.a,s.b]; var w=labDays(s); if(side==='l')return [Math.max(d0,s.a-w+1),s.a]; return [s.a,Math.min(d1,s.a+w-1)]; }
   function free(i,a,b){ return !(occ[i]||[]).some(function(r){return a<=r[1]&&b>=r[0];}); }
   if(held){ var hs=span_(held,held.side); while(occ.length<=drag.lane0)occ.push([]); occ[drag.lane0].push(hs); }
+  /* names may run into the Sometime Sidebar, but not when it holds items of its own (Nick, Dec 2) */
+  var mk=y+'-'+pad(m+1), someFull=d1===len&&!S.set.someMin&&S.notes.some(function(n){ return !n.start&&n.month===mk&&(visible(n)||(S.set.ghost!==false&&!goneCat(n))); });
   out.forEach(function(s){
     var i=0, sp;
     /* a name to the right that would run over the next day's item goes to the left instead, when there's room, so back-to-back days share a line (Nick, Nov 30) */
-    var w=s.one?labDays(s):0, over=s.one&&s.a+w-1>d1, crowd=s.one&&(over||out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+w-1; })), canL=s.one&&s.a-w+1>=d0;
+    var w=s.one?labDays(s):0, over=s.one&&s.a+w-1>d1&&someFull, crowd=s.one&&(over||out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+w-1; })), canL=s.one&&s.a-w+1>=d0;
     for(;;i++){
       var rp=span_(s), lp=s.one?span_(s,'l'):null;
       if(crowd&&canL&&free(i,lp[0],lp[1])){ sp=lp; s.side='l'; break; }
