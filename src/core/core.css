@@ -604,3 +604,9 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .somedrag,.somedrag *{cursor:col-resize}
 .seg.flat.out .bar .lab{flex:0 0 4px;min-width:4px;padding:0}.seg.flat.out .olab{position:absolute;bottom:2px;white-space:nowrap;font-weight:600;font-size:11px;pointer-events:none;line-height:1.2}
 .seg.flat.outr .olab{left:100%;padding-left:4px}.seg.flat.outl .olab{right:100%;padding-right:4px}
+/* phones: header controls and categories fold behind carets (Dec 5) */
+.mob.hdrc header > #shape,.mob.hdrc header > .icon:not(#hdrCaret),.mob.hdrc header > .tools{display:none}
+.mob.catc #cats > :not(.lbl):not(.catcaret){display:none}
+.mob #cats .catcaret,.mob #hdrCaret{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink)}
+.chip.solo{border-color:var(--accent);color:var(--accent);font-weight:700}
+.mob.catc #cats > .chip.solo{display:inline-flex}

@@ -238,6 +238,11 @@ function renderCats(){ renderCats0(); placeLegend.k=null; placeLegend(); }
 function renderCats0(){
   var c=$('cats');c.textContent='';
   c.appendChild(el('span','lbl','Categories'));
+  /* on a phone the categories fold away behind a caret (Nick, Dec 5); never on desktop */
+  if(isMob()){ var cc=el('button','icon catcaret'); cc.innerHTML=chev(S.set.catsOpen?'d':'r'); cc.setAttribute('aria-expanded',!!S.set.catsOpen); cc.setAttribute('aria-label',S.set.catsOpen?'Hide the categories':'Show the categories');
+    cc.onclick=function(){ S.set.catsOpen=!S.set.catsOpen; save(); mobSync(); renderCats(); }; c.appendChild(cc); }
+  /* an effort shown alone says so, and one tap ends it: on a phone there's no Cmd-click to undo it (Nick, Dec 5) */
+  if(PF.advanced&&S.set.effSolo){ var so=el('button','chip solo','Only '+S.set.effSolo+' \u2715'); so.title='Showing only '+S.set.effSolo+'. Click to show everything again'; so.onclick=function(){ S.set.effSolo=null; save(); renderCats(); renderYear(); }; c.appendChild(so); }
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
   var ids=S.cats.map(function(k){ return k.id; }).concat(['__none']), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
   /* every category at once (Nick, Nov 30): one two-part button at the end of the row. Left: Show all when anything is hidden, Mute all when everything shows. Right: Turn all off */
@@ -1132,7 +1137,13 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 /* ---------- start: wire the interface to the page (the platform calls this once its markup is in place) ---------- */
 /* the Holidays category arrives once, switched off (Nov 30) */
 function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=true; save(); } if(S.set.holAdded) return; S.set.holAdded=true; var hc0=holCat(); if(hc0&&hc0.more===undefined)hc0.more=true; if(!hc0){ S.cats.push({id:'hol',name:'Holidays',mark:'c m',more:true}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
+/* phones (Nick, Dec 5): the header's controls and the categories fold behind carets; desktop never changes */
+function isMob(){ return !!PF.mobile||(window.matchMedia&&matchMedia('(max-width: 720px)').matches); }
+function mobSync(){ var m=isMob(); PF.root.classList.toggle('mob',m); PF.root.classList.toggle('hdrc',m&&!S.set.hdrOpen); PF.root.classList.toggle('catc',m&&!S.set.catsOpen);
+  var hc=$('hdrCaret'); if(hc){ hc.hidden=!m; hc.innerHTML=chev(S.set.hdrOpen?'u':'d'); hc.setAttribute('aria-expanded',!!S.set.hdrOpen); hc.setAttribute('aria-label',S.set.hdrOpen?'Hide the menu':'Show the menu'); } }
 function initUI(){ ensureHolidays(); histBase();
+  (function(){ var hd=PF.root.querySelector('header'), hc=el('button','icon'); hc.id='hdrCaret'; hd.insertBefore(hc,hd.querySelector('.yr').nextSibling); hc.onclick=function(){ S.set.hdrOpen=!S.set.hdrOpen; save(); mobSync(); };
+    mobSync(); if(window.matchMedia){ var mq=matchMedia('(max-width: 720px)'), on=function(){ mobSync(); renderCats(); }; if(mq.addEventListener)mq.addEventListener('change',on); else if(mq.addListener)mq.addListener(on); } })();
   /* the airport tip: instant, under whatever names a code */
   var at=null, slow=0, px=0, py=0;
   /* above: the browser's own date tip shows below the pointer (Nick, Nov 30) */
