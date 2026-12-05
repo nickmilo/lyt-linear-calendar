@@ -44,7 +44,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.5}
 a{color:var(--accent)}
 .sr{position:absolute;left:-9999px}
 
-/* marks: Maya's shapes and gradients */
+/* marks: LYT shapes and gradients */
 .mk{display:inline-block;width:11px;height:11px;flex:none}
 .mk{overflow:visible}
 .mk.t.out,.mk.t.ret{scale:1.4}

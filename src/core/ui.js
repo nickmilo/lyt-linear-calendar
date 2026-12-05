@@ -287,7 +287,7 @@ function renderCats0(){
 var chipDrag={};
 function chipFollow(D,x){ D.el.style.transform='none'; var r=D.el.getBoundingClientRect(); D.el.style.transform='translateX('+(x-D.grab-r.left)+'px)'; return r; }
 var SWATCH=['#ed3982','#c8175f','#f6a3c6','#6c2f90','#5b2e91','#13b6e3','#4072ba','#03ae4b','#7cd2f6','#ffcf34'];
-/* a thread's colour: Maya's colours, any colour, or Auto (a shade of its category) */
+/* a thread's colour: LYT colours, any colour, or Auto (a shade of its category) */
 function colorRow(t,after){ var r=el('div','lcolors'); r.setAttribute('role','group'); r.setAttribute('aria-label','Colour for '+t.name);
   var au=el('button','lsw auto'+(t.color?'':' on'),'Auto');au.title='A shade of the category’s colours';au.onclick=function(e){e.stopPropagation(); delete t.color; save(); after(); };r.appendChild(au);
   SWATCH.forEach(function(c){ var b=el('button','lsw'+(t.color===c?' on':''));b.style.background=c;b.setAttribute('aria-label','Colour '+c);b.onclick=function(e){e.stopPropagation(); t.color=c; save(); after(); };r.appendChild(b); });
