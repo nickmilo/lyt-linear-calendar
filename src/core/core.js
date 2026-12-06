@@ -225,10 +225,20 @@ var PLACEPAL={
   'b7':{n:'Coral reef',t:'lin',c:['#ff5e7e','#ffb347','#2ad1c9']},'b8':{n:'Nebula bloom',t:'rad',c:['#fff36b','#ff4fd8','#3b1d8f']},
   'b9':{n:'Moss sunrise',t:'lin',c:['#3f6b1f','#c9e84a','#ff6ad5']},'b10':{n:'Dragonfly wing',t:'lin',c:['#2fd5ff','#b3ff5c','#ff7bd8','#6a4cff']},
   'b11':{n:'Tiger lily',t:'band',c:['#ff6a13','#3a1240']},'b12':{n:'Rainforest',t:'rad',c:['#e9ff70','#2fbf5f','#0c3a3a']}};
-var PLACEROWS=[['sv','sg','ss','sp','sn','so','st','sr','dk'],PLACEGRADS.concat(['xo']),['b1','b2','b3','b4','b5','b6','b7','b8','b9','b10','b11','b12']];
+/* Dec 6 (Nick): flat hues with just a little gradient; textures only checks and vertical stripes; of the psychedelic set, the five kept plus three radials like Rainforest */
+var HUES=[['f1','violet','#7d4fd1','#9a70e6'],['f2','blue','#3d63e0','#5c8df2'],['f3','sky','#2ea6e0','#52c6ee'],['f4','teal','#1fa89a','#3dc9b1'],['f5','green','#2fa860','#55c470'],['f6','lime','#86c23a','#b2db50'],
+  ['f7','gold','#dcb12c','#efcb54'],['f8','orange','#ec8632','#f6a658'],['f9','coral red','#e0514b','#ef7262'],['f10','pink','#e6508e','#f378ac'],['f11','magenta','#b23cbe','#cf62d6'],['f12','slate','#5b6478','#7b8498']];
+HUES.forEach(function(h){ PLACEPAL[h[0]]={n:h[1],t:'lin',c:[h[2],h[3]]}; PLACEPAL['c'+h[0]]={n:h[1]+' checks',t:'chk',c:[h[2],h[3]]}; PLACEPAL['v'+h[0]]={n:h[1]+' stripes',t:'vst',c:[h[2],h[3]]}; });
+PLACEPAL.r1={n:'Lagoon',t:'rad',c:['#c8fff4','#22b8c8','#0a2a4a']}; PLACEPAL.r2={n:'Ember',t:'rad',c:['#fff0a8','#ff7a2f','#4a1222']}; PLACEPAL.r3={n:'Orchid',t:'rad',c:['#ffe6ff','#c552e8','#2c1050']};
+var HUEKEYS=HUES.map(function(h){ return h[0]; });
+var PLACEROWS=[HUEKEYS.concat(['dk']),['cf1','cf3','cf5','cf7','cf9','cf11','vf2','vf4','vf6','vf8','vf10','vf12'],['b12','r1','r2','r3','b8','b10','b7','b4']];
+/* the two textures: a light-and-dark overlay on the color, so they read in light and dark themes */
+var TEX={chk:'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%278%27 height=%278%27%3E%3Cpath d=%27M0 0h4v4H0z%27 fill=%27%23fff%27 fill-opacity=%27.2%27/%3E%3Cpath d=%27M4 4h4v4H4z%27 fill=%27%23000%27 fill-opacity=%27.1%27/%3E%3C/svg%3E")',
+  vst:'repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,rgba(0,0,0,.08) 2px 5px)'};
 function placePal(k){ if(PLACEPAL[k])return PLACEPAL[k]; var g=GRAD[k]||GRAD.none; return {n:k,t:'lin',c:[g[0],g[0],g[1]]}; }   /* the originals hold their first color a little longer */
 /* a background for the key; tint mixes each stop toward the page color for the calendar's days */
 function placeBg(k,tint){ var P=placePal(k), n=P.c.length, col=function(c){ return tint?'color-mix(in srgb,'+c+' '+tint+'%,var(--bg))':c; };
+  if(TEX[P.t])return TEX[P.t]+',linear-gradient(180deg,'+col(P.c[0])+','+col(P.c[1])+')';
   if(P.t==='band'){ var st=[]; P.c.forEach(function(c,i){ st.push(col(c)+' '+Math.round(i*100/n)+'%',col(c)+' '+Math.round((i+1)*100/n)+'%'); }); return 'linear-gradient(180deg,'+st.join(',')+')'; }
   var stops=P.c.map(function(c,i){ return col(c)+' '+Math.round(i*100/(n-1))+'%'; }).join(',');
   return P.t==='rad'?'radial-gradient(circle at 50% 50%,'+stops+')':'linear-gradient(180deg,'+stops+')'; }
@@ -243,7 +253,7 @@ function placeBar(k){ return 'linear-gradient(180deg,'+placeStops(k).map(functio
 function placeOrder(){ var c={}; whereEvents().forEach(function(e){ if(e.p)c[e.p]=(c[e.p]||0)+1; });
   return Object.keys(c).sort(function(a,b){ return c[b]-c[a]||a.localeCompare(b); }); }
 /* your own choices first; then the top four places get a near-solid each, and the rest the dark one */
-function placeKeys(order){ var pc=S.set.placeColor||{}, used={}, out={}, top=['sv','sg','ss','sp','sn','so','st','sr'], k=0; order=order||placeOrder();
+function placeKeys(order){ var pc=S.set.placeColor||{}, used={}, out={}, top=['f1','f7','f3','f10','f5','f8','f4','f9'], k=0; order=order||placeOrder();
   order.forEach(function(p){ if(PLACEPAL[pc[p]]||GRAD[pc[p]]){ out[p]=pc[p]; used[pc[p]]=1; } });
   order.forEach(function(p,i){ if(out[p])return; if(i>=4){ out[p]='dk'; return; } while(k<top.length&&used[top[k]])k++; out[p]=top[k]||'dk'; used[out[p]]=1; k++; });
   return out; }
@@ -267,7 +277,7 @@ function placeColors(){ var root=$('year'), mode=hlMode(), vis=!!PF.advanced&&S.
   root.classList.toggle('places',on); placeLegend.k=null;
   if(!on||!has){ placeLegend(); return; } var order=placeOrder(), keys=placeKeys(order), map=placeDays();
   root.querySelectorAll('.day[data-date]').forEach(function(c){ var w=map[c.dataset.date]; if(!w||!w.place)return; var k=keys[w.place];
-    c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=(S.set.weekends&&c.classList.contains('we')?'linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent),color-mix(in srgb,var(--ink) 9%,transparent)),':'')+placeBg(k,S.set.placeTint||45); c.classList.add('placed'); c.dataset.place=w.place; c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; });
+    c.style.setProperty('--p0',placePal(k).c[0]); c.style.backgroundImage=(S.set.weekends&&c.classList.contains('we')?'linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent),color-mix(in srgb,var(--ink) 9%,transparent)),':'')+(spotMute(w.place)?SPOTBG:placeBg(k,S.set.spot?Math.min(90,(S.set.placeTint||45)+20):(S.set.placeTint||45))); c.classList.add('placed'); c.dataset.place=w.place; c.title=nice(c.dataset.date)+' · '+w.place+' ('+w.len+(w.len===1?' day':' days')+')'; });
   placeLegend(); }
 /* ---------- Focus (Nick, Nov 30): where your intense attention went, painted day by day for an effort; a layer of its own, never events.
    Stretches live on the effort's own note as a focus property, one line each: 2026-04-10 → 2026-04-17, with · 60% when shared */
@@ -277,11 +287,16 @@ function focusAt(ds){ var on=focusList().filter(function(f){ return f.from<=ds&&
   var w=on.map(function(f){ return {f:f,w:f.share>0?f.share:(rest||100/on.length)}; }), sum=w.reduce(function(a,x){return a+x.w;},0)||1; w.forEach(function(x){ x.w=x.w/sum; }); return w; }
 function focusOrder(){ var c={}, mine=S.set.focusOrder||[]; focusList().forEach(function(f){ c[f.eff]=(c[f.eff]||0)+diff(f.from,f.to||f.from)+1; }); return Object.keys(c).sort(function(a,b){ var ia=mine.indexOf(a), ib=mine.indexOf(b); if(ia>=0||ib>=0)return (ia<0?1e9:ia)-(ib<0?1e9:ib); return c[b]-c[a]||a.localeCompare(b); }); }
 /* an effort keeps its color: your pick, or the one it got when it first appeared, remembered (Nick, Nov 30: colors kept changing as days were added) */
-function focusKeys(){ var fc=S.set.focusColor||{}, fa=S.set.focusAuto=S.set.focusAuto||{}, used={}, out={}, pool=['sv','sg','ss','sp','sn','so','st','sr'].concat(PLACEGRADS), k=0, grew=false;
+function focusKeys(){ if(S.set.focusAutoV!==2){ S.set.focusAuto={}; S.set.focusAutoV=2; } var fc=S.set.focusColor||{}, fa=S.set.focusAuto=S.set.focusAuto||{}, used={}, out={}, pool=['f1','f3','f8','f5','f10','f7','f4','f11','f2','f9','f6','f12','cf1','vf3','cf8','vf5'], k=0, grew=false;
   var first={}; focusList().forEach(function(f){ if(!first[f.eff]||f.from<first[f.eff])first[f.eff]=f.from; }); var order=Object.keys(first).sort(function(a,b){ return first[a]<first[b]?-1:first[a]>first[b]?1:a.localeCompare(b); });
   order.forEach(function(e){ var x=PLACEPAL[fc[e]]||GRAD[fc[e]]?fc[e]:(PLACEPAL[fa[e]]||GRAD[fa[e]]?fa[e]:null); if(x){ out[e]=x; used[x]=1; } });
   order.forEach(function(e){ if(out[e])return; while(k<pool.length&&used[pool[k]])k++; out[e]=pool[k%pool.length]||'dk'; used[out[e]]=1; fa[e]=out[e]; grew=true; k++; });
   if(grew)save(); return out; }
+/* Spotlight (Dec 6): Cmd-click a name in the Threads legend; only a chip at the legend's end shows it's on */
+function spotSet(k){ S.set.spot=S.set.spot===k?null:k; placeLegend.k=null; save(); renderYear(); }
+function spotMute(k){ return S.set.spot&&k!==S.set.spot; }
+var SPOTBG='linear-gradient(color-mix(in srgb,var(--ink) 5%,transparent),color-mix(in srgb,var(--ink) 5%,transparent))';
+function spotChip(lg){ if(!S.set.spot)return; var x=el('button','pli spotx','Spotlight: '+S.set.spot+' \u2715'); x.title='Show every thread again'; x.onclick=function(e){ e.stopPropagation(); spotSet(S.set.spot); }; lg.appendChild(x); }
 function focusRename(a,b){ focusList().forEach(function(f){ if(f.eff===a)f.eff=b; }); ['focusColor','focusAuto'].forEach(function(k){ var m=S.set[k]; if(m&&m[a]){ if(!m[b])m[b]=m[a]; delete m[a]; } });
   if(PF.renameEffort)PF.renameEffort(a,b); save(); renderYear(); toast('Renamed '+a+' to '+b); }
 function focusLine(f){ return f.from+(f.to&&f.to!==f.from?' → '+f.to:'')+(f.share>0?' · '+f.share+'%':''); }
@@ -290,14 +305,14 @@ function focusParse(eff,v){ return (Array.isArray(v)?v:[v]).map(function(x){ var
 function focusPaint(){ var keys=focusKeys(), tint=S.set.placeTint||45, col=function(k){ return 'color-mix(in srgb,'+placePal(k).c[0]+' '+tint+'%,var(--bg))'; };
   $('year').querySelectorAll('.day[data-date]').forEach(function(c){ var w=focusAt(c.dataset.date); if(!w.length)return;
     var we=S.set.weekends&&c.classList.contains('we')?'linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent),color-mix(in srgb,var(--ink) 9%,transparent)),':'', bg;
-    if(w.length===1)bg=placeBg(keys[w[0].f.eff],tint); else { var at=0, st=[]; w.forEach(function(x){ var cc=col(keys[x.f.eff]); st.push(cc+' '+Math.round(at*100)+'%'); at+=x.w; st.push(cc+' '+Math.round(at*100)+'%'); }); bg='linear-gradient(180deg,'+st.join(',')+')'; }
+    if(S.set.spot&&w.every(function(x){ return spotMute(x.f.eff); }))bg=SPOTBG; else if(S.set.spot)bg=placeBg(keys[S.set.spot],Math.min(90,tint+20)); else if(w.length===1)bg=placeBg(keys[w[0].f.eff],tint); else { var at=0, st=[]; w.forEach(function(x){ var cc=col(keys[x.f.eff]); st.push(cc+' '+Math.round(at*100)+'%'); at+=x.w; st.push(cc+' '+Math.round(at*100)+'%'); }); bg='linear-gradient(180deg,'+st.join(',')+')'; }
     c.style.backgroundImage=we+bg; c.classList.add('placed','focused'); c.dataset.focus=w.map(function(x){ return x.f.eff; }).join(' + ');
     c.title=nice(c.dataset.date)+' · '+w.map(function(x){ return x.f.eff+(w.length>1?' '+Math.round(x.w*100)+'%':''); }).join(' + '); }); }
 function focusLegend(bar,old){ var keys=focusKeys(), seen={}; $('year').querySelectorAll('.day.focused').forEach(function(c){ focusAt(c.dataset.date).forEach(function(x){ seen[x.f.eff]=1; }); });
   var list=focusOrder().filter(function(e){ return seen[e]; }), k='F|'+list.map(function(e){ return e+'='+keys[e]; }).join('|');
   if(old&&placeLegend.k===k)return; placeLegend.k=k;
   var lg=el('div','plegend'); list.forEach(function(e){ var it=el('button','pli'); it.dataset.place=e; it.title='Click or right-click to choose a color for '+e; var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[e]); it.appendChild(sw); it.appendChild(document.createTextNode(e));
-    var pick=function(ev){ ev.preventDefault(); ev.stopPropagation(); placePick(it,e,keys[e],'focusColor'); }; it.onclick=pick; it.oncontextmenu=pick;
+    var pick=function(ev){ ev.preventDefault(); ev.stopPropagation(); if(ev.type==='click'&&(ev.metaKey||ev.ctrlKey)){ spotSet(e); return; } placePick(it,e,keys[e],'focusColor'); }; it.onclick=pick; it.oncontextmenu=pick; if(S.set.spot===e)it.classList.add('lit');
     /* drag a name left or right to reorder; the order also stacks shared days and the summary (Nick, Nov 30) */
     it.draggable=true; it.ondragstart=function(ev){ ev.dataTransfer.setData('text/plain',e); ev.dataTransfer.effectAllowed='move'; it.classList.add('lifting'); }; it.ondragend=function(){ it.classList.remove('lifting'); };
     it.ondragover=function(ev){ ev.preventDefault(); var r=it.getBoundingClientRect(); it.classList.toggle('dropl',ev.clientX<r.left+r.width/2); it.classList.toggle('dropr',ev.clientX>=r.left+r.width/2); };
@@ -305,6 +320,7 @@ function focusLegend(bar,old){ var keys=focusKeys(), seen={}; $('year').querySel
     it.ondrop=function(ev){ ev.preventDefault(); var from=ev.dataTransfer.getData('text/plain'), after=it.classList.contains('dropr'); it.classList.remove('dropl','dropr'); if(!from||from===e)return;
       var o=focusOrder().filter(function(x){ return x!==from; }), at=o.indexOf(e)+(after?1:0); o.splice(at,0,from); S.set.focusOrder=o; placeLegend.k=null; save(); renderYear(); };
     lg.appendChild(it); });
+  spotChip(lg);
   if(!list.length)lg.appendChild(el('span','pli','Drag across days to mark where your focus went'));
   else { var gl=el('button','plopen','Focus at a glance \u2192'); gl.onclick=function(e){ e.stopPropagation(); openGlance(Y); }; lg.appendChild(gl); }
   if(old)old.replaceWith(lg); else bar.appendChild(lg); }
@@ -324,7 +340,8 @@ function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.con
   if(old&&placeLegend.k===k&&!old.querySelector('.ppick'))return; if(old&&old.querySelector('.ppick')&&placeLegend.k===k)return; placeLegend.k=k;
   var lg=el('div','plegend'); list.forEach(function(p){ var it=airAttr(el('button','pli'),p); it.dataset.place=p; it.setAttribute('aria-description','Click or right-click to choose a color for '+p);
     var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
-    it.onclick=it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); placePick(it,p,keys[p]); }; lg.appendChild(it); });
+    it.onclick=it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); if(e.type==='click'&&(e.metaKey||e.ctrlKey)){ spotSet(p); return; } placePick(it,p,keys[p]); }; if(S.set.spot===p)it.classList.add('lit'); lg.appendChild(it); });
+  spotChip(lg);
   var ay=el('button','plopen','Across the years \u2192'); ay.onclick=function(e){ e.stopPropagation(); openPlacesLife(); }; lg.appendChild(ay);
   if(old)old.replaceWith(lg); else bar.appendChild(lg); }
 function placePick(anchor,p,cur,store){ store=store||'placeColor'; var old=PF.root.querySelector('.ppick'); if(old){ var same=old.dataset.place===p; old.remove(); if(same)return; }
