@@ -740,12 +740,15 @@ function checkCode(v){
 }
 var KEYS=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘↵':'Ctrl ↵';
 /* keep a pop-up on screen: placed once at (x,y), then re-fitted whenever its content grows (the unlock box, a date picker…) */
-function keepIn(p,x,y){ function fit(){ if(!p.isConnected)return; var r=p.getBoundingClientRect();
+function keepIn(p,x,y){ function fit(){ if(!p.isConnected)return; if(mobTop(p))return; var r=p.getBoundingClientRect();
     p.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px'; p.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px'; }
-  fit(); if(window.ResizeObserver){ var ro=new ResizeObserver(fit); ro.observe(p); } }
+  fit(); watchVV(fit,p); if(window.ResizeObserver){ var ro=new ResizeObserver(fit); ro.observe(p); } }
 /* the small card never covers the item it belongs to (Nov 30): below and to the right when there's room,
    else to its right, else to its left, else above; only when none fits does it sit where it can */
-function keepNear(p,ar,x){ function fit(){ if(!p.isConnected)return; var r=p.getBoundingClientRect(), w=r.width, h=r.height, W=innerWidth, H=innerHeight, g=8, L, T;
+/* on a phone a card sits at the top of what's visible, so the keyboard never covers it (Nick, Dec 5) */
+function mobTop(p){ if(!isMob())return false; var vv=window.visualViewport, top=vv?vv.offsetTop:0, w=p.getBoundingClientRect().width; p.style.left=Math.max(8,(innerWidth-w)/2)+'px'; p.style.top=(top+8)+'px'; p.style.maxHeight=((vv?vv.height:innerHeight)-16)+'px'; p.style.overflowY='auto'; return true; }
+function watchVV(fit,p){ var vv=window.visualViewport; if(!vv)return; var f=function(){ if(!p.isConnected){ vv.removeEventListener('resize',f); vv.removeEventListener('scroll',f); return; } fit(); }; vv.addEventListener('resize',f); vv.addEventListener('scroll',f); }
+function keepNear(p,ar,x){ function fit(){ if(!p.isConnected)return; if(mobTop(p))return; var r=p.getBoundingClientRect(), w=r.width, h=r.height, W=innerWidth, H=innerHeight, g=8, L, T;
     var cx=function(v){return Math.max(g,Math.min(v,W-w-g))}, cy=function(v){return Math.max(g,Math.min(v,H-h-g))};
     if(ar.bottom+g+h<=H-g){ L=cx(x); T=ar.bottom+g; }
     else if(ar.right+g+w<=W-g){ L=ar.right+g; T=cy(ar.top); }
@@ -753,7 +756,7 @@ function keepNear(p,ar,x){ function fit(){ if(!p.isConnected)return; var r=p.get
     else if(ar.top-g-h>=g){ L=cx(x); T=ar.top-g-h; }
     else { L=cx(x); T=cy(ar.bottom+g); }
     p.style.left=L+'px'; p.style.top=T+'px'; }
-  fit(); if(window.ResizeObserver){ var ro=new ResizeObserver(fit); ro.observe(p); } }
+  fit(); watchVV(fit,p); if(window.ResizeObserver){ var ro=new ResizeObserver(fit); ro.observe(p); } }
 var popEl=null;
 function closePop(){ if(!popEl)return; if(popEl.__flush)popEl.__flush(); var fid=popEl.dataset.fresh; popEl.remove();popEl=null;
   if(fid){ var fn=find(fid); if(fn&&!(fn.title||'').trim()&&!(fn.plan||'').trim()&&!(fn.reflection||'').trim()){ S.notes=S.notes.filter(function(x){return x.id!==fid}); save(); } }pickNote=null;renderCats();renderYear();refreshPanel(); }
