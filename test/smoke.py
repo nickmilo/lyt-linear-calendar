@@ -144,6 +144,12 @@ with sync_playwright() as p:
   pg.locator('#panel .gmonths .gsr[data-air]').first.hover(); pg.wait_for_timeout(200)
   check('a stretch in At a glance names itself on hover', pg.locator('.airtip').count()>0 and pg.locator('.airtip').first.is_visible())
   pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+  # phones (Dec 5): header controls and categories fold behind carets, and the carets open them
+  pg.set_viewport_size({'width':390,'height':800}); pg.wait_for_timeout(400)
+  shut=pg.locator('#shape').is_hidden() and pg.locator('#cats .chip').first.is_hidden()
+  pg.click('#hdrCaret'); pg.click('#cats .catcaret'); pg.wait_for_timeout(300)
+  check('on a phone the carets fold and open the header and categories', shut and pg.locator('#shape').is_visible() and pg.locator('#cats .chip').first.is_visible())
+  pg.click('#hdrCaret'); pg.click('#cats .catcaret'); pg.set_viewport_size({'width':1300,'height':900}); pg.wait_for_timeout(400)
   # Focus (Nov 30): read from the effort's note, painted, and a new stretch is written back to it
   pg.click('#hlCaret'); pg.wait_for_timeout(150); pg.click('.hlmenu button:has-text("Focus")'); pg.wait_for_timeout(300)
   check('focus stretches read from the effort note paint their days', pg.locator('.day.focused').count()==5)

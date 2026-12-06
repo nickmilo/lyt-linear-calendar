@@ -646,11 +646,11 @@
 .lytlc:not(#lytlc-x) .seg.flat.out .olab{position:absolute;bottom:2px;white-space:nowrap;font-weight:600;font-size:11px;pointer-events:none;line-height:1.2}
 .lytlc:not(#lytlc-x) .seg.flat.outr .olab{left:100%;padding-left:4px}
 .lytlc:not(#lytlc-x) .seg.flat.outl .olab{right:100%;padding-right:4px}
-.lytlc:not(#lytlc-x) .mob.hdrc header > #shape,.lytlc:not(#lytlc-x) .mob.hdrc header > .icon:not(#hdrCaret),.lytlc:not(#lytlc-x) .mob.hdrc header > .tools{display:none}
-.lytlc:not(#lytlc-x) .mob.catc #cats > :not(.lbl):not(.catcaret){display:none}
-.lytlc:not(#lytlc-x) .mob #cats .catcaret,.lytlc:not(#lytlc-x) .mob #hdrCaret{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink)}
+.lytlc:not(#lytlc-x).mob.hdrc header > #shape,.lytlc:not(#lytlc-x).mob.hdrc header > .icon:not(#hdrCaret),.lytlc:not(#lytlc-x).mob.hdrc header > .tools{display:none}
+.lytlc:not(#lytlc-x).mob.catc #cats > :not(.lbl):not(.catcaret){display:none}
+.lytlc:not(#lytlc-x).mob #cats .catcaret,.lytlc:not(#lytlc-x).mob #hdrCaret{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink)}
 .lytlc:not(#lytlc-x) .chip.solo{border-color:var(--accent);color:var(--accent);font-weight:700}
-.lytlc:not(#lytlc-x) .mob.catc #cats > .chip.solo{display:inline-flex}
+.lytlc:not(#lytlc-x).mob.catc #cats > .chip.solo{display:inline-flex}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
