@@ -41,7 +41,11 @@ var PF = { advanced: true, root: null, layer: null, themeEl: null, scroller: nul
   },
   /* Plan, Reflection and the year note's fields show rendered, by Obsidian's own Markdown renderer */
   renderMd: function (md, el, src) { var path = FILE[src] || '', MR = obsidian.MarkdownRenderer; el.classList.add('markdown-rendered');
-    try { if (MR.render) MR.render(PLUGIN.app, md, el, path, VIEW || PLUGIN); else MR.renderMarkdown(md, el, path, VIEW || PLUGIN); } catch (e) { el.textContent = md; } },
+    try { if (MR.render) MR.render(PLUGIN.app, md, el, path, VIEW || PLUGIN); else MR.renderMarkdown(md, el, path, VIEW || PLUGIN); } catch (e) { el.textContent = md; }
+    /* links in rendered text open in a tab (Cmd-click and the rest follow Obsidian's own keys), never in place of the calendar (Dec 6) */
+    if (!el.__links) { el.__links = 1; el.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a.internal-link'); if (!a) return; e.preventDefault(); e.stopPropagation();
+      var to = a.getAttribute('data-href') || a.getAttribute('href'), how = obsidian.Keymap && obsidian.Keymap.isModEvent ? obsidian.Keymap.isModEvent(e) : false; PLUGIN.app.workspace.openLinkText(to, path || '', how || 'tab'); }, true);
+      el.addEventListener('auxclick', function (e) { var a = e.target.closest && e.target.closest('a.internal-link'); if (!a || e.button !== 1) return; e.preventDefault(); PLUGIN.app.workspace.openLinkText(a.getAttribute('data-href') || a.getAttribute('href'), path || '', 'tab'); }, true); } },
   /* the note itself, in a real Obsidian editor (Live Preview, properties, other plugins), inside the item panel. The leaf lives in a
      split of our own that isn't part of the workspace layout (the Hover Editor technique, as Maps of the Ideaverse does it). It floats
      over a slot in the panel rather than inside it, so the calendar's styles never reach Obsidian's editor */
