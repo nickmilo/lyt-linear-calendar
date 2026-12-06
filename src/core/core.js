@@ -253,10 +253,14 @@ function placeBar(k){ return 'linear-gradient(180deg,'+placeStops(k).map(functio
 function placeOrder(){ var c={}; whereEvents().forEach(function(e){ if(e.p)c[e.p]=(c[e.p]||0)+1; });
   return Object.keys(c).sort(function(a,b){ return c[b]-c[a]||a.localeCompare(b); }); }
 /* your own choices first; then the top four places get a near-solid each, and the rest the dark one */
-function placeKeys(order){ var pc=S.set.placeColor||{}, used={}, out={}, top=['f1','f7','f3','f10','f5','f8','f4','f9'], k=0; order=order||placeOrder();
-  order.forEach(function(p){ if(PLACEPAL[pc[p]]||GRAD[pc[p]]){ out[p]=pc[p]; used[pc[p]]=1; } });
-  order.forEach(function(p,i){ if(out[p])return; if(i>=4){ out[p]='dk'; return; } while(k<top.length&&used[top[k]])k++; out[p]=top[k]||'dk'; used[out[p]]=1; k++; });
-  return out; }
+/* a place keeps its color (Dec 6, Nick: "I change the MT color and the rest change too"): your pick, else the one it was first given,
+   remembered in placeAuto; a pick never moves another place's color. The first four places get colors, the rest the dark one */
+function placeKeys(order){ var pc=S.set.placeColor||{}, pa=S.set.placeAuto=S.set.placeAuto||{}, used={}, out={}, top=['f1','f7','f3','f10','f5','f8','f4','f9','f2','f6','f11','f12'], k=0, grew=false; order=order||placeOrder();
+  var ok=function(x){ return !!(x&&(PLACEPAL[x]||GRAD[x])); };
+  order.forEach(function(p){ if(ok(pc[p]))used[pc[p]]=1; else if(ok(pa[p]))used[pa[p]]=1; });
+  order.forEach(function(p,i){ if(ok(pc[p])){ out[p]=pc[p]; return; } if(ok(pa[p])){ out[p]=pa[p]; return; } if(i>=4){ out[p]='dk'; return; }
+    while(k<top.length&&used[top[k]])k++; out[p]=top[k]||'dk'; if(top[k]){ used[top[k]]=1; pa[p]=top[k]; grew=true; } k++; });
+  if(grew)save(); return out; }
 function placeDays(){ var ys={}; PF.root.querySelectorAll('#year .day[data-date]').forEach(function(c){ ys[c.dataset.date.slice(0,4)]=1; });
   var all=[]; Object.keys(ys).sort().forEach(function(y){ all=all.concat(whereDays(+y)); });
   var map={}, i=0; while(i<all.length){ var j=i; while(j+1<all.length&&all[j+1].place===all[i].place)j++;
