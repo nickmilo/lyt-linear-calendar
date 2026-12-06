@@ -234,7 +234,7 @@ var HUEKEYS=HUES.map(function(h){ return h[0]; });
 var PLACEROWS=[HUEKEYS.concat(['dk']),['cf1','cf3','cf5','cf7','cf9','cf11','vf2','vf4','vf6','vf8','vf10','vf12'],['b12','r1','r2','r3','b8','b10','b7','b4']];
 /* the two textures: a light-and-dark overlay on the color, so they read in light and dark themes */
 var TEX={chk:'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%278%27 height=%278%27%3E%3Cpath d=%27M0 0h4v4H0z%27 fill=%27%23fff%27 fill-opacity=%27.2%27/%3E%3Cpath d=%27M4 4h4v4H4z%27 fill=%27%23000%27 fill-opacity=%27.1%27/%3E%3C/svg%3E")',
-  vst:'repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,rgba(0,0,0,.08) 2px 5px)'};
+  vst:'repeating-linear-gradient(180deg,rgba(255,255,255,.18) 0 4px,rgba(0,0,0,.08) 4px 8px)'};   /* Dec 6: wide horizontal stripes; the thin vertical ones read as noise */
 function placePal(k){ if(PLACEPAL[k])return PLACEPAL[k]; var g=GRAD[k]||GRAD.none; return {n:k,t:'lin',c:[g[0],g[0],g[1]]}; }   /* the originals hold their first color a little longer */
 /* a background for the key; tint mixes each stop toward the page color for the calendar's days */
 function placeBg(k,tint){ var P=placePal(k), n=P.c.length, col=function(c){ return tint?'color-mix(in srgb,'+c+' '+tint+'%,var(--bg))':c; };
