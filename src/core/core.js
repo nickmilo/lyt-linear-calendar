@@ -39,7 +39,10 @@ function kindsShown(n){ return Object.keys(KINDS).filter(function(k){ return !KI
 function dayKind(n){ if(!n.start||(n.end&&n.end!==n.start))return null; for(var k in KINDS)if(n[k])return k; return null; }
 /* occasions repeat every year after their first, unless set to once (Nov 30); Feb 29 falls on Feb 28 */
 function yearly(n,y){ if(!n.occasion||n.once||dayKind(n)!=='occasion'||+n.start.slice(0,4)>=y||(n.skip||[]).indexOf(y)>=0)return null; var md=n.start.slice(5); if(md==='02-29'&&new Date(y,1,29).getMonth()!==1)md='02-28'; return y+'-'+md; }
-function markOf(n){var c=cat(n.category), m=c?c.mark:'none'; var kd=dayKind(n); if(kd){ var k=mcol(m.split(' ').pop()); return KINDS[kd].shape+' '+(MKG[k]?k:'g'); } return m}   /* a landmark day draws as a peak in its category's gradient (Nov 30) */
+/* Advanced → one color for every event (Nick, Dec 6): each keeps its shape, all wear the chosen palette (core orange to start); X's and O's stay black */
+function oneColor(m){ if(!S.set.oneColor)return m; var k=m.split(' '), col=mcol(k[k.length-1]); if(col==='xo')return m; var sh=k.length>1?k[0]:(k[0]==='none'?'c':'s'); return sh+' '+(S.set.oneCol||'m'); }
+function paletteKeys(){ var seen={}, out=[]; MARKS.concat(S.unlocked?BONUS.concat(HARDCOVER,READER,RADIALS):[]).forEach(function(m){ var k=mcol(m.split(' ').pop()); if(k!=='xo'&&!seen[k]){ seen[k]=1; out.push(k); } }); return out; }
+function markOf(n){var c=cat(n.category), m=oneColor(c?c.mark:'none'); var kd=dayKind(n); if(kd){ var k=mcol(m.split(' ').pop()); return KINDS[kd].shape+' '+(MKG[k]?k:'g'); } return m}   /* a landmark day draws as a peak in its category's gradient (Nov 30) */
 /* marks are inline SVG (Obsidian's lint rules out clip-path): shape from the first token, gradient from the last */
 var MKG={v:[['#6c2f90',0],['#13b6e3',1]],m:[['#ed3982',0],['#ffcf34',1]],g:[['#03ae4b',0],['#7cd2f6',1]],p:[['#7a3a9e',0],['#a57be3',1]],y:[['#ffcf34',0],['#ffcf34',.45],['#9a5c73',1]],cy:[['#13b6e3',0],['#13b6e3',.45],['#c64e98',1]],pk:[['#ed3982',0],['#ed3982',.45],['#3a9ad3',1]],
   ct:[['#03ae4b',0],['#ffcf34',1]],ik:[['#161616',0],['#6c2f90',1]],to:[['#c4623a',0],['#c4623a',.4],['#d9a441',1]],

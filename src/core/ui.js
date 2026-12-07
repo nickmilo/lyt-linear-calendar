@@ -789,6 +789,17 @@ function catPop(c,x,y){
     if(S.lastCat===c.id)S.lastCat='';
     save(); toast('Deleted '+(c.name||'category')); closeCat();
   };
+  /* Merge with… (Nick, Dec 6): every item in this category moves to the one you pick, then this one goes */
+  var others=S.cats.filter(function(k){ return k.id!==c.id; });
+  if(others.length){ var mg=el('button','ghost','Merge with\u2026'); mg.style.alignSelf='flex-start'; mg.style.marginTop='8px'; var mrow=el('div','catpick'); mrow.hidden=true; var mnote=el('div','small');
+    mg.onclick=function(){ mrow.hidden=!mrow.hidden; mnote.textContent=mrow.hidden?'':(used?'Pick the category its '+used+(used===1?' item moves':' items move')+' to.':'Nothing uses it yet; pick one to fold it into.'); };
+    others.forEach(function(k){ var b=el('button','chip'); b.appendChild(mk(k.mark)); b.appendChild(document.createTextNode(k.name));
+      b.onclick=function(){ if(!b.dataset.sure){ [].forEach.call(mrow.children,function(x){ delete x.dataset.sure; x.classList.remove('on'); }); b.dataset.sure=1; b.classList.add('on'); mnote.textContent='Click '+k.name+' again to merge '+(c.name||'this category')+' into it'+(used?' ('+used+(used===1?' item).':' items).'):'.'); return; }
+        S.notes.forEach(function(n){ if(n.category===c.id)n.category=k.id; });
+        S.cats=S.cats.filter(function(x){ return x.id!==c.id; }); S.hidden=S.hidden.filter(function(h){ return h!==c.id; }); S.set.gone=(S.set.gone||[]).filter(function(h){ return h!==c.id; });
+        if(S.lastCat===c.id)S.lastCat=k.id; save(); renderCats(); renderYear(); toast('Merged '+(c.name||'category')+' into '+k.name); closeCat(); };
+      mrow.appendChild(b); });
+    p.appendChild(mg); p.appendChild(mrow); p.appendChild(mnote); }
   p.appendChild(del);p.appendChild(warn);
   PF.layer.appendChild(p);cpEl=p;
   keepIn(p,x,y);
@@ -936,6 +947,7 @@ var setTab=null;
 var CHK_AFTER={
   scroll:function(on){ SCR=null; Y=S.year; renderYear(); if(on)goYear(Y); else PF.scroller.scrollTo(0,0); return true; },
   lifeOn:function(){ lifeSync(); },
+  oneColor:function(){ openSettings('cal'); },
   moreMarks:function(on){ if(!on&&KINDS[S.set.kindOnly]&&KINDS[S.set.kindOnly].more)S.set.kindOnly=null; renderCats(); },
   kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); }
 };
@@ -1082,7 +1094,9 @@ function openSettings(tab){
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
   { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
     ah.innerHTML=chev(S.set.advOpen?'d':'r')+'<span>Advanced</span>'; ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
-    if(S.set.advOpen){ [['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */ }
+    if(S.set.advOpen){ [['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
+      [['oneColor','Turn all events a single color']].forEach(CHK(adv));
+      if(S.set.oneColor){ var sw=el('div','onecol'); paletteKeys().forEach(function(k){ var b=el('button','ocb'+((S.set.oneCol||'m')===k?' on':'')); b.appendChild(mk('c '+k)); b.title=MKNAME[k]||k; b.setAttribute('aria-label',b.title); b.onclick=function(){ S.set.oneCol=k; save(); renderYear(); openSettings('cal'); }; sw.appendChild(b); }); adv.appendChild(sw); } }
     if(S.set.advOpen&&PF.advanced){ var pr=el('label','advrow'); pr.appendChild(el('span','','Places color strength')); var rg=document.createElement('input'); rg.type='range'; rg.min='10'; rg.max='90'; rg.step='5'; rg.value=String(S.set.placeTint||45);
       var rv=el('span','num advv',(S.set.placeTint||45)+'%'); rg.oninput=function(){ S.set.placeTint=+rg.value; rv.textContent=rg.value+'%'; renderYear(); }; rg.onchange=function(){ save(); };
       pr.appendChild(rg); pr.appendChild(rv); adv.appendChild(pr); }

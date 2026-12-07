@@ -373,6 +373,18 @@ class LinearCalendarView extends obsidian.ItemView {
     layer.addEventListener('focusout', function () { SYNC.later(); }, { signal: this.ac.signal });
     await readVault(this.app); SYNC.ready = true;
     initUI(); mirror(); tidy();
+    /* black box (Dec 6: Obsidian's window went blank twice): every 30 s, a line in the plugin folder's debug.log with redraws, vault reads,
+       memory and page size, plus any error. If the window blanks again, the last lines say what the calendar was doing. */
+    (function (view) { var D = { r: 0, v: 0, e: [] }, lines = [], mf = (view.plugin && view.plugin.manifest) || {}, path = (mf.dir || '.obsidian/plugins/lyt-linear-calendar') + '/debug.log';
+      var ry = renderYear; renderYear = function () { D.r++; return ry.apply(this, arguments); };
+      var rv = readVault; readVault = function () { D.v++; return rv.apply(this, arguments); };
+      var err = function (m) { D.e.push(String(m).slice(0, 300)); };
+      window.addEventListener('error', function (e) { err((e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); }, { signal: view.ac.signal });
+      window.addEventListener('unhandledrejection', function (e) { err('promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); }, { signal: view.ac.signal });
+      var tick = function () { var m = performance.memory, l = new Date().toISOString().slice(0, 19) + ' renders ' + D.r + ' reads ' + D.v + ' heap ' + (m ? Math.round(m.usedJSHeapSize / 1048576) + 'MB' : '?') + ' nodes ' + document.getElementsByTagName('*').length + (D.e.length ? ' errors: ' + D.e.join(' | ') : '');
+        D.r = 0; D.v = 0; D.e = []; lines.push(l); if (lines.length > 400) lines = lines.slice(-400); var ad = view.app.vault.adapter; if (ad && ad.write) ad.write(path, lines.join('\n') + '\n').catch(function () {}); };
+      lines.push(new Date().toISOString().slice(0, 19) + ' opened ' + (mf.version || '')); var iv = setInterval(tick, 30000); view.ac.signal.addEventListener('abort', function () { clearInterval(iv); tick(); });
+    })(this);
     /* only a change to a note the calendar reads brings a reload (Dec 6: typing in any other note beside the calendar re-read the whole
        vault and redrew the year every couple of seconds, which slowed typing and once blanked Obsidian's window) */
     var matters = function (f, data, cache) { if (!f || !f.path) return true; if (f.extension && f.extension !== 'md') return false; if (PATHID[f.path] || inFolder(f.path)) return true;
