@@ -473,7 +473,7 @@ function renderYear0(){
       var m3=markOf(s.n);
       if(s.one){t.appendChild(legMark(s.n,m3));t.style.justifyContent='center';
         /* a muted trip sits by the day's number, upper right, out of the event rows (Nick, Dec 7) */
-        if(rt(s.n)){ var dup=row.querySelectorAll('.trace.legup[data-col="'+s.a+'"]').length; t.classList.add('legup'); t.dataset.col=s.a; t.style.gridRow=1; t.style.alignSelf='start'; t.style.marginTop=(3+dup*7)+'px'; t.style.justifyContent='flex-end'; t.style.paddingRight='3px'; t.style.height='auto'; } }
+        if(rt(s.n)){ var dup=row.querySelectorAll('.trace.legup[data-col="'+s.a+'"]').length; t.classList.add('legup'); t.dataset.col=s.a; t.style.gridRow=1; t.style.alignSelf='start'; t.style.marginTop=(5+dup*7)+'px'; t.style.justifyContent='flex-end'; t.style.paddingRight='6px'; t.style.height='auto'; } }
       else{t.appendChild(mk(m3,s.head?'':'gone'));t.appendChild(el('i'));t.appendChild(mk(m3,s.tail?'':'gone'));}
       row.appendChild(t);
     });
