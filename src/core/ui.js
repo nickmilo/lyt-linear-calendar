@@ -1,8 +1,6 @@
 var effSugClose=null;
 /* ---------- Where you've lived, across the years (Nov 30): every day of every year as a thin stripe (like MOTI's Life in weeks,
    in days), or each year's share as one bar. Colors are the Places colors ---------- */
-var lifeEl=null;
-function closePlacesLife(){ if(lifeEl){ lifeEl.remove(); lifeEl=null; } }
 function openPlacesLife(){ setView('lived'); }
 /* Where you've lived as a view of its own (Nov 30), from the Advanced menu */
 function renderLived(){ var root=$('year'); root.textContent=''; root.className='year livedv'; var mode=S.set.lifeMode||'days', ev=whereEvents();
@@ -49,18 +47,12 @@ function livedBody(box,mode){ var ev=whereEvents(), off=S.set.livedOff||[];   /*
   box.onmouseover=function(e){ var t=e.target.closest&&e.target.closest('[data-place]'); hl(t?t.dataset.place:null); }; box.onmouseleave=function(){ hl(null); };
   body.oncontextmenu=function(e){ var sg=e.target.closest('.plseg'); if(sg){ pickAt(sg.dataset.place,e); return; } var cv=e.target.closest('canvas'); if(cv&&cv.__place)pickAt(cv.__place(e),e); }; }
 /* the Advanced menu: views beyond the calendar and Life Trends */
-var amenu=null;
-function closeAdvMenu(){ if(amenu){ amenu.remove(); amenu=null; $('advBtn').setAttribute('aria-expanded','false'); } }
-function advMenu(){ if(amenu){ closeAdvMenu(); return; } closeYearMenu(); var b=$('advBtn'), r=b.getBoundingClientRect(), m=el('div','ymenu'); m.setAttribute('role','menu');
-  [['year','Calendar'],['lived','Where you’ve lived']].forEach(function(o){ var x=el('button','ymi'+((S.set.view||'year')===o[0]?' cur':''),o[1]); x.setAttribute('role','menuitem'); x.onclick=function(e){ e.stopPropagation(); closeAdvMenu(); setView(o[0]); }; m.appendChild(x); });
-  m.style.left=Math.round(r.left)+'px'; m.style.top=Math.round(r.bottom+6)+'px'; PF.layer.appendChild(m); amenu=m; b.setAttribute('aria-expanded','true'); }
 
 /* ---------- Print (Nov 30): the year on one landscape page to write on, in color or in black and white.
    The look follows the Linking Your Thinking cover: the same gradient circles, squares and triangles, joined by
    thin black lines, some running off the page. In black and white every shape is white with a black outline.
    The year is drawn whole (12 rows) into a hidden frame with print styles, scaled to fit, and printed from there,
    so it works the same in the web app and in Obsidian ---------- */
-var pmenu=null; function closePrintMenu(){ closePrint(); }
 function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', out='';
   function grad(c0,c1,x1,y1,x2,y2){ id++; defs+='<linearGradient id="pg'+id+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"><stop offset="0" stop-color="'+c0+'"/><stop offset="1" stop-color="'+c1+'"/></linearGradient>'; return 'url(#pg'+id+')'; }
@@ -224,8 +216,9 @@ function catsOverflow(box,chips,keep){
   rest.sort(function(a,b){ return chips.indexOf(a)-chips.indexOf(b); });
   var more=el('button','chip more','More…'); more.setAttribute('aria-haspopup','true'); more.setAttribute('aria-expanded','false');
   var pop=el('div','morecats'); pop.hidden=true; pop.setAttribute('role','group'); pop.setAttribute('aria-label','More categories');
+  var spot=document.createComment(''); chips[0].before(spot);   /* where the row starts, in case every chip is tucked away (Dec 6 audit: that threw) */
   rest.forEach(function(c){ pop.appendChild(c); });
-  var after=vis[vis.length-1]; after.after(more); more.after(pop);
+  (vis.length?vis[vis.length-1]:spot).after(more); more.after(pop); spot.remove();
   var bar=box.id==='cats';   /* in the bar, More… stays open while you toggle what's in it, until you click away (Nov 30) */
   function close(){ pop.hidden=true; more.setAttribute('aria-expanded','false'); if(bar)moreOpen=false; }
   function place(){ var br=box.getBoundingClientRect(), mr=more.getBoundingClientRect(); pop.style.left=Math.max(0,Math.min(mr.left-br.left,br.width-220))+'px'; pop.style.top=(mr.bottom-br.top+4)+'px'; }
@@ -241,11 +234,11 @@ function renderCats0(){
   /* on a phone the categories fold away behind a caret (Nick, Dec 5); never on desktop */
   if(isMob()){ var cc=el('button','icon catcaret'); cc.innerHTML=chev(S.set.catsOpen?'d':'r'); cc.setAttribute('aria-expanded',!!S.set.catsOpen); cc.setAttribute('aria-label',S.set.catsOpen?'Hide the categories':'Show the categories');
     cc.onclick=function(){ S.set.catsOpen=!S.set.catsOpen; save(); mobSync(); renderCats(); }; c.appendChild(cc); }
-  /* a category shown alone says so, with a ✕ that brings the others back (Nick, Dec 6) */
-  var cs=catSolo(); if(cs){ var ck=cs==='__none'?{name:'None'}:cat(cs), sc=el('button','chip solo','Only '+(ck?ck.name:'')+' \u2715'); sc.title='Showing only '+(ck?ck.name:'')+'. Click to bring the other categories back'; sc.onclick=function(){ soloEnd(); }; c.appendChild(sc); }
-  /* an effort shown alone says so, and one tap ends it: on a phone there's no Cmd-click to undo it (Nick, Dec 5) */
-  if(PF.advanced&&S.set.effSolo){ var so=el('button','chip solo','Only '+S.set.effSolo+' \u2715'); so.title='Showing only '+S.set.effSolo+'. Click to show everything again'; so.onclick=function(){ S.set.effSolo=null; save(); renderCats(); renderYear(); }; c.appendChild(so); }
-  if(S.set.kindFilter&&S.set.kindOnly&&KINDS[S.set.kindOnly]){ var kn=KINDS[S.set.kindOnly].name, ko=el('button','chip solo','Only '+kn+'s \u2715'); ko.title='Showing only '+kn+'s. Click to show everything again'; ko.onclick=function(){ S.set.kindOnly=null; save(); renderCats(); renderYear(); }; c.appendChild(ko); }
+  /* "Only …" chips (Dec 6 audit: one helper): whatever is shown alone says so, and one click ends it (a phone has no Cmd-click) */
+  var only=function(name,back,end){ var x=el('button','chip solo','Only '+name+' \u2715'); x.title='Showing only '+name+'. Click to '+back; x.onclick=function(){ end(); save(); renderCats(); renderYear(); }; c.appendChild(x); };
+  var cs=catSolo(); if(cs)only(cs==='__none'?'None':(cat(cs)||{}).name||'','bring the other categories back',function(){ soloEnd(); });
+  if(PF.advanced&&S.set.effSolo)only(S.set.effSolo,'show everything again',function(){ S.set.effSolo=null; });
+  if(S.set.kindFilter&&KINDS[S.set.kindOnly])only(KINDS[S.set.kindOnly].name+'s','show every mark again',function(){ S.set.kindOnly=null; });
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
   var ids=S.cats.map(function(k){ return k.id; }).concat(['__none']), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
   /* every category at once (Nick, Nov 30): one two-part button at the end of the row. Left: Show all when anything is hidden, Mute all when everything shows. Right: Turn all off */
@@ -259,15 +252,7 @@ function renderCats0(){
     b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' · drag to reorder · right-click to edit';
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
     b.onclick=function(e){if(chipDrag.just){chipDrag.just=false;return;} if(e&&e.target.closest&&e.target.closest('.effcaret'))return;
-      /* Cmd/Ctrl-click (Nov 30): show only this category; the same click again brings every category back */
-      if(e&&(e.metaKey||e.ctrlKey)){ if(catSolo()===k.id){ soloEnd(); return; } var others=S.cats.filter(function(x){return x.id!==k.id}).map(function(x){return x.id}).concat(['__none']);
-        S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()}; S.hidden=others; S.set.gone=others.slice(); save();renderCats();renderYear(); return; }
-      /* a plain click on the one category shown alone brings the rest back, the way you'd expect (Nick, Dec 6) */
-      if(catSolo()===k.id){ soloEnd(); return; }   /* the rest go fully off, traces too (Nov 30) */
-      /* a click is plain on and off (Nick, Nov 30: three steps got in the way); Option-click hides it with no traces at all */
-      var i=S.hidden.indexOf(k.id), G=S.set.gone=S.set.gone||[], gi=G.indexOf(k.id);
-      if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push(k.id); if(e&&e.altKey&&gi<0)G.push(k.id); }
-      save();renderCats();renderYear();};
+      catClick(k.id,e); };
     c.appendChild(b);
     var efs=PF.advanced?effortsOf(k.id):[];
     /* the efforts toggle sits inside the chip, at a size you can see and hit (Nick, Nov 30: never tiny collapse arrows) */
@@ -292,9 +277,7 @@ function renderCats0(){
   if(S.notes.some(function(n){ return catKey(n)==='__none'; })){ var nOff=S.hidden.indexOf('__none')>=0, nGone=nOff&&(S.set.gone||[]).indexOf('__none')>=0, nb=el('button','chip nonecat'+(nOff?' off':'')+(nGone?' gone':'')); nb.appendChild(mk('none')); nb.appendChild(document.createTextNode('None'));
     nb.title=nOff?'Click to show the items with no category':'Click to hide the items with no category'; nb.setAttribute('aria-pressed',!nOff);
     nb.title+=' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'\u2318':'Ctrl')+'-click to show only None';
-    nb.onclick=function(e){ if(e&&(e.metaKey||e.ctrlKey)){ if(catSolo()==='__none'){ soloEnd(); return; } var others=S.cats.map(function(x){ return x.id; }); S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()}; S.hidden=others; S.set.gone=others.slice(); save(); renderCats(); renderYear(); return; }   /* like every other chip (Nick, Dec 6) */
-      if(catSolo()==='__none'){ soloEnd(); return; }
-      var i=S.hidden.indexOf('__none'), G=S.set.gone=S.set.gone||[], gi=G.indexOf('__none'); if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push('__none'); if(e&&e.altKey&&gi<0)G.push('__none'); } save(); renderCats(); renderYear(); }; c.appendChild(nb); }
+    nb.onclick=function(e){ catClick('__none',e); }; c.appendChild(nb); }
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
   c.appendChild(ag);
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
@@ -304,7 +287,6 @@ function renderCats0(){
 
 /* drag a category chip to reorder */
 var chipDrag={};
-function chipFollow(D,x){ D.el.style.transform='none'; var r=D.el.getBoundingClientRect(); D.el.style.transform='translateX('+(x-D.grab-r.left)+'px)'; return r; }
 var SWATCH=['#ed3982','#c8175f','#f6a3c6','#6c2f90','#5b2e91','#13b6e3','#4072ba','#03ae4b','#7cd2f6','#ffcf34'];
 /* a thread's colour: LYT colours, any colour, or Auto (a shade of its category) */
 function colorRow(t,after){ var r=el('div','lcolors'); r.setAttribute('role','group'); r.setAttribute('aria-label','Colour for '+t.name);
@@ -519,7 +501,7 @@ function closePanel(){
   if(id){ var n=find(id); if(n&&!(n.title||'').trim()&&!(n.plan||'').trim()&&!(n.reflection||'').trim()){ S.notes=S.notes.filter(function(x){return x.id!==id}); save(); } }
   p.classList.remove('open'); $('yearNote').classList.remove('on'); unanchor(); renderYear();
 }
-function openNote(id,fresh){
+function openNote(id,fresh){ setHdr();
   $('yearNote').classList.remove('on');
   closeSettings();
   var keepScroll=($('panel').classList.contains('open')&&panelMode==='note'&&pickedId===id)?$('panel').scrollTop:0;
@@ -670,7 +652,7 @@ function focusGlance(y){ var tot={}, mon=[], any=0, ndays=0, keys=focusKeys(), d
     r.appendChild(tr); var md=Object.keys(mon[i]).reduce(function(a,k){ return a+mon[i][k]; },0); r.appendChild(el('span','gnum num',md?Math.round(md/dim*100)+'%':'')); mg.appendChild(r); });
   f.appendChild(mg); return f; }
 var GY=null;   /* the year the summary shows; ‹ › and the arrow keys step it */
-function openGlance(y){ GY=y||Y;
+function openGlance(y){ GY=y||Y; setHdr();
   closeSettings(); dropEmpty(); pickedId=null; panelMode='glance'; $('panel').dataset.mode='glance'; $('panel').scrollTop=0;
   $('yearNote').classList.add('on');
   var p=$('panel'); p.textContent='';
@@ -950,7 +932,16 @@ function propsGear(){ var g=el('button','ghost icon gear');g.title='Note propert
   g.onclick=function(e){ e.stopPropagation(); openSettings('export'); }; return g; }
 function labWithGear(t){ var r=el('div','l lgear'); r.appendChild(document.createTextNode(t)); r.appendChild(propsGear()); return r; }
 var setTab=null;
-function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear(); if(o[0]==='lifeOn')lifeSync(); if(o[0]==='moreMarks'){ if(!c.checked&&KINDS[S.set.kindOnly]&&KINDS[S.set.kindOnly].more)S.set.kindOnly=null; save(); renderCats(); renderYear(); } if(o[0]==='kindFilter'){ if(!c.checked)S.set.kindOnly=null; save(); renderCats(); renderYear(); }};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
+/* what a checkbox does besides storing itself (Dec 6 audit: one table instead of a growing if-chain) */
+var CHK_AFTER={
+  scroll:function(on){ SCR=null; Y=S.year; renderYear(); if(on)goYear(Y); else PF.scroller.scrollTo(0,0); return true; },
+  lifeOn:function(){ lifeSync(); },
+  moreMarks:function(on){ if(!on&&KINDS[S.set.kindOnly]&&KINDS[S.set.kindOnly].more)S.set.kindOnly=null; renderCats(); },
+  kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); }
+};
+function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=!!S.set[o[0]];
+  c.onchange=function(){ S.set[o[0]]=c.checked; var f=CHK_AFTER[o[0]], done=f&&f(c.checked); save(); if(!done)renderYear(); };
+  l.appendChild(c); l.appendChild(document.createTextNode(o[1])); box.appendChild(l); }; }
 var TABS=[['cats','Categories'],['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
 function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
@@ -1055,6 +1046,7 @@ function openSettings(tab){
   if(tab===true)tab='cats';
   if($('panel').classList.contains('open'))closePanel();
   setTab=tab||setTab||S.set.stab||'cats'; S.set.stab=setTab; save();
+  setHdr();   /* measure where the pane is now: it may have moved since the last resize */
   var d=$('setdd'), wasOpen=d.classList.contains('open'), body0=d.querySelector('.body'), keepScroll=wasOpen&&body0&&body0.dataset.tab===setTab?body0.scrollTop:0;
   d.textContent='';
   var tb=el('div','tabs');   /* a plain title: the toolbar icons are the tabs */
@@ -1149,7 +1141,7 @@ function goYear(y,smooth){ if(!S.set.scroll){ S.year=y; save(); closePanel(); re
 /* in scrolling months: the year shown follows the month at the top; more months load near either end */
 var scrollBusy=false, holdScroll=0;   /* holdScroll: no loading more months right after a jump we made */
 function setbarSync(){ var open=$('setdd').classList.contains('open'); PF.root.querySelectorAll('#setbar button').forEach(function(b){ var on=open&&b.dataset.tab===setTab; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
-function setHdr(){ var hb=PF.root.querySelector('header').getBoundingClientRect().bottom, rr=PF.root.getBoundingClientRect(), cw=document.documentElement.clientWidth, ch=document.documentElement.clientHeight;
+function setHdr(){ var hb=PF.root.querySelector('header').getBoundingClientRect().bottom, cw=document.documentElement.clientWidth, ch=document.documentElement.clientHeight, rr=PF.root===document.body?{width:cw,height:ch,right:cw,bottom:ch}:PF.root.getBoundingClientRect(); if(!rr.width||!rr.height)return;   /* the web app's pane is the window; body can be shorter than it */   /* a hidden tab measures zero: keep the last good numbers (Dec 6: Settings opened off-screen) */
   PF.themeEl.style.setProperty('--hdr',hb+'px'); PF.themeEl.style.setProperty('--vr',Math.max(0,cw-rr.right)+12+'px'); PF.themeEl.style.setProperty('--vbot',Math.max(0,ch-rr.bottom)+'px'); }
 
 /* the app changed size: the header's height and the half-day offset follow (a platform can call this for its own resizes) */
@@ -1161,6 +1153,16 @@ function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=tru
 /* phones (Nick, Dec 5): the header's controls and the categories fold behind carets; desktop never changes */
 function catSolo(){ var ids=S.cats.map(function(x){ return x.id; }).concat(['__none']), vis=ids.filter(function(id){ return S.hidden.indexOf(id)<0; }); if(vis.length!==1||S.cats.length<2&&vis[0]!=='__none')return null; var G=S.set.gone||[];
   return ids.every(function(id){ return id===vis[0]||G.indexOf(id)>=0; })?vis[0]:null; }   /* None counts too (Nick, Dec 6) */
+/* a click on a category chip, None included (Dec 6 audit: one rule for every chip).
+   Cmd/Ctrl-click shows only this one; the same click, or any click on the one shown alone, brings the rest back.
+   A plain click is on and off; Option-click hides it with no traces at all */
+function catClick(id,e){
+  if(catSolo()===id){ soloEnd(); return; }
+  if(e&&(e.metaKey||e.ctrlKey)){ var others=S.cats.map(function(x){ return x.id; }).concat(['__none']).filter(function(x){ return x!==id; });
+    S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()}; S.hidden=others; S.set.gone=others.slice(); }
+  else { var i=S.hidden.indexOf(id), G=S.set.gone=S.set.gone||[], gi=G.indexOf(id);
+    if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push(id); if(e&&e.altKey&&gi<0)G.push(id); } }
+  save(); renderCats(); renderYear(); }
 function soloEnd(){ var p=S.set.soloPrev; S.hidden=p&&p.h?p.h.slice():[]; S.set.gone=p&&p.g?p.g.slice():[]; delete S.set.soloPrev;
   if(catSolo()){ S.hidden=[]; S.set.gone=[]; } save(); renderCats(); renderYear(); }   /* back to how it was before; if that was alone too, everything */
 function isMob(){ return !!PF.mobile||(window.matchMedia&&matchMedia('(max-width: 720px)').matches); }
@@ -1189,6 +1191,7 @@ function initUI(){ ensureHolidays(); histBase();
 
   /* the categories bar sits right under the header, whatever height the header wraps to */
   (function(){ var hd=PF.root.querySelector('header'); if(!hd)return; var set=function(){ PF.root.style.setProperty('--hdr-h',hd.offsetHeight+'px'); }; set(); if(window.ResizeObserver)new ResizeObserver(set).observe(hd); })();
+  if(window.ResizeObserver)new ResizeObserver(function(){ setHdr(); }).observe(PF.root);   /* the pane shown, moved or resized: the floating cards follow (Dec 6) */
 ON(document,'pointerdown',function(e){ LASTPT={x:e.clientX,y:e.clientY}; },true);
 ON(window,'resize',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); });
 ON(PF.scroller||window,'scroll',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); },{passive:true});
@@ -1282,7 +1285,6 @@ ON(window,'keydown',function(e){ if(e.key!=='Escape'||!LD)return; e.stopImmediat
   if(D.kind==='share'&&D.moved){ lifeShareRestore(D); }
   else if(D.kind!=='new'&&D.moved){ var x=lifeStretch(D); if(x){ if(D.kind==='dup')x.t.stretches.splice(D.k,1); else { x.s.from=D.orig.from; x.s.to=D.orig.to; if(D.orig.at)x.s.at=D.orig.at; else delete x.s.at; } } }
   renderYear(); },true);
-ON(document,'pointerdown',function(e){ if(lpop&&!e.target.closest('.lpop')&&!e.target.closest('.lband')&&!e.target.closest('.lst'))closeLifePop(); });
 ON(window,'keydown',function(e){ if(e.key==='Escape'&&lpop){ e.stopImmediatePropagation(); closeLifePop(); } },true);
 ON($('shape'),'click',function(e){ var b=e.target.closest('button'); if(b)setShape(b.dataset.half==='1'); });
 
@@ -1392,12 +1394,7 @@ ON(document,'pointerdown',function(e){
 });
 
 ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key==='Escape'&&mc){ e.stopImmediatePropagation(); e.preventDefault(); mc.remove(); } },true);
-ON(document,'pointerdown',function(e){ if(ymenu&&!(e.target.closest&&e.target.closest('.ymenu,#yearNote')))closeYearMenu(); },true);
 ON(window,'keydown',function(e){ if(panelMode!=='glance'||!$('panel').classList.contains('open')||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.metaKey||e.ctrlKey||e.altKey)return; var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return; e.preventDefault(); openGlance(GY+(e.key==='ArrowLeft'?-1:1)); });
-ON(document,'pointerdown',function(e){ var pk=PF.root.querySelector('.ppick'); if(pk&&!(e.target.closest&&e.target.closest('.ppick,.plegend .pli,.plleg .pli')))pk.remove(); },true);
-ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.effpop,.effcaret'))return; var eo=S.set.effOpen||{}; if(Object.keys(eo).some(function(k){return eo[k];})){ S.set.effOpen={}; save(); renderCats(); } },true);
-ON(document,'pointerdown',function(e){ if(e.target.closest&&e.target.closest('.morecats,.chip.more'))return; [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); moreOpen=false; },true);   /* a click elsewhere closes More… */
-ON(document,'pointerdown',function(e){ var mc=PF.root.querySelector('.mcal'); if(mc&&!e.target.closest('.mcal,.dbtn'))mc.remove(); },true);
 ON(document,'contextmenu',function(e){
   var it=e.target.closest('#year .seg:not(.ghost),#year .sch:not(.ghost),.cellmark .mk');
   if(it){ var ni=find(it.dataset.id); if(ni){ e.preventDefault(); itemPop(ni,e.clientX,e.clientY,false,it.getBoundingClientRect()); return; } }
@@ -1413,16 +1410,25 @@ ON(document,'pointerdown',function(e){
     if(it&&it.dataset.id===popEl._id&&Date.now()-popEl._t<450){ var id=popEl._id; popEl.remove();popEl=null; openNote(id); e.stopPropagation(); e.preventDefault(); return; }   // double-click: the details card
     closePop(); e.stopPropagation(); }
 },true);
-ON(document,'pointerdown',function(e){
-  if(!$('setdd').classList.contains('open')||cpEl)return;
-  if(e.target.closest('#setdd,#setbar,.pop,.veil'))return;
-  closeSettings();
-},true);
+/* click away (Dec 6 audit): every small menu and pop-up closes here, in one place, instead of ten listeners of their own.
+   Each entry: is it open, what counts as inside it, how to close it. Nothing here re-renders what you're clicking on. */
+function afterClick(fn){ addEventListener('pointerup',function(){ setTimeout(fn,0); },{once:true,capture:true}); }   /* after the click lands, never before it */
+var AWAY=[
+  [function(){ return lpop; }, '.lpop,.lband,.lst', function(){ closeLifePop(); }],
+  [function(){ return ymenu; }, '.ymenu,#yearNote', function(){ closeYearMenu(); }],
+  [function(){ return ypick; }, '.ypick,#ylab', function(){ closeYearPick(); }],
+  [function(){ return PF.root.querySelector('.ppick'); }, '.ppick,.plegend .pli,.plleg .pli', function(x){ x.remove(); }],
+  [function(){ return PF.root.querySelector('.mcal'); }, '.mcal,.dbtn', function(x){ x.remove(); }],
+  [function(){ return document.querySelector('.morecats:not([hidden])'); }, '.morecats,.chip.more,.effcaret', function(){ [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); moreOpen=false; }],
+  [function(){ var eo=S.set.effOpen||{}; return Object.keys(eo).some(function(k){ return eo[k]; }); }, '.effpop,.effcaret', function(){ S.set.effOpen={}; save(); afterClick(renderCats); }],   /* it used to redraw the bar on pointerdown, so the chip you clicked vanished before its click */
+  [function(){ return $('setdd').classList.contains('open')&&!cpEl; }, '#setdd,#setbar,.pop,.veil', function(){ closeSettings(); }]
+];
+ON(document,'pointerdown',function(e){ var t=e.target; if(!t||!t.closest)return; AWAY.forEach(function(a){ var o=a[0](); if(o&&!t.closest(a[1]))a[2](o); }); },true);
 /* Escape belongs to the calendar while you're in it (Nov 30): it closes what's open and goes no further,
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
 
-function escKey(){ if(repClose){ repClose(); return; } if(drag&&drag.f){ drag.f.from=drag.fo.from; drag.f.to=drag.fo.to; drag=null; PF.root.classList.remove('moving'); PF.root.classList.remove('resizing'); renderYear(); return; } if(effSugClose){ effSugClose(); return; } if(amenu){ closeAdvMenu(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+function escKey(){ if(repClose){ repClose(); return; } if(drag&&drag.f){ drag.f.from=drag.fo.from; drag.f.to=drag.fo.to; drag=null; PF.root.classList.remove('moving'); PF.root.classList.remove('resizing'); renderYear(); return; } if(effSugClose){ effSugClose(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;
@@ -1451,7 +1457,6 @@ function yearPick(){
 (function(){ var lab=$('ylab'); lab.setAttribute('role','button'); lab.setAttribute('tabindex','0'); lab.setAttribute('aria-haspopup','dialog'); lab.title='Choose a year';
   lab.onclick=function(e){ e.stopPropagation(); yearPick(); };
   lab.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); yearPick(); } }; })();
-ON(document,'pointerdown',function(e){ if(ypick&&!(e.target.closest&&e.target.closest('.ypick,#ylab')))closeYearPick(); },true);
 $('prev').onclick=function(){ goYear(Y-1,true); };
 $('next').onclick=function(){ goYear(Y+1,true); };
 /* more years load only while you're the one scrolling (wheel, trackpad, keys, the scroll bar), so nothing can keep loading
@@ -1493,7 +1498,6 @@ if(!PF.advanced){ $('advBtn').hidden=true; if(S.set.view==='lived')S.set.view='y
 $('advBtn').onclick=function(e){ e.stopPropagation(); setView(S.set.view==='lived'?'year':'lived'); };   /* one view for now, so one click (Nick, Nov 30); a menu returns when there are more */
 /* in Where you've lived, the calendar's own controls (year, Whole, Half, year note) take you back to the calendar and then do their job (Nov 30) */
 ON(PF.root,'click',function(e){ if(S.set.view!=='lived'||!e.target.closest)return; if(e.target.closest('#shape,.yr,#yearNote'))setView('year'); },true);
-ON(document,'pointerdown',function(e){ if(amenu&&!(e.target.closest&&e.target.closest('.ymenu,#advBtn')))closeAdvMenu(); },true);
 PF.root.classList.toggle('lifeview',S.set.view==='life'||S.set.view==='lived'); PF.root.classList.toggle('livedview',S.set.view==='lived'); $('lifeBtn').classList.toggle('on',S.set.view==='life'); $('advBtn').classList.toggle('on',S.set.view==='lived');
 mkDefs(); var bm=$('brandMotif'); bm.appendChild(mk('c v')); bm.appendChild(el('i')); bm.appendChild(mk('m'));
 applySet();renderCats();shapeSync();renderYear();setHdr();

@@ -267,6 +267,24 @@ with sync_playwright() as p:
   had=pg.locator('.pop').count()
   pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
   check('Escape closes the card and stays in the calendar', had==1 and pg.locator('.pop').count()==0 and pg.evaluate('window.__esc')==0)
+  # every settings tab opens on one click, whatever was open before (Dec 6: Nick, settings sometimes wouldn't open)
+  def sopen(): return pg.evaluate("()=>{var d=document.getElementById('setdd'); return !!d&&d.classList.contains('open')&&d.getBoundingClientRect().height>20}")
+  tabs=[t for t in pg.eval_on_selector_all('#setbar button[data-tab]','e=>e.filter(x=>x.offsetParent).map(x=>x.dataset.tab)')]
+  pre={'nothing':lambda:None,'card':lambda:pg.locator('.day[data-date="2027-05-10"]').click(),'item':lambda:pg.locator('#year .seg').first.click(),
+       'catpop':lambda:pg.locator('#cats .chip[data-cat]').first.click(button='right'),'effcaret':lambda:None,'other tab':lambda:pg.click('#setbar [data-tab=cats]')}
+  bad=[]
+  for nm,f in pre.items():
+    for t in tabs:
+      for _ in range(3):
+        if sopen(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
+        if pg.locator('.pop').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
+      f(); pg.wait_for_timeout(200)
+      if nm=='other tab' and t=='cats': continue
+      pg.click('#setbar [data-tab="%s"]'%t); pg.wait_for_timeout(200)
+      if not sopen(): bad.append(nm+'→'+t)
+  check('every settings tab opens in one click '+', '.join(bad), not bad)
+  for _ in range(2):
+    if sopen() or pg.locator('.pop').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
   pg.evaluate("async()=>{ await window.__v.onClose(); }")
   check('closing removes the layer', pg.locator('.lytlc-layer').count()==0)
   check('no page errors '+('; '.join(errs[:3])), not errs)

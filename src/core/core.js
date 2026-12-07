@@ -5,8 +5,6 @@
    COLW, drag, pickedId, LD, hovDate, hovId, and the hooks the drawing calls: renderCats, refreshPanel,
    strandColorPop, closeLifePop, openNote, itemPop. Element ids used: year, ylab. */
 var MARKS=['c v','c m','c g','v','m','g','t v','t m','t g'];
-/* peaks (Nov 30, for Landmarks): a mountain in a gradient rising from its base, with a white snowcap */
-var PEAKS=['peak g','peak v','peak m','peak ct','peak to','flag m','flag v','flag g'];
 var BONUS=['c p','p','t p','c y','y','t y','c cy','cy','t cy','c pk','pk','t pk'];
 /* hardcover only (Citrus, Ink, X's and O's, terracotta and ochre) and Word of Mouth (pink, cyan, warm yellow, lavender and mint); the same code unlocks all three */
 var HARDCOVER=['c ct','ct','t ct','c ik','ik','t ik','c to','to','t to','c xo','xo','t xo'];   /* X's and O's last, not beside Ink */
@@ -230,7 +228,6 @@ function renderYear(){ if(S.set.view!=='life'&&S.set.view!=='lived'&&(!S.set.scr
    running top to bottom and weighted to the top color. Click a place in the legend to choose its gradient (S.set.placeColor) */
 /* the one chevron (Taste, pre-flight 3): a stroked SVG, 16px in full ink (14px in quiet fold labels); dir r, l, d */
 function chev(dir,px){ px=px||16; var r={r:0,d:90,l:180,u:270}[dir||'r']; return '<svg class="chev" width="'+px+'" height="'+px+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate('+r+'deg)"><path d="M9 6l6 6-6 6"/></svg>'; }
-var PLACEGRADS=['v','m','g','to','cy','pk','pe','p','rc','y','ct','rp','ry','ik'];
 /* the places palette (Nov 30): near-solids (one color, a touch of shade) for the few places that matter, the dark one for the rest,
    the original gradients, and the psychedelic set from the canvas. Everything runs north to south; radials glow from the center */
 var PLACEPAL={
