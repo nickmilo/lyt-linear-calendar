@@ -235,7 +235,7 @@ function renderCats0(){
   var only=function(name,back,end){ var x=el('button','chip solo','Only '+name+' \u2715'); x.title='Showing only '+name+'. Click to '+back; x.onclick=function(){ end(); save(); renderCats(); renderYear(); }; c.appendChild(x); };
   var cs=catSolo(); if(cs)only(cs.map(function(x){ return x==='__none'?'None':(cat(x)||{}).name||''; }).join(', '),'bring the other categories back',function(){ soloEnd(); });
   if(PF.advanced&&S.set.effSolo)only(S.set.effSolo,'show everything again',function(){ S.set.effSolo=null; });
-  if(S.set.kindFilter&&KINDS[S.set.kindOnly])only(KINDS[S.set.kindOnly].name+'s','show every mark again',function(){ S.set.kindOnly=null; });
+  var ks=kindSel(); if(ks.length)only(ks.map(function(k){ return KINDS[k].name+'s'; }).join(', '),'show every mark again',function(){ S.set.kindOnly=null; });
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
   var ids=S.cats.map(function(k){ return k.id; }).concat(['__none']), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
   /* every category at once (Nick, Nov 30): one two-part button at the end of the row. Left: Show all when anything is hidden, Mute all when everything shows. Right: Turn all off */
@@ -278,8 +278,8 @@ function renderCats0(){
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
   c.appendChild(ag);
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
-  if(S.set.kindFilter){ var kf=el('span','kindf'); kindsShown().forEach(function(k){ var on=S.set.kindOnly===k, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category'; b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
-    b.onclick=function(e){ e.stopPropagation(); S.set.kindOnly=on?null:k; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf); }   /* Advanced → Filter by kind, off to start (Nick, Dec 6) */
+  if(S.set.kindFilter){ var kf=el('span','kindf'); kindsShown().forEach(function(k){ var sel=kindSel(), on=sel.indexOf(k)>=0, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=(on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category')+' \u00b7 '+(/Mac|iPhone|iPad/.test(navigator.platform)?'\u2318':'Ctrl')+'-click to '+(on?'drop it':'add it'); b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
+    b.onclick=function(e){ e.stopPropagation(); var set=(e.metaKey||e.ctrlKey)?(on?sel.filter(function(x){ return x!==k; }):sel.concat([k])):(on&&sel.length===1?[]:[k]); S.set.kindOnly=set.length?set:null; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf); }   /* Advanced → Filter by kind, off to start (Nick, Dec 6) */
 }
 
 /* drag a category chip to reorder */
@@ -924,7 +924,7 @@ var CHK_AFTER={
   scroll:function(on){ SCR=null; Y=S.year; renderYear(); if(on)goYear(Y); else PF.scroller.scrollTo(0,0); return true; },
   lifeOn:function(){ lifeSync(); },
   oneColor:function(){ openSettings('cal'); },
-  moreMarks:function(on){ if(!on&&KINDS[S.set.kindOnly]&&KINDS[S.set.kindOnly].more)S.set.kindOnly=null; renderCats(); },
+  moreMarks:function(on){ if(!on){ var ks=kindSel().filter(function(k){ return !KINDS[k].more; }); S.set.kindOnly=ks.length?ks:null; } renderCats(); },
   kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); }
 };
 function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=!!S.set[o[0]];
