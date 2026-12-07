@@ -232,19 +232,15 @@ function renderCats0(){
   if(isMob()){ var cc=el('button','icon catcaret'); cc.innerHTML=chev(S.set.catsOpen?'d':'r'); cc.setAttribute('aria-expanded',!!S.set.catsOpen); cc.setAttribute('aria-label',S.set.catsOpen?'Hide the categories':'Show the categories');
     cc.onclick=function(){ S.set.catsOpen=!S.set.catsOpen; save(); mobSync(); renderCats(); }; c.appendChild(cc); }
   /* "Only …" chips (Dec 6 audit: one helper): whatever is shown alone says so, and one click ends it (a phone has no Cmd-click) */
-  var only=function(name,back,end){ var x=el('button','chip solo','Only '+name+' \u2715'); x.title='Showing only '+name+'. Click to '+back; x.onclick=function(){ end(); save(); renderCats(); renderYear(); }; c.appendChild(x); };
-  var cs=catSolo(); if(cs)only(cs.map(function(x){ return x==='__none'?'None':(cat(x)||{}).name||''; }).join(', '),'bring the other categories back',function(){ soloEnd(); });
-  if(PF.advanced&&S.set.effSolo)only(S.set.effSolo,'show everything again',function(){ S.set.effSolo=null; });
-  var ks=kindSel(); if(ks.length)only(ks.map(function(k){ return KINDS[k].name+'s'; }).join(', '),'show every mark again',function(){ S.set.kindOnly=null; });
-  /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
-  var ids=S.cats.map(function(k){ return k.id; }).concat(['__none']), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
-  /* every category at once (Nick, Nov 30): one two-part button at the end of the row. Left: Show all when anything is hidden, Mute all when everything shows. Right: Turn all off */
-  var ag=el('span','allcats'), setAll=function(h,g){ S.hidden=h; S.set.gone=g; save(); renderCats(); renderYear(); };
-  var a1=el('button','alb',S.hidden.length?'Show all':'Mute all'); a1.onclick=function(){ if(S.hidden.length)setAll([],[]); else setAll(ids.slice(),[]); };
-  var a2=el('button','alb'+(allGone?' on':''),'Turn all off'); a2.setAttribute('aria-pressed',!!allGone); a2.onclick=function(){ setAll(ids.slice(),ids.slice()); };
-  ag.appendChild(a1); ag.appendChild(a2);
+  /* filtering (Nick, Dec 7, option A): what's shown alone lights up and the rest fade; one small "Show all again" link at the end of the row
+   undoes every filter at once (categories shown alone, kinds of mark, an effort). Mute all and Turn all off left the bar */
+  var cs=catSolo(), ends=[];
+  if(PF.advanced&&S.set.effSolo)ends.push(function(){ S.set.effSolo=null; });
+  if(kindSel().length)ends.push(function(){ S.set.kindOnly=null; });
+  if(cs)ends.push(function(){ soloEnd(); });   /* last: it saves and redraws */
+  var pickCls=function(id){ return cs?(cs.indexOf(id)>=0?' picked':' unpicked'):''; };
   S.cats.forEach(function(k){
-    var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':''));b.dataset.cat=k.id;
+    var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(cs?pickCls(k.id):(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':'')));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));
     b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' (\u2318-click more to add them)'+' · drag to reorder · right-click to edit';
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
@@ -271,12 +267,12 @@ function renderCats0(){
   });
   catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
   /* None (Nick, Dec 6): the items with no category get a chip of their own, once there are any */
-  if(S.notes.some(function(n){ return catKey(n)==='__none'; })){ var nOff=S.hidden.indexOf('__none')>=0, nGone=nOff&&(S.set.gone||[]).indexOf('__none')>=0, nb=el('button','chip nonecat'+(nOff?' off':'')+(nGone?' gone':'')); nb.appendChild(mk('none')); nb.appendChild(document.createTextNode('None'));
+  if(S.notes.some(function(n){ return catKey(n)==='__none'; })){ var nOff=S.hidden.indexOf('__none')>=0, nGone=nOff&&(S.set.gone||[]).indexOf('__none')>=0, nb=el('button','chip nonecat'+(cs?pickCls('__none'):(nOff?' off':'')+(nGone?' gone':''))); nb.appendChild(mk('none')); nb.appendChild(document.createTextNode('None'));
     nb.title=nOff?'Click to show the items with no category':'Click to hide the items with no category'; nb.setAttribute('aria-pressed',!nOff);
     nb.title+=' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'\u2318':'Ctrl')+'-click to show only None';
     nb.onclick=function(e){ catClick('__none',e); }; c.appendChild(nb); }
-  var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
-  c.appendChild(ag);
+  var add=el('button','chip addcat','+');add.title='Add a category';add.setAttribute('aria-label','Add a category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
+  if(ends.length){ var sa=el('button','showall','\u2715 Show all again'); sa.title='Undo the filter and bring back what you had'; sa.onclick=function(){ var dc=!!cs; ends.forEach(function(f){ f(); }); if(!dc){ save(); renderCats(); renderYear(); } }; c.appendChild(sa); }
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
   if(S.set.kindFilter){ var kf=el('span','kindf'); kindsShown().forEach(function(k){ var sel=kindSel(), on=sel.indexOf(k)>=0, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=(on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category')+' \u00b7 '+(/Mac|iPhone|iPad/.test(navigator.platform)?'\u2318':'Ctrl')+'-click to '+(on?'drop it':'add it'); b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
     b.onclick=function(e){ e.stopPropagation(); var set=(e.metaKey||e.ctrlKey)?(on?sel.filter(function(x){ return x!==k; }):sel.concat([k])):(on&&sel.length===1?[]:[k]); S.set.kindOnly=set.length?set:null; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf); }   /* Advanced → Filter by kind, off to start (Nick, Dec 6) */
