@@ -151,7 +151,11 @@ with sync_playwright() as p:
   check('on a phone the carets fold and open the header and categories', shut and pg.locator('#shape').is_visible() and pg.locator('#cats .chip').first.is_visible())
   pg.click('#hdrCaret'); pg.click('#cats .catcaret'); pg.set_viewport_size({'width':1300,'height':900}); pg.wait_for_timeout(400)
   # Focus (Nov 30): read from the effort's note, painted, and a new stretch is written back to it
-  pg.click('#hlCaret'); pg.wait_for_timeout(150); pg.click('.hlmenu button:has-text("Focus")'); pg.wait_for_timeout(300)
+  check('the Focus button waits for Advanced (Dec 7)', not pg.locator('#focusBtn').is_visible())
+  pg.click('#setbar [data-tab=cal]'); pg.wait_for_timeout(200)
+  if not pg.locator('label.chk', has_text='Show a Focus button').is_visible(): pg.locator('#setdd .advsec .advh, #setdd summary, #setdd button', has_text='Advanced').first.click(); pg.wait_for_timeout(150)
+  pg.locator('label.chk', has_text='Show a Focus button').click(); pg.wait_for_timeout(150); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+  pg.click('#focusBtn'); pg.wait_for_timeout(300)
   check('focus stretches read from the effort note paint their days', pg.locator('.day.focused').count()==5)
   def fdrag(d1,d2):
     a=pg.locator('.day[data-date="%s"]'%d1).bounding_box(); z=pg.locator('.day[data-date="%s"]'%d2).bounding_box()
@@ -166,7 +170,7 @@ with sync_playwright() as p:
   pg.click('.plegend .pli:has-text("Big Push")'); pg.wait_for_timeout(150); pg.click('.ppick .pdel'); pg.click('.ppick .pdel'); settle()
   nf=pg.evaluate("Object.keys(window.__F).filter(function(p){return /Push/.test(p)})")
   check('deleting a focus effort clears it and trashes the empty note the calendar made ('+str(nf)+')', nf==[] and pg.locator('.plegend .pli:has-text("Big Push")').count()==0)
-  pg.click('#placesBtn'); pg.wait_for_timeout(200)
+  pg.click('#focusBtn'); pg.wait_for_timeout(200)
   # the item panel draws properties, not raw Markdown
   pg.locator('.seg', has_text='Ski trip').first.click(); pg.wait_for_timeout(300); pg.locator('.pop button', has_text='Expand').click(); pg.wait_for_timeout(300)
   pk=pg.locator('aside .props .pk').all_text_contents()
