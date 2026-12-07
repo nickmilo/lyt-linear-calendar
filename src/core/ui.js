@@ -242,7 +242,7 @@ function renderCats0(){
   if(isMob()){ var cc=el('button','icon catcaret'); cc.innerHTML=chev(S.set.catsOpen?'d':'r'); cc.setAttribute('aria-expanded',!!S.set.catsOpen); cc.setAttribute('aria-label',S.set.catsOpen?'Hide the categories':'Show the categories');
     cc.onclick=function(){ S.set.catsOpen=!S.set.catsOpen; save(); mobSync(); renderCats(); }; c.appendChild(cc); }
   /* a category shown alone says so, with a ✕ that brings the others back (Nick, Dec 6) */
-  var cs=catSolo(); if(cs){ var ck=cat(cs), sc=el('button','chip solo','Only '+(ck?ck.name:'')+' \u2715'); sc.title='Showing only '+(ck?ck.name:'')+'. Click to bring the other categories back'; sc.onclick=function(){ soloEnd(); }; c.appendChild(sc); }
+  var cs=catSolo(); if(cs){ var ck=cs==='__none'?{name:'None'}:cat(cs), sc=el('button','chip solo','Only '+(ck?ck.name:'')+' \u2715'); sc.title='Showing only '+(ck?ck.name:'')+'. Click to bring the other categories back'; sc.onclick=function(){ soloEnd(); }; c.appendChild(sc); }
   /* an effort shown alone says so, and one tap ends it: on a phone there's no Cmd-click to undo it (Nick, Dec 5) */
   if(PF.advanced&&S.set.effSolo){ var so=el('button','chip solo','Only '+S.set.effSolo+' \u2715'); so.title='Showing only '+S.set.effSolo+'. Click to show everything again'; so.onclick=function(){ S.set.effSolo=null; save(); renderCats(); renderYear(); }; c.appendChild(so); }
   if(S.set.kindFilter&&S.set.kindOnly&&KINDS[S.set.kindOnly]){ var kn=KINDS[S.set.kindOnly].name, ko=el('button','chip solo','Only '+kn+'s \u2715'); ko.title='Showing only '+kn+'s. Click to show everything again'; ko.onclick=function(){ S.set.kindOnly=null; save(); renderCats(); renderYear(); }; c.appendChild(ko); }
@@ -291,7 +291,10 @@ function renderCats0(){
   /* None (Nick, Dec 6): the items with no category get a chip of their own, once there are any */
   if(S.notes.some(function(n){ return catKey(n)==='__none'; })){ var nOff=S.hidden.indexOf('__none')>=0, nGone=nOff&&(S.set.gone||[]).indexOf('__none')>=0, nb=el('button','chip nonecat'+(nOff?' off':'')+(nGone?' gone':'')); nb.appendChild(mk('none')); nb.appendChild(document.createTextNode('None'));
     nb.title=nOff?'Click to show the items with no category':'Click to hide the items with no category'; nb.setAttribute('aria-pressed',!nOff);
-    nb.onclick=function(e){ var i=S.hidden.indexOf('__none'), G=S.set.gone=S.set.gone||[], gi=G.indexOf('__none'); if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push('__none'); if(e&&e.altKey&&gi<0)G.push('__none'); } save(); renderCats(); renderYear(); }; c.appendChild(nb); }
+    nb.title+=' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'\u2318':'Ctrl')+'-click to show only None';
+    nb.onclick=function(e){ if(e&&(e.metaKey||e.ctrlKey)){ if(catSolo()==='__none'){ soloEnd(); return; } var others=S.cats.map(function(x){ return x.id; }); S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()}; S.hidden=others; S.set.gone=others.slice(); save(); renderCats(); renderYear(); return; }   /* like every other chip (Nick, Dec 6) */
+      if(catSolo()==='__none'){ soloEnd(); return; }
+      var i=S.hidden.indexOf('__none'), G=S.set.gone=S.set.gone||[], gi=G.indexOf('__none'); if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push('__none'); if(e&&e.altKey&&gi<0)G.push('__none'); } save(); renderCats(); renderYear(); }; c.appendChild(nb); }
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
   c.appendChild(ag);
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
@@ -1156,8 +1159,8 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 /* the Holidays category arrives once, switched off (Nov 30) */
 function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=true; save(); } if(S.set.holAdded) return; S.set.holAdded=true; var hc0=holCat(); if(hc0&&hc0.more===undefined)hc0.more=true; if(!hc0){ S.cats.push({id:'hol',name:'Holidays',mark:'c m',more:true}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
 /* phones (Nick, Dec 5): the header's controls and the categories fold behind carets; desktop never changes */
-function catSolo(){ var vis=S.cats.filter(function(x){ return S.hidden.indexOf(x.id)<0; }); if(vis.length!==1||S.cats.length<2)return null; var G=S.set.gone||[];
-  return S.cats.every(function(x){ return x.id===vis[0].id||G.indexOf(x.id)>=0; })?vis[0].id:null; }
+function catSolo(){ var ids=S.cats.map(function(x){ return x.id; }).concat(['__none']), vis=ids.filter(function(id){ return S.hidden.indexOf(id)<0; }); if(vis.length!==1||S.cats.length<2&&vis[0]!=='__none')return null; var G=S.set.gone||[];
+  return ids.every(function(id){ return id===vis[0]||G.indexOf(id)>=0; })?vis[0]:null; }   /* None counts too (Nick, Dec 6) */
 function soloEnd(){ var p=S.set.soloPrev; S.hidden=p&&p.h?p.h.slice():[]; S.set.gone=p&&p.g?p.g.slice():[]; delete S.set.soloPrev;
   if(catSolo()){ S.hidden=[]; S.set.gone=[]; } save(); renderCats(); renderYear(); }   /* back to how it was before; if that was alone too, everything */
 function isMob(){ return !!PF.mobile||(window.matchMedia&&matchMedia('(max-width: 720px)').matches); }
