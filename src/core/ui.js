@@ -295,7 +295,7 @@ function renderCats0(){
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
   c.appendChild(ag);
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
-  if(S.set.kindFilter){ var kf=el('span','kindf'); Object.keys(KINDS).forEach(function(k){ var on=S.set.kindOnly===k, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category'; b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
+  if(S.set.kindFilter){ var kf=el('span','kindf'); kindsShown().forEach(function(k){ var on=S.set.kindOnly===k, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category'; b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
     b.onclick=function(e){ e.stopPropagation(); S.set.kindOnly=on?null:k; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf); }   /* Advanced → Filter by kind, off to start (Nick, Dec 6) */
 }
 
@@ -893,7 +893,7 @@ function itemPop(n,x,y,fresh,ar){
   /* Mark as (Nov 30): a single day can be a landmark, milestone or occasion; the icons wear the item's category gradient */
   if(n.start&&(!n.end||n.end===n.start)){ var kr=el('div','kindrow'); kr.appendChild(el('span','l','Mark as'));
     var drawKinds=function(){ [].slice.call(kr.querySelectorAll('.kind')).forEach(function(x){ x.remove(); }); var cm=cat(n.category), col=mcol((cm?cm.mark:'g').split(' ').pop()); if(!MKG[col])col='g';
-      Object.keys(KINDS).forEach(function(k){ var on=!!n[k], b=el('button','chip kind'+(on?' on':''));   /* the same chips as the categories above (Nick, Nov 30) */ b.setAttribute('aria-pressed',on); b.appendChild(mk(KINDS[k].shape+' '+col)); b.appendChild(document.createTextNode(KINDS[k].name));
+      kindsShown(n).forEach(function(k){ var on=!!n[k], b=el('button','chip kind'+(on?' on':''));   /* the same chips as the categories above (Nick, Nov 30) */ b.setAttribute('aria-pressed',on); b.appendChild(mk(KINDS[k].shape+' '+col)); b.appendChild(document.createTextNode(KINDS[k].name));
         b.onclick=function(e){ e.stopPropagation(); var was=!!n[k]; Object.keys(KINDS).forEach(function(x){ delete n[x]; }); delete n.once; if(!was){ n[k]=true; if(k==='occasion')n.once=true; } save(); renderYear(); drawKinds(); };   /* a new occasion starts as one-time; Repeat every year turns it on (Nick, Nov 30) */ kr.appendChild(b); });
       /* occasions repeat every year by default, like birthdays in any calendar; one switch to make it a one-time thing (Nov 30) */
       var yr=kr.nextSibling&&kr.nextSibling.classList&&kr.nextSibling.classList.contains('yrow')?kr.nextSibling:null; if(yr)yr.remove();
@@ -947,7 +947,7 @@ function propsGear(){ var g=el('button','ghost icon gear');g.title='Note propert
   g.onclick=function(e){ e.stopPropagation(); openSettings('export'); }; return g; }
 function labWithGear(t){ var r=el('div','l lgear'); r.appendChild(document.createTextNode(t)); r.appendChild(propsGear()); return r; }
 var setTab=null;
-function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear(); if(o[0]==='lifeOn')lifeSync(); if(o[0]==='kindFilter'){ if(!c.checked)S.set.kindOnly=null; save(); renderCats(); renderYear(); }};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
+function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear(); if(o[0]==='lifeOn')lifeSync(); if(o[0]==='moreMarks'){ if(!c.checked&&KINDS[S.set.kindOnly]&&KINDS[S.set.kindOnly].more)S.set.kindOnly=null; save(); renderCats(); renderYear(); } if(o[0]==='kindFilter'){ if(!c.checked)S.set.kindOnly=null; save(); renderCats(); renderYear(); }};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
 var TABS=[['cats','Categories'],['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
 function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
@@ -1085,7 +1085,7 @@ function openSettings(tab){
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
   { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
     ah.innerHTML=chev(S.set.advOpen?'d':'r')+'<span>Advanced</span>'; ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
-    if(S.set.advOpen){ [['noNames','Hide all names (marks and lines only)'],['kindFilter','Filter by kind']].concat(PF.advanced?[['effTagsOff','Hide effort tags']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */ }
+    if(S.set.advOpen){ [['noNames','Hide all names (marks and lines only)'],['kindFilter','Filter by kind'],['moreMarks','Add more options for marks']].concat(PF.advanced?[['effTagsOff','Hide effort tags']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */ }
     if(S.set.advOpen&&PF.advanced){ var pr=el('label','advrow'); pr.appendChild(el('span','','Places color strength')); var rg=document.createElement('input'); rg.type='range'; rg.min='10'; rg.max='90'; rg.step='5'; rg.value=String(S.set.placeTint||45);
       var rv=el('span','num advv',(S.set.placeTint||45)+'%'); rg.oninput=function(){ S.set.placeTint=+rg.value; rv.textContent=rg.value+'%'; renderYear(); }; rg.onchange=function(){ save(); };
       pr.appendChild(rg); pr.appendChild(rv); adv.appendChild(pr); }

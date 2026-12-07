@@ -35,7 +35,9 @@ function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).sli
 function cat(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return S.cats[i];return null}
 /* single days can be marked a landmark (peak), milestone (flag) or occasion (gift), drawn in their category's gradient (Nov 30) */
 /* Dec 6 (Nick): Milestone is a mountain with a flag on top (the sparkle was too small to see); Spark, a full star, marks a meaningful entry or idea */
-var KINDS={landmark:{shape:'peak',name:'Landmark'},milestone:{shape:'summit',name:'Milestone'},occasion:{shape:'gift',name:'Occasion'},spark:{shape:'star',name:'Spark'}};
+var KINDS={landmark:{shape:'peak',name:'Landmark'},milestone:{shape:'summit',name:'Milestone'},occasion:{shape:'gift',name:'Occasion'},spark:{shape:'star',name:'Spark'},sick:{shape:'germ',name:'Sick',more:true}};
+KINDS.landmark.more=true;   /* Dec 6 (Nick): Landmark and Sick come with Advanced → Add more options for marks */
+function kindsShown(n){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more||S.set.moreMarks||(n&&n[k]); }); }
 function dayKind(n){ if(!n.start||(n.end&&n.end!==n.start))return null; for(var k in KINDS)if(n[k])return k; return null; }
 /* occasions repeat every year after their first, unless set to once (Nov 30); Feb 29 falls on Feb 28 */
 function yearly(n,y){ if(!n.occasion||n.once||dayKind(n)!=='occasion'||+n.start.slice(0,4)>=y||(n.skip||[]).indexOf(y)>=0)return null; var md=n.start.slice(5); if(md==='02-29'&&new Date(y,1,29).getMonth()!==1)md='02-28'; return y+'-'+md; }
@@ -71,6 +73,8 @@ function mk(m,extra,leg){ var NS='http://www.w3.org/2000/svg', k=(m||'none').spl
     ht.setAttribute('class','mkshape'); if(MKG[col])ht.setAttribute('fill','url(#lc-g-'+col+')'); hg.appendChild(ht);
     [['M70 18C72 28 74 30 84 32C74 34 72 36 70 46C68 36 66 34 56 32C66 30 68 28 70 18Z','70 32'],['M34 46C35 51 36 52 41 53C36 54 35 55 34 60C33 55 32 54 27 53C32 52 33 51 34 46Z','34 53']].forEach(function(d){ var s2=document.createElementNS(NS,'path'); s2.setAttribute('d',d[0]); s2.setAttribute('transform','translate('+d[1]+') scale(1.3) translate('+d[1].replace(/(\S+) (\S+)/,'-$1 -$2')+')'); s2.setAttribute('class','mkcap'); s2.setAttribute('fill','#fff'); hg.appendChild(s2); });
     return sv; }
+  if(shape==='germ'){   /* sick (Nick, Dec 6): the 🦠 emoji itself */
+    var tx=document.createElementNS(NS,'text'); tx.setAttribute('x','50'); tx.setAttribute('y','86'); tx.setAttribute('text-anchor','middle'); tx.setAttribute('font-size','96'); tx.textContent='\uD83E\uDDA0'; sv.style.overflow='visible'; sv.appendChild(tx); return sv; }
   if(shape==='peak'){ var mt=document.createElementNS(NS,'polygon'); mt.setAttribute('points','50,2 98,98 2,98'); mt.setAttribute('class','mkshape'); if(MKG[col])mt.setAttribute('fill','url(#lc-gv-'+col+')'); sv.appendChild(mt);
     var cap=document.createElementNS(NS,'polygon'); cap.setAttribute('points','50,26 67,61 59,55 50,64 41,54 33,61');   /* inside the peak, so a rim of the gradient outlines the white on a white page */ cap.setAttribute('class','mkcap'); cap.setAttribute('fill','#fff'); sv.appendChild(cap); return sv; }
   var sh=shape==='c'?document.createElementNS(NS,'circle'):shape==='t'?document.createElementNS(NS,'polygon'):document.createElementNS(NS,'rect');
@@ -547,7 +551,7 @@ function icsEvent(n){ var d=calDates(n), now=new Date().toISOString().replace(/[
   var c=cat(n.category); if(c)L.push('CATEGORIES:'+icsEsc(c.name)); if(calText(n))L.push('DESCRIPTION:'+icsEsc(calText(n))); L.push('END:VEVENT'); return L; }
 function icsFile(list){ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LYT Linear Calendar//EN','CALSCALE:GREGORIAN']; list.forEach(function(n){ L=L.concat(icsEvent(n)); }); L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n'; }
 var MKNAME={vs:'Violet sun',ff:'Firefly',em:'Ember',rf:'Rainforest',lg:'Lagoon',nb:'Nebula bloom',v:'violet to blue',m:'magenta to yellow',g:'green to sky blue',p:'amethyst to violet',y:'gold with purple',cy:'cyan with pink',pk:'pink with cyan',ct:'Citrus',ik:'Ink',xo:'X\u2019s and O\u2019s',to:'terracotta and ochre',rp:'pink',rc:'CyberCyan',ry:'warm yellow',pe:'Poison dart frog'};
-function markName(m){var k=m.split(' ');var c2=mcol(k[k.length-1]);var xo=c2==='xo';var sh=k[0]==='c'?(xo?'O':'Circle'):k[0]==='t'?'Triangle':k[0]==='peak'?'Peak':k[0]==='flag'||k[0]==='spark'?'Sparkle':k[0]==='summit'?'Mountain flag':k[0]==='star'?'Sparkling heart':k[0]==='gift'?'Gift':(xo?'X':'Square');return sh+', '+(MKNAME[c2]||'green to sky blue')}
+function markName(m){var k=m.split(' ');var c2=mcol(k[k.length-1]);var xo=c2==='xo';var sh=k[0]==='c'?(xo?'O':'Circle'):k[0]==='t'?'Triangle':k[0]==='peak'?'Peak':k[0]==='flag'||k[0]==='spark'?'Sparkle':k[0]==='summit'?'Mountain flag':k[0]==='star'?'Sparkling heart':k[0]==='gift'?'Gift':k[0]==='germ'?'Microbe':(xo?'X':'Square');return sh+', '+(MKNAME[c2]||'green to sky blue')}
 /* ---------- Markdown ---------- */
 /* ---------- export format: properties, file names, folders (Settings → Export) ---------- */
 /* the year note: "2026 Linear Calendar" (older exports used "2026 Linear", which still reads back) */
