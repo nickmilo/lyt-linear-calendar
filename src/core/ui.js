@@ -1036,6 +1036,8 @@ function openSettings(tab){
   if(tab===true)tab='cats';
   if($('panel').classList.contains('open'))closePanel();
   setTab=tab||setTab||S.set.stab||'cats'; S.set.stab=setTab; save();
+  /* open under its own button: Categories and Calendar now sit on the left (Nick, Dec 7), Display, Export and Print on the right */
+  (function(){ var b=PF.root.querySelector('.setbar [data-tab="'+setTab+'"]'), d=$('setdd'); if(b&&b.closest('#setbar2')){ var l=b.getBoundingClientRect().left-8; d.style.left=Math.max(8,Math.min(l,document.documentElement.clientWidth-478))+'px'; d.style.right='auto'; } else { d.style.left=''; d.style.right=''; } })();
   setHdr();   /* measure where the pane is now: it may have moved since the last resize */
   var d=$('setdd'), wasOpen=d.classList.contains('open'), body0=d.querySelector('.body'), keepScroll=wasOpen&&body0&&body0.dataset.tab===setTab?body0.scrollTop:0;
   d.textContent='';
@@ -1134,7 +1136,7 @@ function goYear(y,smooth){ if(!S.set.scroll){ S.year=y; save(); closePanel(); re
   var r=yearRow(y), cb=$('cats').getBoundingClientRect().bottom; if(r)PF.scroller.scrollTo({top:PF.sy()+r.getBoundingClientRect().top-cb-34,behavior:smooth?'smooth':'auto'}); }
 /* in scrolling months: the year shown follows the month at the top; more months load near either end */
 var scrollBusy=false, holdScroll=0;   /* holdScroll: no loading more months right after a jump we made */
-function setbarSync(){ var open=$('setdd').classList.contains('open'); PF.root.querySelectorAll('#setbar button').forEach(function(b){ var on=open&&b.dataset.tab===setTab; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
+function setbarSync(){ var open=$('setdd').classList.contains('open'); PF.root.querySelectorAll('.setbar button').forEach(function(b){ var on=open&&b.dataset.tab===setTab; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
 function setHdr(){ var hb=PF.root.querySelector('header').getBoundingClientRect().bottom, cw=document.documentElement.clientWidth, ch=document.documentElement.clientHeight, rr=PF.root===document.body?{width:cw,height:ch,right:cw,bottom:ch}:PF.root.getBoundingClientRect(); if(!rr.width||!rr.height)return;   /* the web app's pane is the window; body can be shorter than it */   /* a hidden tab measures zero: keep the last good numbers (Dec 6: Settings opened off-screen) */
   PF.themeEl.style.setProperty('--hdr',hb+'px'); PF.themeEl.style.setProperty('--vr',Math.max(0,cw-rr.right)+12+'px'); PF.themeEl.style.setProperty('--vbot',Math.max(0,ch-rr.bottom)+'px'); }
 
@@ -1421,7 +1423,7 @@ var AWAY=[
   [function(){ return PF.root.querySelector('.mcal'); }, '.mcal,.dbtn', function(x){ x.remove(); }],
   [function(){ return document.querySelector('.morecats:not([hidden])'); }, '.morecats,.chip.more,.effcaret', function(){ [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); moreOpen=false; }],
   [function(){ var eo=S.set.effOpen||{}; return Object.keys(eo).some(function(k){ return eo[k]; }); }, '.effpop,.effcaret', function(){ S.set.effOpen={}; save(); afterClick(renderCats); }],   /* it used to redraw the bar on pointerdown, so the chip you clicked vanished before its click */
-  [function(){ return $('setdd').classList.contains('open')&&!cpEl; }, '#setdd,#setbar,.pop,.veil', function(){ closeSettings(); }]
+  [function(){ return $('setdd').classList.contains('open')&&!cpEl; }, '#setdd,.setbar,.pop,.veil', function(){ closeSettings(); }]
 ];
 ON(document,'pointerdown',function(e){ var t=e.target; if(!t||!t.closest)return; AWAY.forEach(function(a){ var o=a[0](); if(o&&!t.closest(a[1]))a[2](o); }); },true);
 /* Escape belongs to the calendar while you're in it (Nov 30): it closes what's open and goes no further,
@@ -1488,7 +1490,7 @@ ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||(S.set.view&&S.set.view!==
 }); },{passive:true});
 $('yearNote').onclick=function(e){ e.stopPropagation(); if(panelMode==='year'&&$('panel').classList.contains('open'))closePanel(); else openYear(); };   /* no menu (Nick, Dec 7): one click, the year's note */
 if(!PF.canExport){ var xb=$('setbar').querySelector('[data-tab="export"]'); if(xb){ xb.title='Note properties'; xb.setAttribute('aria-label','Note properties'); } }
-ON($('setbar'),'click',function(e){ var b=e.target.closest('button'); if(!b||!b.dataset.tab)return; if($('setdd').classList.contains('open')&&setTab===b.dataset.tab)closeSettings(); else openSettings(b.dataset.tab); });
+['setbar','setbar2'].forEach(function(id){ ON($(id),'click',function(e){ var b=e.target.closest('button'); if(!b||!b.dataset.tab)return; if($('setdd').classList.contains('open')&&setTab===b.dataset.tab)closeSettings(); else openSettings(b.dataset.tab); }); });
 $('settingsBtn').onclick=function(){ if($('setdd').classList.contains('open'))closeSettings(); else openSettings(); };
 
 ON(window,'resize',relayout);

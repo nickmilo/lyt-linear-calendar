@@ -92,11 +92,11 @@ with sync_playwright() as p:
   pg.locator('.pop button', has_text='Open note').click()
   check('Open note opens the file', pg.evaluate('window.__opened')=='Calendar/Dentist.md')
   # settings card
-  pg.click('#setbar [data-tab=cats]'); pg.wait_for_timeout(200)
+  pg.click('.setbar [data-tab=cats]'); pg.wait_for_timeout(200)
   sd=pg.locator('#setdd').bounding_box(); vc=pg.locator('.view-content').bounding_box()
   check('Categories card opens inside the pane ('+str(int(sd['x']))+')', pg.locator('#setdd.open').count()==1 and sd['x']>=vc['x'] and sd['x']+sd['width']<=vc['x']+vc['width']+1)
-  check('no Import tab (the vault is the data)', not pg.locator('#setbar [data-tab=data]').is_visible())
-  pg.click('#setbar [data-tab=cats]'); pg.wait_for_timeout(200)
+  check('no Import tab (the vault is the data)', not pg.locator('.setbar [data-tab=data]').is_visible())
+  pg.click('.setbar [data-tab=cats]'); pg.wait_for_timeout(200)
   # new note by dragging across days
   a=box('.day[data-date="2027-02-08"]'); z=box('.day[data-date="2027-02-11"]')
   pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(a[0]+20,a[1],steps=3); pg.mouse.move(*z,steps=5); pg.mouse.up()
@@ -140,7 +140,7 @@ with sync_playwright() as p:
   check('a rename made while typing reaches the file ('+str(r1)+')', len(r1)==1)
   rn('Ski weekend','Ski trip')
   # At a glance in the floating panel: the month rows name a stretch on hover (Nov 30)
-  pg.click('#setbar [data-tab=cal]'); pg.wait_for_timeout(200)
+  pg.click('.setbar [data-tab=cal]'); pg.wait_for_timeout(200)
   if not pg.locator('label.chk', has_text='Show an At a glance button').is_visible(): pg.locator('#setdd .advsec .advh, #setdd summary, #setdd button', has_text='Advanced').first.click(); pg.wait_for_timeout(150)
   pg.locator('label.chk', has_text='Show an At a glance button').click(); pg.wait_for_timeout(150); pg.keyboard.press('Escape'); pg.wait_for_timeout(150); pg.click('#glanceBtn'); pg.wait_for_timeout(400)
   pg.locator('#panel .gmonths .gsr[data-air]').first.hover(); pg.wait_for_timeout(200)
@@ -154,7 +154,7 @@ with sync_playwright() as p:
   pg.click('#hdrCaret'); pg.click('#cats .catcaret'); pg.set_viewport_size({'width':1300,'height':900}); pg.wait_for_timeout(400)
   # Focus (Nov 30): read from the effort's note, painted, and a new stretch is written back to it
   check('the Focus button waits for Advanced (Dec 7)', not pg.locator('#focusBtn').is_visible())
-  pg.click('#setbar [data-tab=cal]'); pg.wait_for_timeout(200)
+  pg.click('.setbar [data-tab=cal]'); pg.wait_for_timeout(200)
   if not pg.locator('label.chk', has_text='Show a Focus button').is_visible(): pg.locator('#setdd .advsec .advh, #setdd summary, #setdd button', has_text='Advanced').first.click(); pg.wait_for_timeout(150)
   pg.locator('label.chk', has_text='Show a Focus button').click(); pg.wait_for_timeout(150); pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
   pg.click('#focusBtn'); pg.wait_for_timeout(300)
@@ -180,7 +180,7 @@ with sync_playwright() as p:
   pg.locator('aside .props').scroll_into_view_if_needed(); pg.screenshot(path='/tmp/props.png')
   pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
   # the export icon is the note-properties tab in Obsidian, with the three presets
-  pg.locator('#setbar [data-tab="export"]').click(); pg.wait_for_timeout(300)
+  pg.locator('.setbar [data-tab="export"]').click(); pg.wait_for_timeout(300)
   check('settings tab reads Note properties, with Minimal, LYT Style and Custom', pg.locator('#setdd .sdh').text_content()=='Note properties' and all(pg.locator('#setdd button', has_text=x).count()>=1 for x in ['Minimal','LYT Style','Custom']))
   pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
   # year note
@@ -294,9 +294,9 @@ with sync_playwright() as p:
   check('a mark cleared and a merge keep the rest of the note ('+t.replace(chr(10),' / ')[:160]+')', 'up: "[[Home]]"' in t and 'Keep this.' in t and 'Bring forms' in t and 'kind' not in t and ('Family' in t) and 'Work' not in t)
   # every settings tab opens on one click, whatever was open before (Dec 6: Nick, settings sometimes wouldn't open)
   def sopen(): return pg.evaluate("()=>{var d=document.getElementById('setdd'); return !!d&&d.classList.contains('open')&&d.getBoundingClientRect().height>20}")
-  tabs=[t for t in pg.eval_on_selector_all('#setbar button[data-tab]','e=>e.filter(x=>x.offsetParent).map(x=>x.dataset.tab)')]
+  tabs=[t for t in pg.eval_on_selector_all('.setbar button[data-tab]','e=>e.filter(x=>x.offsetParent).map(x=>x.dataset.tab)')]
   pre={'nothing':lambda:None,'card':lambda:pg.locator('.day[data-date="2027-05-10"]').click(),'item':lambda:pg.locator('#year .seg').first.click(),
-       'catpop':lambda:pg.locator('#cats .chip[data-cat]').first.click(button='right'),'effcaret':lambda:None,'other tab':lambda:pg.click('#setbar [data-tab=cats]')}
+       'catpop':lambda:pg.locator('#cats .chip[data-cat]').first.click(button='right'),'effcaret':lambda:None,'other tab':lambda:pg.click('.setbar [data-tab=cats]')}
   bad=[]
   for nm,f in pre.items():
     for t in tabs:
@@ -305,7 +305,7 @@ with sync_playwright() as p:
         if pg.locator('.pop').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
       f(); pg.wait_for_timeout(200)
       if nm=='other tab' and t=='cats': continue
-      pg.click('#setbar [data-tab="%s"]'%t); pg.wait_for_timeout(200)
+      pg.click('.setbar [data-tab="%s"]'%t); pg.wait_for_timeout(200)
       if not sopen(): bad.append(nm+'→'+t)
   check('every settings tab opens in one click '+', '.join(bad), not bad)
   for _ in range(2):
