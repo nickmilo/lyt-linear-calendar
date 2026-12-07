@@ -271,7 +271,8 @@ function renderCats0(){
     nb.title=nOff?'Click to show the items with no category':'Click to hide the items with no category'; nb.setAttribute('aria-pressed',!nOff);
     nb.title+=' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'\u2318':'Ctrl')+'-click to show only None';
     nb.onclick=function(e){ catClick('__none',e); }; c.appendChild(nb); }
-  var add=el('button','chip addcat','+');add.title='Add a category';add.setAttribute('aria-label','Add a category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
+  var add=el('button','chip addcat','+');add.title='Add a category';add.setAttribute('aria-label','Add a category');add.style.borderStyle='dashed';add.onclick=function(){ var used=S.cats.map(function(k){ return k.mark; }), nc={id:uid(),name:'New category',mark:MARKS.filter(function(x){ return used.indexOf(x)<0; })[0]||MARKS[0]};   /* a new category opens its own card, name selected (Dec 7) */
+    S.cats.push(nc); save(); renderCats(); var ch=$('cats').querySelector('.chip[data-cat="'+nc.id+'"]'), r=ch?ch.getBoundingClientRect():add.getBoundingClientRect(); catPop(nc,r.left,r.bottom+4); };c.appendChild(add);
   if(ends.length){ var sa=el('button','showall','\u2715 Show all again'); sa.title='Undo the filter and bring back what you had'; sa.onclick=function(){ var dc=!!cs; ends.forEach(function(f){ f(); }); if(!dc){ save(); renderCats(); renderYear(); } }; c.appendChild(sa); }
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
   if(S.set.kindFilter){ var kf=el('span','kindf'); kindsShown().forEach(function(k){ var sel=kindSel(), on=sel.indexOf(k)>=0, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=(on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category')+' \u00b7 '+(/Mac|iPhone|iPad/.test(navigator.platform)?'\u2318':'Ctrl')+'-click to '+(on?'drop it':'add it'); b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
@@ -674,7 +675,7 @@ function openGlance(y){ GY=y||Y; setHdr();
   unanchor(); p.classList.add('open'); renderYear();
 }
 /* ---------- settings ---------- */
-var openPick=null, pickNote=null, panelMode=null;
+var pickNote=null, panelMode=null;
 function markGrid(c,onPick,noteKey){
   var pk=el('div','mpick');pk.setAttribute('role','group');pk.setAttribute('aria-label','Choose a mark for '+c.name);
   var r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp'), r4=el('div','mrowp'), r5=el('div','mrowp'), r6=el('div','mrowp'), r7=el('div','mrowp'), r8=el('div','mrowp');
@@ -737,7 +738,7 @@ function catPop(c,x,y){
   var hd=el('div','row');hd.appendChild(el('div','l','Edit category'));
   /* this category's state, on the same line (Nick, Nov 30): the current one is marked; the others read as what they would do */
   var st=el('span','catstate'); function drawState(){ st.textContent=''; var h=S.hidden.indexOf(c.id)>=0, g=(S.set.gone||[]).indexOf(c.id)>=0, cur=!h?'on':g?'off':'muted';
-    [['on','On','Turn on'],['muted','Muted','Mute'],['off','Off','Turn off']].forEach(function(o){ var b=el('button','alb'+(cur===o[0]?' on':''),cur===o[0]?o[1]:o[2]); b.setAttribute('aria-pressed',cur===o[0]);
+    [['on','On','On'],['muted','Mute','Mute'],['off','Off','Off']].forEach(function(o){ var b=el('button','alb'+(cur===o[0]?' on':''),cur===o[0]?o[1]:o[2]); b.setAttribute('aria-pressed',cur===o[0]);
       b.onclick=function(e){ e.stopPropagation(); var H=S.hidden.filter(function(x){return x!==c.id}), G=(S.set.gone||[]).filter(function(x){return x!==c.id}); if(o[0]!=='on')H.push(c.id); if(o[0]==='off')G.push(c.id); S.hidden=H; S.set.gone=G; save(); renderCats(); renderYear(); drawState(); }; st.appendChild(b); }); }
   drawState(); hd.appendChild(st);
   var cb=closeBtn();cb.style.marginLeft='auto';cb.style.width='32px';cb.style.height='32px';cb.onclick=closeCat;hd.appendChild(cb);p.appendChild(hd);
@@ -930,7 +931,7 @@ function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c
   l.appendChild(c); l.appendChild(document.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
   box.appendChild(l); }; }
-var TABS=[['cats','Categories'],['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
+var TABS=[['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
 function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
 /* Settings → Export: the format of the notes */
@@ -1029,11 +1030,11 @@ function dataTab(p){
   p.appendChild(fo);
 }
 
-function closeSettings(){ var d=$('setdd'); if(!d.classList.contains('open'))return; d.classList.remove('open'); openPick=null; $('settingsBtn').setAttribute('aria-expanded','false'); $('settingsBtn').classList.remove('on'); setbarSync(); }
+function closeSettings(){ var d=$('setdd'); if(!d.classList.contains('open'))return; d.classList.remove('open'); $('settingsBtn').setAttribute('aria-expanded','false'); $('settingsBtn').classList.remove('on'); setbarSync(); }
 function openSettings(tab){
-  if(tab===true)tab='cats';
+  if(tab===true||tab==='cats')tab='cal';   /* the Categories tab went (Nick, Dec 7): the strip and each chip's card do all of it */
   if($('panel').classList.contains('open'))closePanel();
-  setTab=tab||setTab||S.set.stab||'cats'; S.set.stab=setTab; save();
+  setTab=tab||setTab||(S.set.stab!=='cats'&&S.set.stab)||'cal'; S.set.stab=setTab; save();
   /* open under its own button: Categories and Calendar now sit on the left (Nick, Dec 7), Display, Export and Print on the right */
   (function(){ var b=PF.root.querySelector('.setbar [data-tab="'+setTab+'"]'), d=$('setdd'); if(b&&b.closest('#setbar2')){ var l=b.getBoundingClientRect().left-8; d.style.left=Math.max(8,Math.min(l,document.documentElement.clientWidth-478))+'px'; d.style.right='auto'; } else { d.style.left=''; d.style.right=''; } })();
   setHdr();   /* measure where the pane is now: it may have moved since the last resize */
@@ -1044,26 +1045,7 @@ function openSettings(tab){
   var x=closeBtn();x.setAttribute('aria-label','Close settings');x.onclick=closeSettings;tb.appendChild(x);
   d.appendChild(tb);
   var p=el('div','body');p.dataset.tab=setTab;p.setAttribute('role','tabpanel');d.appendChild(p);
-  if(setTab==='cats'){
-  var fc=el('div','fld');fc.id='catsec';
-  S.cats.forEach(function(c,i){
-    var r=el('div','catedit');
-    var mb=el('button','icon');mb.dataset.cat=c.id;mb.style.width='32px';mb.style.height='32px';mb.appendChild(mk(c.mark));mb.setAttribute('aria-label','Change mark for '+c.name);
-    mb.setAttribute('aria-expanded',openPick===c.id);
-    mb.onclick=function(){openPick=openPick===c.id?null:c.id;openSettings(true);};
-    var nm=el('input');nm.value=c.name;nm.setAttribute('aria-label','Category name');nm.oninput=function(){c.name=nm.value;save();renderCats();};
-    var rm=el('button','ghost','Remove');rm.onclick=function(){ if(!rm.dataset.sure){rm.dataset.sure=1;rm.textContent='Sure?';rm.classList.add('danger');return;} S.cats.splice(i,1);S.notes.forEach(function(n){if(n.category===c.id)n.category='';});S.hidden=S.hidden.filter(function(h){return h!==c.id});save();renderCats();renderYear();openSettings(true);};
-    r.appendChild(mb);r.appendChild(nm);r.appendChild(rm);
-    if(openPick===c.id){ r.appendChild(markGrid(c,function(m){ if(m)openPick=null; openSettings(true); },c.id)); }
-    fc.appendChild(r);
-  });
-  var add=el('button','','+ Add a category');add.style.marginTop='8px';add.style.alignSelf='flex-start';
-  add.onclick=function(){var used=S.cats.map(function(c){return c.mark});var m=MARKS.filter(function(x){return used.indexOf(x)<0})[0]||MARKS[0];S.cats.push({id:uid(),name:'New category',mark:m});save();renderCats();openSettings(true);};
-  fc.appendChild(add);
-  var gl=el('div');gl.style.marginTop='10px';[['ghost','Show hidden categories as traces under the dates']].forEach(CHK(gl));fc.appendChild(gl);fc.appendChild(el('div','small','Click a mark to choose its shape and colour. Right-click any category chip to edit it from anywhere.'));p.appendChild(fc);
-
-  }
-  else if(setTab==='cal'){
+  if(setTab==='cal'){
   var fv=el('div','fld');fv.appendChild(el('div','l','View'));
   [['scroll','Activate scrolling months'],['lineColor','Turn on colorful span lines'],['weekends','Shade the weekends'],['condensed','Condense events to a single line'],['past','Fade past events']].forEach(CHK(fv));
   p.appendChild(fv);
@@ -1169,7 +1151,7 @@ function soloEnd(){ var p=S.set.soloPrev; S.hidden=p&&p.h?p.h.slice():[]; S.set.
 function isMob(){ return !!PF.mobile||(window.matchMedia&&matchMedia('(max-width: 720px)').matches); }
 function mobSync(){ var m=isMob(); PF.root.classList.toggle('mob',m); PF.root.classList.toggle('hdrc',m&&!S.set.hdrOpen); PF.root.classList.toggle('catc',m&&!S.set.catsOpen);
   var hc=$('hdrCaret'); if(hc){ hc.hidden=!m; hc.innerHTML=chev(S.set.hdrOpen?'u':'d'); hc.setAttribute('aria-expanded',!!S.set.hdrOpen); hc.setAttribute('aria-label',S.set.hdrOpen?'Hide the menu':'Show the menu'); } }
-function initUI(){ ensureHolidays(); histBase();
+function initUI(){ ensureHolidays(); histBase(); if(S.set.ghost===false)delete S.set.ghost;   /* its checkbox went with the Categories tab: Mute shows traces, Turn off doesn't (Dec 7) */
   (function(){ var hd=PF.root.querySelector('header'), hc=el('button','icon'); hc.id='hdrCaret'; hd.insertBefore(hc,hd.querySelector('.yr').nextSibling); hc.onclick=function(){ S.set.hdrOpen=!S.set.hdrOpen; save(); mobSync(); };
     mobSync(); if(window.matchMedia){ var mq=matchMedia('(max-width: 720px)'), on=function(){ mobSync(); renderCats(); }; if(mq.addEventListener)mq.addEventListener('change',on); else if(mq.addListener)mq.addListener(on); } })();
   /* the airport tip: instant, under whatever names a code */

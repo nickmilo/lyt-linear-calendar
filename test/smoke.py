@@ -92,11 +92,11 @@ with sync_playwright() as p:
   pg.locator('.pop button', has_text='Open note').click()
   check('Open note opens the file', pg.evaluate('window.__opened')=='Calendar/Dentist.md')
   # settings card
-  pg.click('.setbar [data-tab=cats]'); pg.wait_for_timeout(200)
+  pg.click('.setbar [data-tab=cal]'); pg.wait_for_timeout(200)
   sd=pg.locator('#setdd').bounding_box(); vc=pg.locator('.view-content').bounding_box()
-  check('Categories card opens inside the pane ('+str(int(sd['x']))+')', pg.locator('#setdd.open').count()==1 and sd['x']>=vc['x'] and sd['x']+sd['width']<=vc['x']+vc['width']+1)
+  check('the settings card opens inside the pane ('+str(int(sd['x']))+')', pg.locator('#setdd.open').count()==1 and sd['x']>=vc['x'] and sd['x']+sd['width']<=vc['x']+vc['width']+1)
   check('no Import tab (the vault is the data)', not pg.locator('.setbar [data-tab=data]').is_visible())
-  pg.click('.setbar [data-tab=cats]'); pg.wait_for_timeout(200)
+  pg.click('.setbar [data-tab=cal]'); pg.wait_for_timeout(200)
   # new note by dragging across days
   a=box('.day[data-date="2027-02-08"]'); z=box('.day[data-date="2027-02-11"]')
   pg.mouse.move(*a); pg.mouse.down(); pg.mouse.move(a[0]+20,a[1],steps=3); pg.mouse.move(*z,steps=5); pg.mouse.up()
@@ -296,7 +296,7 @@ with sync_playwright() as p:
   def sopen(): return pg.evaluate("()=>{var d=document.getElementById('setdd'); return !!d&&d.classList.contains('open')&&d.getBoundingClientRect().height>20}")
   tabs=[t for t in pg.eval_on_selector_all('.setbar button[data-tab]','e=>e.filter(x=>x.offsetParent).map(x=>x.dataset.tab)')]
   pre={'nothing':lambda:None,'card':lambda:pg.locator('.day[data-date="2027-05-10"]').click(),'item':lambda:pg.locator('#year .seg').first.click(),
-       'catpop':lambda:pg.locator('#cats .chip[data-cat]').first.click(button='right'),'effcaret':lambda:None,'other tab':lambda:pg.click('.setbar [data-tab=cats]')}
+       'catpop':lambda:pg.locator('#cats .chip[data-cat]').first.click(button='right'),'effcaret':lambda:None,'other tab':lambda:pg.click('.setbar [data-tab=look]')}
   bad=[]
   for nm,f in pre.items():
     for t in tabs:
@@ -304,7 +304,7 @@ with sync_playwright() as p:
         if sopen(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
         if pg.locator('.pop').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
       f(); pg.wait_for_timeout(200)
-      if nm=='other tab' and t=='cats': continue
+      if nm=='other tab' and t=='look': continue
       pg.click('.setbar [data-tab="%s"]'%t); pg.wait_for_timeout(200)
       if not sopen(): bad.append(nm+'→'+t)
   check('every settings tab opens in one click '+', '.join(bad), not bad)
