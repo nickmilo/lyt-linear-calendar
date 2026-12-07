@@ -267,6 +267,25 @@ with sync_playwright() as p:
   had=pg.locator('.pop').count()
   pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
   check('Escape closes the card and stays in the calendar', had==1 and pg.locator('.pop').count()==0 and pg.evaluate('window.__esc')==0)
+  # Dec 6 audit: a mark set and cleared, then a category merged, leave the rest of the note alone
+  for _ in range(3):
+    if pg.locator('.pop').count() or pg.locator('#setdd.open').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+  while pg.text_content('#ylab')!='2027':
+    pg.click('#next' if int(pg.text_content('#ylab') or 0)<2027 else '#prev'); pg.wait_for_timeout(60)
+  ws=pg.evaluate("()=>[...document.querySelectorAll('#cats .chip[data-cat]')].map(x=>[x.dataset.cat,x.textContent.trim()])")
+  print('cats',ws)
+  pg.locator('.seg', has_text='Dentist').first.click(); pg.wait_for_timeout(200)
+  k=pg.locator('.pop .kind', has_text='Milestone'); print('kinds',k.count())
+  k.click(); pg.wait_for_timeout(150); settle(); t1=text('Calendar/Dentist.md') or ''
+  pg.locator('.pop .kind', has_text='Milestone').click(); pg.wait_for_timeout(150)
+  pg.keyboard.press('Escape'); settle()
+  wk=[c[0] for c in ws if c[1].startswith('Work')][0]; tv=[c for c in ws if c[1].startswith('Family')][0]
+  pg.locator('#cats .chip[data-cat="%s"]'%wk).click(button='right'); pg.wait_for_timeout(250)
+  pg.locator('.pop.cat button', has_text='Merge with').click(); pg.wait_for_timeout(100)
+  tg=pg.locator('.pop.cat .catpick .chip', has_text=tv[1]); tg.click(); pg.wait_for_timeout(100); tg.click(); settle()
+  t=text('Calendar/Dentist.md') or ''
+  check('a mark is written as kind ('+t1.replace(chr(10),' / ')[:90]+')', 'kind: milestone' in t1)
+  check('a mark cleared and a merge keep the rest of the note ('+t.replace(chr(10),' / ')[:160]+')', 'up: "[[Home]]"' in t and 'Keep this.' in t and 'Bring forms' in t and 'kind' not in t and ('Family' in t) and 'Work' not in t)
   # every settings tab opens on one click, whatever was open before (Dec 6: Nick, settings sometimes wouldn't open)
   def sopen(): return pg.evaluate("()=>{var d=document.getElementById('setdd'); return !!d&&d.classList.contains('open')&&d.getBoundingClientRect().height>20}")
   tabs=[t for t in pg.eval_on_selector_all('#setbar button[data-tab]','e=>e.filter(x=>x.offsetParent).map(x=>x.dataset.tab)')]
