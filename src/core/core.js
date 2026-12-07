@@ -471,7 +471,9 @@ function renderYear0(){
     L.ghosts.forEach(function(s){
       var t=el('div','trace'+(s.one?'':(s.head?' head':'')+(s.tail?' tail':'')));t.dataset.id=s.n.id;t.dataset.air=(s.n.title||'Untitled')+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end));t.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);if(s.top){t.style.gridRow=2;t.style.alignSelf='start';t.style.marginTop=(4+s.lane*6)+'px';} else {t.style.gridRow=(L.lanes+2);t.style.alignSelf='start';t.style.marginTop=(s.lane*6)+'px';}t.setAttribute('aria-hidden','true');
       var m3=markOf(s.n);
-      if(s.one){t.appendChild(legMark(s.n,m3));t.style.justifyContent='center';}
+      if(s.one){t.appendChild(legMark(s.n,m3));t.style.justifyContent='center';
+        /* a muted trip sits by the day's number, upper right, out of the event rows (Nick, Dec 7) */
+        if(rt(s.n)){ var dup=row.querySelectorAll('.trace.legup[data-col="'+s.a+'"]').length; t.classList.add('legup'); t.dataset.col=s.a; t.style.gridRow=1; t.style.alignSelf='start'; t.style.marginTop=(3+dup*7)+'px'; t.style.justifyContent='flex-end'; t.style.paddingRight='3px'; t.style.height='auto'; } }
       else{t.appendChild(mk(m3,s.head?'':'gone'));t.appendChild(el('i'));t.appendChild(mk(m3,s.tail?'':'gone'));}
       row.appendChild(t);
     });
