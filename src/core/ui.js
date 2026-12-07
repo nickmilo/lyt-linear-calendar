@@ -421,16 +421,9 @@ function markDrop(mo){ PF.root.querySelectorAll('.some.drop').forEach(function(x
 function liftSeg(id){ PF.root.querySelectorAll('.seg[data-id="'+id+'"],.sch[data-id="'+id+'"]').forEach(function(x){x.classList.add('lifted')}); }
 /* a small floating card: one at a time; Esc, a click away or a choice closes it */
 function floatCard(cls,x,y){ if(repClose)repClose(); var p=el('div',cls); PF.layer.appendChild(p);
-  var away=function(e){ if(!p.contains(e.target)&&!(e.target.closest&&e.target.closest('#hlCaret')))done(); }, done=function(){ p.remove(); if(repClose===done)repClose=null; document.removeEventListener('pointerdown',away,true); };
+  var away=function(e){ if(!p.contains(e.target))done(); }, done=function(){ p.remove(); if(repClose===done)repClose=null; document.removeEventListener('pointerdown',away,true); };
   repClose=done; setTimeout(function(){ document.addEventListener('pointerdown',away,true); },0);
   p.place=function(){ p.style.left=Math.max(8,Math.min(x,innerWidth-p.offsetWidth-8))+'px'; p.style.top=Math.max(8,Math.min(y,innerHeight-p.offsetHeight-8))+'px'; }; p.done=done; return p; }
-function hlMenu(){ var cb=$('hlCaret'); if(cb.classList.contains('open')&&repClose){ repClose(); return; } var r=cb.getBoundingClientRect(), p=floatCard('hlmenu',r.left-40,r.bottom+6), d0=p.done; p.setAttribute('role','menu');
-  cb.classList.add('open'); p.done=function(){ cb.classList.remove('open'); d0(); }; repClose=p.done;
-  [['places','Places','where you were'],['focus','Focus','where your attention went']].forEach(function(o){ var b=el('button'); b.setAttribute('role','menuitemradio'); b.setAttribute('aria-checked',hlMode()===o[0]);
-    b.appendChild(el('span','ck',hlMode()===o[0]?'✓':'')); var sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 24 24'); sv.setAttribute('width','16'); sv.setAttribute('height','16'); sv.setAttribute('fill','none'); sv.setAttribute('stroke','currentColor'); sv.setAttribute('stroke-width','1.7'); sv.innerHTML=HLICON[o[0]]; b.appendChild(sv);
-    b.appendChild(document.createTextNode(o[1])); b.appendChild(el('span','sm',o[2]));
-    b.onclick=function(){ S.set.hl=o[0]; S.set.places=true; if(S.set.view==='life')setView('year'); save(); p.done(); renderYear(); }; p.appendChild(b); });
-  p.place(); }
 function shortRange(a,b){ var A=parse(a), B=parse(b||a), m=function(d){ return MNL[d.getMonth()].slice(0,3)+' '+d.getDate(); }; return a===(b||a)?m(A):m(A)+' – '+(A.getMonth()===B.getMonth()?B.getDate():m(B)); }
 function focusMode(){ return $('year').classList.contains('focusing'); }
 /* mark days as focus on an effort: the efforts you've used, or type one */
@@ -498,7 +491,7 @@ function anchorPanel(id){
 function closePanel(){
   var p=$('panel'); var id=pickedId; pickedId=null; delete p.dataset.fresh;
   if(id){ var n=find(id); if(n&&!(n.title||'').trim()&&!(n.plan||'').trim()&&!(n.reflection||'').trim()){ S.notes=S.notes.filter(function(x){return x.id!==id}); save(); } }
-  p.classList.remove('open'); $('yearNote').classList.remove('on'); unanchor(); renderYear();
+  p.classList.remove('open'); $('yearNote').classList.remove('on'); $('glanceBtn').classList.remove('on'); unanchor(); renderYear();
 }
 function openNote(id,fresh){ setHdr();
   $('yearNote').classList.remove('on');
@@ -653,7 +646,7 @@ function focusGlance(y){ var tot={}, mon=[], any=0, ndays=0, keys=focusKeys(), d
 var GY=null;   /* the year the summary shows; ‹ › and the arrow keys step it */
 function openGlance(y){ GY=y||Y; setHdr();
   closeSettings(); dropEmpty(); pickedId=null; panelMode='glance'; $('panel').dataset.mode='glance'; $('panel').scrollTop=0;
-  $('yearNote').classList.add('on');
+  $('glanceBtn').classList.add('on'); $('yearNote').classList.add('on');
   var p=$('panel'); p.textContent='';
   var hd=el('div','ph'); var gp=el('button','gstep'), gn=el('button','gstep'); gp.innerHTML=chev('l'); gn.innerHTML=chev('r'); gp.title='Previous year (\u2190)'; gn.title='Next year (\u2192)'; gp.setAttribute('aria-label','Previous year'); gn.setAttribute('aria-label','Next year'); gp.onclick=function(){ openGlance(GY-1); }; gn.onclick=function(){ openGlance(GY+1); };
   var gt=el('div','gtitle'); gt.appendChild(gp); gt.appendChild(el('h2','',GY+' at a glance')); gt.appendChild(gn); hd.appendChild(gt); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePanel; hd.appendChild(x); p.appendChild(hd);
@@ -671,7 +664,7 @@ function openGlance(y){ GY=y||Y; setHdr();
     r.appendChild(el('span','gnum num',c+' d · '+Math.round(c/n*100)+'%')); w.appendChild(r); });
   p.appendChild(w); if(fsec&&!fsec.parentNode)p.appendChild(fsec);
   /* stretches (Nick, Nov 30): the whole year as one thin colored strip, a run per stretch; hover names it */
-  var st=el('div','fld'); st.appendChild(el('div','l','Stretches')); var strip=el('div','gstrip'), pk=placeKeys(), sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); };
+  var st=el('div','fld'); st.appendChild(el('div','l','Where you were throughout the year')); var strip=el('div','gstrip'), pk=placeKeys(), sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); };
   /* twelve thin rows, one per month, day by day (Nick, Nov 30); a stretch running over a month's end carries on in the next row and hovers with its whole length */
   var runs=[], run=null; days.forEach(function(d){ if(run&&d.place===run.p){ run.to=d.day; run.n++; return; } run={p:d.place,from:d.day,to:d.day,n:1}; runs.push(run); });
   var byDay={}; runs.forEach(function(r){ var x=parse(r.from); for(var q=0;q<r.n;q++){ byDay[iso(x)]=r; x.setDate(x.getDate()+1); } });
@@ -1095,6 +1088,8 @@ function openSettings(tab){
     ah.innerHTML=chev(S.set.advOpen?'d':'r')+'<span>Advanced</span>'; ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
     if(S.set.advOpen){ [['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
       [['oneColor','Turn all events a single color']].forEach(CHK(adv));
+      /* buttons for the extras (Nick, Dec 7: a click away, off to start) */
+      (PF.advanced?[['btnPlaces','Show a Places button (where you were)'],['btnFocus','Show a Focus button (where your attention went)']]:[]).concat([['btnGlance','Show an At a glance button']]).forEach(CHK(adv));
       if(S.set.oneColor){ var sw=el('div','onecol'); paletteKeys().forEach(function(k){ var b=el('button','ocb'+((S.set.oneCol||'m')===k?' on':'')); b.appendChild(mk('c '+k)); b.title=MKNAME[k]||k; b.setAttribute('aria-label',b.title); b.onclick=function(){ S.set.oneCol=k; save(); renderYear(); openSettings('cal'); }; sw.appendChild(b); }); adv.appendChild(sw); } }
     if(S.set.advOpen&&PF.advanced){ var pr=el('label','advrow'); pr.appendChild(el('span','','Places color strength')); var rg=document.createElement('input'); rg.type='range'; rg.min='10'; rg.max='90'; rg.step='5'; rg.value=String(S.set.placeTint||45);
       var rv=el('span','num advv',(S.set.placeTint||45)+'%'); rg.oninput=function(){ S.set.placeTint=+rg.value; rv.textContent=rg.value+'%'; renderYear(); }; rg.onchange=function(){ save(); };
@@ -1511,8 +1506,9 @@ ON(PF.root,'pointerdown',function(e){ var g=e.target.closest&&e.target.closest('
   var up=function(){ window.removeEventListener('pointermove',mv,true); window.removeEventListener('pointerup',up,true); PF.root.classList.remove('somedrag'); if(w!==w0){ S.set.someW=Math.round(w); save(); renderYear(); } };
   window.addEventListener('pointermove',mv,true); window.addEventListener('pointerup',up,true); },true);
 ON(PF.root,'dblclick',function(e){ if(e.target.closest&&e.target.closest('.somegrip')){ delete S.set.someW; save(); renderYear(); } });
-$('hlCaret').onclick=function(e){ e.stopPropagation(); hlMenu(); };
-$('placesBtn').onclick=function(){ S.set.places=!S.set.places; if(S.set.view==='life')setView('year'); save(); renderYear(); };
+/* the thread buttons: a click turns that thread on (switching from the other one), a second click turns it off */
+['places','focus'].forEach(function(m){ $(m==='focus'?'focusBtn':'placesBtn').onclick=function(){ var lit=S.set.places&&hlMode()===m; S.set.hl=m; S.set.places=!lit; if(S.set.view==='life')setView('year'); save(); renderYear(); }; });
+$('glanceBtn').onclick=function(){ if(panelMode==='glance'&&$('panel').classList.contains('open'))closePanel(); else openGlance(); };
 lifeSync();
 $('lifeBtn').onclick=function(){ setView(S.set.view==='life'?'year':'life'); };
 if(!PF.advanced){ $('advBtn').hidden=true; if(S.set.view==='lived')S.set.view='year'; }

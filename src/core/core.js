@@ -293,17 +293,15 @@ function placeDays(){ var ys={}; PF.root.querySelectorAll('#year .day[data-date]
   var map={}, i=0; while(i<all.length){ var j=i; while(j+1<all.length&&all[j+1].place===all[i].place)j++;
     for(var k=i;k<=j;k++)map[all[k].day]={place:all[k].place,len:j-i+1}; i=j+1; }
   return map; }
-/* Threads (Nick, Nov 30; first called the highlighter): one button turns it on and off; the arrow beside it picks the thread, Places or Focus. The button is a spool */
-var SPOOL='<path d="M6 3h12M6 21h12"/><rect x="7.5" y="5" width="9" height="14" rx="1"/><path d="M7.5 10l9-3M7.5 14l9-3M7.5 18l9-3"/><path d="M16.5 15c3 .5 4.5 2.5 3 5"/>';
+/* Threads (Nick, Dec 7): Places and Focus each have their own button, one click on and off; each button shows only once it's switched on in Advanced */
 var HLICON={places:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
   focus:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'};
 function hlMode(){ return S.set.hl==='focus'?'focus':'places'; }
-function placeColors(){ var root=$('year'), mode=hlMode(), vis=!!PF.advanced&&S.set.view!=='life'&&S.set.view!=='lived', btn=$('placesBtn'), car=$('hlCaret');
+function threadOn(m){ return !!PF.advanced&&!!S.set[m==='focus'?'btnFocus':'btnPlaces']; }   /* its button is switched on in Advanced */
+function placeColors(){ var root=$('year'), mode=hlMode(), vis=!!PF.advanced&&S.set.view!=='life'&&S.set.view!=='lived'&&threadOn(mode);
   var has=!!PF.advanced&&(mode==='focus'||whereEvents().length>0), on=vis&&!!S.set.places&&has;
-  if(btn){ btn.hidden=!PF.advanced; btn.classList.toggle('on',on); btn.setAttribute('aria-pressed',on); var nm=mode==='focus'?'Focus':'Places';
-    if(!btn.dataset.spool){ btn.dataset.spool=1; btn.querySelector('svg').innerHTML=SPOOL; }
-    btn.title='Threads · '+nm+(mode==='focus'?': color the days by where your attention went (drag across days to mark them)':': color each day by where you were'); btn.setAttribute('aria-label','Threads: '+nm); }
-  if(car)car.hidden=!PF.advanced;
+  [['places','placesBtn'],['focus','focusBtn']].forEach(function(o){ var b=$(o[1]); if(!b)return; var lit=on&&mode===o[0]; b.hidden=!threadOn(o[0]); b.classList.toggle('on',lit); b.setAttribute('aria-pressed',lit); });
+  var gb=$('glanceBtn'); if(gb)gb.hidden=!S.set.btnGlance;
   root.classList.toggle('focusing',on&&mode==='focus'); if(on&&mode==='focus'){ root.classList.remove('places'); placeLegend.k=null; focusPaint(); placeLegend(); return; }
   root.classList.toggle('places',on); placeLegend.k=null;
   if(!on||!has){ placeLegend(); return; } var order=placeOrder(), keys=placeKeys(order), map=placeDays();
