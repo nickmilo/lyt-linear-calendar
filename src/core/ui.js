@@ -288,6 +288,10 @@ function renderCats0(){
         ep.appendChild(eb); }); }
   });
   catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
+  /* None (Nick, Dec 6): the items with no category get a chip of their own, once there are any */
+  if(S.notes.some(function(n){ return catKey(n)==='__none'; })){ var nOff=S.hidden.indexOf('__none')>=0, nGone=nOff&&(S.set.gone||[]).indexOf('__none')>=0, nb=el('button','chip nonecat'+(nOff?' off':'')+(nGone?' gone':'')); nb.appendChild(mk('none')); nb.appendChild(document.createTextNode('None'));
+    nb.title=nOff?'Click to show the items with no category':'Click to hide the items with no category'; nb.setAttribute('aria-pressed',!nOff);
+    nb.onclick=function(e){ var i=S.hidden.indexOf('__none'), G=S.set.gone=S.set.gone||[], gi=G.indexOf('__none'); if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push('__none'); if(e&&e.altKey&&gi<0)G.push('__none'); } save(); renderCats(); renderYear(); }; c.appendChild(nb); }
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
   c.appendChild(ag);
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
@@ -860,6 +864,9 @@ function itemPop(n,x,y,fresh,ar){
   S.cats.forEach(function(c){var b=el('button','chip'+(n.category===c.id?' on':''));b.dataset.cat=c.id;b.appendChild(mk(c.mark));b.appendChild(document.createTextNode(c.name));
     b.onclick=function(){n.category=n.category===c.id?'':c.id;if(n.category)S.lastCat=c.id;save();renderYear();cp.querySelectorAll('.chip[data-cat]').forEach(function(x){x.classList.toggle('on',x.dataset.cat===n.category);}); if(p.__kinds)p.__kinds();};cp.appendChild(b);});
   catsOverflow(cp,[].slice.call(cp.querySelectorAll('.chip[data-cat]')),function(x){ return x.dataset.cat===n.category; });
+  var nn=el('button','chip'+(!n.category?' on':''));   /* None, like the panel (Nick, Dec 6) */ nn.appendChild(mk('none')); nn.appendChild(document.createTextNode('None'));
+  nn.onclick=function(){ n.category=''; save(); renderYear(); cp.querySelectorAll('.chip[data-cat]').forEach(function(x){ x.classList.remove('on'); }); nn.classList.add('on'); if(p.__kinds)p.__kinds(); }; cp.appendChild(nn);
+  cp.querySelectorAll('.chip[data-cat]').forEach(function(x){ x.addEventListener('click',function(){ nn.classList.toggle('on',!n.category); }); });
   p.appendChild(cp);
   /* the effort: optional, any name; it's written as a link whether or not the note exists */
   var er=el('div','effrow'); er.appendChild(el('span','l','Effort'));
