@@ -99,6 +99,7 @@ body.lifeview .cats .hint{display:none}
 #yearNote.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 #setbar{display:flex;gap:2px}
 #setbar2{display:flex;align-items:center}
+#setbar2 .hb+.hb{margin-left:6px}   /* the same 6px as between the header's other pairs (header gap 14 less 8) */
 #settingsBtn{display:none}
 #setbar button{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75}
 #setbar button:hover{background:var(--band);opacity:1}
