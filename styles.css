@@ -536,6 +536,8 @@
 .lytlc:not(#lytlc-x) .allcats .alb+.alb{border-left:1px solid var(--line)}
 .lytlc:not(#lytlc-x) .allcats .alb:hover{color:var(--ink);background:var(--band)}
 .lytlc:not(#lytlc-x) .allcats .alb.on{color:var(--bg);background:var(--ink)}
+.lytlc:not(#lytlc-x) .chksym{display:inline-flex;gap:4px;margin-left:8px;opacity:.4;vertical-align:middle}
+.lytlc:not(#lytlc-x) .chksym .mk{width:12px;height:12px}
 .lytlc:not(#lytlc-x) .kindf{display:inline-flex;align-items:center;gap:1px;margin-left:8px}
 .lytlc:not(#lytlc-x) .kindf .kfb{border:0;background:none;padding:3px 4px;cursor:pointer;opacity:.35;filter:grayscale(1);line-height:0;border-radius:4px}
 .lytlc:not(#lytlc-x) .kindf .kfb .mk{width:13px;height:13px}
