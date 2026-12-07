@@ -83,6 +83,7 @@
 .lytlc:not(#lytlc-x) .hb+.hb{margin-left:-8px}
 .lytlc:not(#lytlc-x) .hb:hover{background:var(--band)}
 .lytlc:not(#lytlc-x) .hb.dim{opacity:.3;pointer-events:none}
+.lytlc:not(#lytlc-x) header .hb.on{background:none;border-color:transparent;color:var(--accent);font-weight:inherit;box-shadow:inset 0 -2px 0 var(--accent)}
 .lytlc:not(#lytlc-x) .hsep{width:1px;height:20px;background:var(--edge);margin:0;flex:none}
 .lytlc:not(#lytlc-x) #advBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 .lytlc:not(#lytlc-x) #placesBtn.on,.lytlc:not(#lytlc-x) #focusBtn.on,.lytlc:not(#lytlc-x) #glanceBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}

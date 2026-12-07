@@ -75,6 +75,7 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 .hb+.hb{margin-left:-8px}
 .hb:hover{background:var(--band)}
 .hb.dim{opacity:.3;pointer-events:none}
+header .hb.on{background:none;border-color:transparent;color:var(--accent);font-weight:inherit;box-shadow:inset 0 -2px 0 var(--accent)}   /* lit: an accent underline, never the black of button.on */
 .hsep{width:1px;height:20px;background:var(--edge);margin:0;flex:none}
 #advBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 #placesBtn.on,#focusBtn.on,#glanceBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
