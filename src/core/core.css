@@ -538,6 +538,11 @@ body.alt .lseg{cursor:copy}
 .allcats .alb+.alb{border-left:1px solid var(--line)}
 .allcats .alb:hover{color:var(--ink);background:var(--band)}
 .allcats .alb.on{color:var(--bg);background:var(--ink)}
+.kindf{display:inline-flex;align-items:center;gap:1px;margin-left:8px}
+.kindf .kfb{border:0;background:none;padding:3px 4px;cursor:pointer;opacity:.35;filter:grayscale(1);line-height:0;border-radius:4px}
+.kindf .kfb .mk{width:13px;height:13px}
+.kindf .kfb:hover{opacity:.8;filter:none}
+.kindf .kfb.on{opacity:1;filter:none;background:var(--band)}
 .plleg .pli{cursor:pointer;border:0;border-radius:0;background:none;box-shadow:none;height:auto;padding:1px 3px;font:inherit;color:inherit}
 .plleg .pli.off{opacity:.35}
 .plegend .pli{box-shadow:none;height:auto}.plleg .pli:hover{background:var(--band);color:var(--ink)}

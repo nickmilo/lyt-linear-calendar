@@ -245,6 +245,7 @@ function renderCats0(){
   var cs=catSolo(); if(cs){ var ck=cat(cs), sc=el('button','chip solo','Only '+(ck?ck.name:'')+' \u2715'); sc.title='Showing only '+(ck?ck.name:'')+'. Click to bring the other categories back'; sc.onclick=function(){ soloEnd(); }; c.appendChild(sc); }
   /* an effort shown alone says so, and one tap ends it: on a phone there's no Cmd-click to undo it (Nick, Dec 5) */
   if(PF.advanced&&S.set.effSolo){ var so=el('button','chip solo','Only '+S.set.effSolo+' \u2715'); so.title='Showing only '+S.set.effSolo+'. Click to show everything again'; so.onclick=function(){ S.set.effSolo=null; save(); renderCats(); renderYear(); }; c.appendChild(so); }
+  if(S.set.kindOnly&&KINDS[S.set.kindOnly]){ var kn=KINDS[S.set.kindOnly].name, ko=el('button','chip solo','Only '+kn+'s \u2715'); ko.title='Showing only '+kn+'s. Click to show everything again'; ko.onclick=function(){ S.set.kindOnly=null; save(); renderCats(); renderYear(); }; c.appendChild(ko); }
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
   var ids=S.cats.map(function(k){ return k.id; }).concat(['__none']), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
   /* every category at once (Nick, Nov 30): one two-part button at the end of the row. Left: Show all when anything is hidden, Mute all when everything shows. Right: Turn all off */
@@ -289,6 +290,9 @@ function renderCats0(){
   catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
   c.appendChild(ag);
+  /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
+  var kf=el('span','kindf'); Object.keys(KINDS).forEach(function(k){ var on=S.set.kindOnly===k, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category'; b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
+    b.onclick=function(e){ e.stopPropagation(); S.set.kindOnly=on?null:k; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf);
 }
 
 /* drag a category chip to reorder */
@@ -712,16 +716,17 @@ function openGlance(y){ GY=y||Y;
 var openPick=null, pickNote=null, panelMode=null;
 function markGrid(c,onPick,noteKey){
   var pk=el('div','mpick');pk.setAttribute('role','group');pk.setAttribute('aria-label','Choose a mark for '+c.name);
-  var r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp'), r4=el('div','mrowp'), r5=el('div','mrowp'), r6=el('div','mrowp'), r7=el('div','mrowp');
+  var r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp'), r4=el('div','mrowp'), r5=el('div','mrowp'), r6=el('div','mrowp'), r7=el('div','mrowp'), r8=el('div','mrowp');
   function opt(m,row,lock){var o=el('button',(m===c.mark?'on':'')+(lock?' locked':''));o.appendChild(mk(m));o.setAttribute('aria-label',markName(m)+(lock?' (book bonus, locked)':''));o.title=markName(m)+(lock?' · book bonus':'');
     o.onclick=function(){ if(lock){ pickNote=noteKey; onPick(null); return; } c.mark=m;pickNote=null;save();renderCats();renderYear();onPick(m);};row.appendChild(o);}
   MARKS.forEach(function(m){opt(m,r1,false)});
   BONUS.forEach(function(m,i){opt(m,i<6?r2:r3,!S.unlocked)});
   HARDCOVER.forEach(function(m,i){opt(m,i<6?r4:r5,!S.unlocked)});
   READER.forEach(function(m,i){opt(m,i<6?r6:r7,!S.unlocked)});
+  RADIALS.forEach(function(m){opt(m,r8,!S.unlocked)});
   function tag(s){ var x=el('div','tag',s); x.style.margin='4px 0 0'; return x; }
   pk.appendChild(r1);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
-  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Word of Mouth'));pk.appendChild(r6);pk.appendChild(r7);
+  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Word of Mouth'));pk.appendChild(r6);pk.appendChild(r7);pk.appendChild(r8);
   if(pickNote===noteKey&&!S.unlocked){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
     var pl=el('a','','See the LYT BookPass →');pl.href='https://lytlinearcalendar.com/pricing/';pl.target='_blank';pl.rel='noopener';pl.style.cssText='display:inline-block;margin-top:6px;font-weight:700';nt.appendChild(pl);
