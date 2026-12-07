@@ -550,7 +550,9 @@ body.alt .lseg{cursor:copy}
 .plleg .pli{cursor:pointer;border:0;border-radius:0;background:none;box-shadow:none;height:auto;padding:1px 3px;font:inherit;color:inherit}
 .plleg .pli.off{opacity:.35}
 .plegend .pli{box-shadow:none;height:auto}.plleg .pli:hover{background:var(--band);color:var(--ink)}
-.chip.off.gone{opacity:.2}
+.chip.off.gone{opacity:.32;border-color:transparent;   /* off (Nick, Dec 7): short dashes with wide gaps, so it reads apart from muted's tight dashes */
+  background-image:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 8px),repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 8px),repeating-linear-gradient(0deg,var(--ink) 0 2px,transparent 2px 8px),repeating-linear-gradient(0deg,var(--ink) 0 2px,transparent 2px 8px);
+  background-size:100% 1px,100% 1px,1px 100%,1px 100%;background-position:0 0,0 100%,0 0,100% 0;background-repeat:no-repeat}
 .prvcats{display:flex;flex-wrap:wrap;gap:5px}.prvcats .chip{font-size:12px;padding:3px 7px}
 .prvside{overflow:auto}
 .plseg.plnone{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--hair) 3px 4px)!important;color:var(--faint);text-shadow:none;font-weight:600}

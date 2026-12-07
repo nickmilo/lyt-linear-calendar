@@ -548,7 +548,9 @@
 .lytlc:not(#lytlc-x) .plleg .pli.off{opacity:.35}
 .lytlc:not(#lytlc-x) .plegend .pli{box-shadow:none;height:auto}
 .lytlc:not(#lytlc-x) .plleg .pli:hover{background:var(--band);color:var(--ink)}
-.lytlc:not(#lytlc-x) .chip.off.gone{opacity:.2}
+.lytlc:not(#lytlc-x) .chip.off.gone{opacity:.32;border-color:transparent;   
+  background-image:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 8px),repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 8px),repeating-linear-gradient(0deg,var(--ink) 0 2px,transparent 2px 8px),repeating-linear-gradient(0deg,var(--ink) 0 2px,transparent 2px 8px);
+  background-size:100% 1px,100% 1px,1px 100%,1px 100%;background-position:0 0,0 100%,0 0,100% 0;background-repeat:no-repeat}
 .lytlc:not(#lytlc-x) .prvcats{display:flex;flex-wrap:wrap;gap:5px}
 .lytlc:not(#lytlc-x) .prvcats .chip{font-size:12px;padding:3px 7px}
 .lytlc:not(#lytlc-x) .prvside{overflow:auto}
