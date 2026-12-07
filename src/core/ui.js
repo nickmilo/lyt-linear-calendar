@@ -241,6 +241,8 @@ function renderCats0(){
   /* on a phone the categories fold away behind a caret (Nick, Dec 5); never on desktop */
   if(isMob()){ var cc=el('button','icon catcaret'); cc.innerHTML=chev(S.set.catsOpen?'d':'r'); cc.setAttribute('aria-expanded',!!S.set.catsOpen); cc.setAttribute('aria-label',S.set.catsOpen?'Hide the categories':'Show the categories');
     cc.onclick=function(){ S.set.catsOpen=!S.set.catsOpen; save(); mobSync(); renderCats(); }; c.appendChild(cc); }
+  /* a category shown alone says so, with a ✕ that brings the others back (Nick, Dec 6) */
+  var cs=catSolo(); if(cs){ var ck=cat(cs), sc=el('button','chip solo','Only '+(ck?ck.name:'')+' \u2715'); sc.title='Showing only '+(ck?ck.name:'')+'. Click to bring the other categories back'; sc.onclick=function(){ soloEnd(); }; c.appendChild(sc); }
   /* an effort shown alone says so, and one tap ends it: on a phone there's no Cmd-click to undo it (Nick, Dec 5) */
   if(PF.advanced&&S.set.effSolo){ var so=el('button','chip solo','Only '+S.set.effSolo+' \u2715'); so.title='Showing only '+S.set.effSolo+'. Click to show everything again'; so.onclick=function(){ S.set.effSolo=null; save(); renderCats(); renderYear(); }; c.appendChild(so); }
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
@@ -257,9 +259,10 @@ function renderCats0(){
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
     b.onclick=function(e){if(chipDrag.just){chipDrag.just=false;return;} if(e&&e.target.closest&&e.target.closest('.effcaret'))return;
       /* Cmd/Ctrl-click (Nov 30): show only this category; the same click again brings every category back */
-      if(e&&(e.metaKey||e.ctrlKey)){ var others=S.cats.filter(function(x){return x.id!==k.id}).map(function(x){return x.id}).concat(['__none']);
-        var solo=S.hidden.indexOf(k.id)<0&&others.every(function(id){return S.hidden.indexOf(id)>=0});
-        S.hidden=solo?[]:others; S.set.gone=solo?[]:others.slice(); save();renderCats();renderYear(); return; }   /* the rest go fully off, traces too (Nov 30) */
+      if(e&&(e.metaKey||e.ctrlKey)){ if(catSolo()===k.id){ soloEnd(); return; } var others=S.cats.filter(function(x){return x.id!==k.id}).map(function(x){return x.id}).concat(['__none']);
+        S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()}; S.hidden=others; S.set.gone=others.slice(); save();renderCats();renderYear(); return; }
+      /* a plain click on the one category shown alone brings the rest back, the way you'd expect (Nick, Dec 6) */
+      if(catSolo()===k.id){ soloEnd(); return; }   /* the rest go fully off, traces too (Nov 30) */
       /* a click is plain on and off (Nick, Nov 30: three steps got in the way); Option-click hides it with no traces at all */
       var i=S.hidden.indexOf(k.id), G=S.set.gone=S.set.gone||[], gi=G.indexOf(k.id);
       if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push(k.id); if(e&&e.altKey&&gi<0)G.push(k.id); }
@@ -1141,6 +1144,10 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 /* the Holidays category arrives once, switched off (Nov 30) */
 function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=true; save(); } if(S.set.holAdded) return; S.set.holAdded=true; var hc0=holCat(); if(hc0&&hc0.more===undefined)hc0.more=true; if(!hc0){ S.cats.push({id:'hol',name:'Holidays',mark:'c m',more:true}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
 /* phones (Nick, Dec 5): the header's controls and the categories fold behind carets; desktop never changes */
+function catSolo(){ var vis=S.cats.filter(function(x){ return S.hidden.indexOf(x.id)<0; }); if(vis.length!==1||S.cats.length<2)return null; var G=S.set.gone||[];
+  return S.cats.every(function(x){ return x.id===vis[0].id||G.indexOf(x.id)>=0; })?vis[0].id:null; }
+function soloEnd(){ var p=S.set.soloPrev; S.hidden=p&&p.h?p.h.slice():[]; S.set.gone=p&&p.g?p.g.slice():[]; delete S.set.soloPrev;
+  if(catSolo()){ S.hidden=[]; S.set.gone=[]; } save(); renderCats(); renderYear(); }   /* back to how it was before; if that was alone too, everything */
 function isMob(){ return !!PF.mobile||(window.matchMedia&&matchMedia('(max-width: 720px)').matches); }
 function mobSync(){ var m=isMob(); PF.root.classList.toggle('mob',m); PF.root.classList.toggle('hdrc',m&&!S.set.hdrOpen); PF.root.classList.toggle('catc',m&&!S.set.catsOpen);
   var hc=$('hdrCaret'); if(hc){ hc.hidden=!m; hc.innerHTML=chev(S.set.hdrOpen?'u':'d'); hc.setAttribute('aria-expanded',!!S.set.hdrOpen); hc.setAttribute('aria-label',S.set.hdrOpen?'Hide the menu':'Show the menu'); } }
