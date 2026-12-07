@@ -5,7 +5,7 @@
 var obsidian = require('obsidian');
 var VIEW_TYPE = 'lyt-linear-calendar';
 var S = { year: now.getFullYear(), notes: [], years: {}, cats: JSON.parse(JSON.stringify(DEF_CATS)), hidden: [], trends: [],
-  set: { font: 'recursive', theme: 'auto', weekends: true, past: true, ghost: true } };
+  set: { font: 'recursive', theme: 'auto', weekends: true, past: false } };
 var EX = { year: true, past: true };
 var PLUGIN = null, VIEW = null, FOLDER = 'Calendar/Linear';   /* the ACE home for it: Calendar */
 
