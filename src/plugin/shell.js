@@ -379,8 +379,21 @@ class LinearCalendarView extends obsidian.ItemView {
       var fm = (cache || self.app.metadataCache.getFileCache(f) || {}).frontmatter; if (hasDates(fm) || (fm && fm.focus != null)) return true;
       var cn = findCatsNote(self.app); if (cn && cn.path === f.path) return true;
       return Object.keys(FOCF).some(function (k) { return FOCF[k] === f.path; }) || Object.keys(TFILE).some(function (k) { return TFILE[k] === f.path; }); };
-    var later = function (f, data, cache) { if (f && ours(f.path)) return; if (!matters(f, data, cache)) return; clearTimeout(self.timer); self.timer = setTimeout(function again() {
+    /* one calendar note changed: read just that note. Only Plan or Reflection changed? Nothing to redraw. Its dates, name or
+       category changed? Redraw, still without re-reading the vault (Dec 6) */
+    var quick = async function (f) { var id = PATHID[f.path], n = id && find(id); if (!n) return false;
+      var fm = (self.app.metadataCache.getFileCache(f) || {}).frontmatter; if (!hasDates(fm) || (fm && fm.focus != null)) return false;
+      var text; try { text = await self.app.vault.cachedRead(f); } catch (e) { return false; }
+      var r = parseMd(inFolder(f.path) ? f.path.slice(FOLDER.length + 1) : f.path, text); if (!r || r.year || r.trend) return false;
+      r.id = id; var ns = snapNote(r), os = SNAP[id]; SECS[id] = /^##\s+(Plan|Reflection)\s*$/mi.test(text); if (ns === os) return true;
+      var a = JSON.parse(os || '[]'), b = JSON.parse(ns); a[6] = b[6]; a[7] = b[7]; var onlyText = JSON.stringify(a) === ns;
+      Object.keys(n).forEach(function (k) { delete n[k]; }); Object.assign(n, r); SNAP[id] = ns;
+      if (!onlyText) { histBase(); renderYear(); } return true; };
+    var pend = {};
+    var later = function (f, data, cache) { if (f && ours(f.path)) return; if (!matters(f, data, cache)) return; if (f && f.path) pend[f.path] = f; else pend['*'] = 1; clearTimeout(self.timer); self.timer = setTimeout(async function again() {
       if (drag || typing() || SYNC.busy) { self.timer = setTimeout(again, 800); return; }
+      var ps = Object.keys(pend), fs = ps.map(function (k) { return pend[k]; }); pend = {};
+      if (ps.length && ps.length <= 3 && ps.indexOf('*') < 0) { var all = true; for (var i = 0; i < fs.length; i++) { if (!(await quick(fs[i]))) { all = false; break; } } if (all) return; }
       readVault(self.app).then(refresh); }, 900); };
     this.registerEvent(this.app.metadataCache.on('changed', later));
     this.registerEvent(this.app.vault.on('create', function () { NAMES = null; }));
