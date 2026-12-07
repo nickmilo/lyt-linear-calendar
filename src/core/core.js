@@ -133,7 +133,7 @@ function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clear
 /* items with no category (or one that's gone) form their own group, '__none', so filters reach them too (Nick, Nov 30) */
 function catKey(n){ return n.category&&cat(n.category)?n.category:'__none'; }
 function goneCat(n){ return (S.set.gone||[]).indexOf(catKey(n))>=0; }
-function visible(n){ if(S.set.kindOnly&&KINDS[S.set.kindOnly])return !!n[S.set.kindOnly];   /* one kind of mark, whatever its category (Nick, Dec 6) */
+function visible(n){ if(S.set.kindFilter&&S.set.kindOnly&&KINDS[S.set.kindOnly])return !!n[S.set.kindOnly];   /* one kind of mark, whatever its category (Nick, Dec 6) */
   if(S.hidden.indexOf(catKey(n))>=0)return false;
   var he=S.set.hiddenEff||[]; if(n.effort&&n.effort.length&&he.length&&n.effort.every(function(x){return he.indexOf(x)>=0}))return false;
   return true; }

@@ -245,7 +245,7 @@ function renderCats0(){
   var cs=catSolo(); if(cs){ var ck=cat(cs), sc=el('button','chip solo','Only '+(ck?ck.name:'')+' \u2715'); sc.title='Showing only '+(ck?ck.name:'')+'. Click to bring the other categories back'; sc.onclick=function(){ soloEnd(); }; c.appendChild(sc); }
   /* an effort shown alone says so, and one tap ends it: on a phone there's no Cmd-click to undo it (Nick, Dec 5) */
   if(PF.advanced&&S.set.effSolo){ var so=el('button','chip solo','Only '+S.set.effSolo+' \u2715'); so.title='Showing only '+S.set.effSolo+'. Click to show everything again'; so.onclick=function(){ S.set.effSolo=null; save(); renderCats(); renderYear(); }; c.appendChild(so); }
-  if(S.set.kindOnly&&KINDS[S.set.kindOnly]){ var kn=KINDS[S.set.kindOnly].name, ko=el('button','chip solo','Only '+kn+'s \u2715'); ko.title='Showing only '+kn+'s. Click to show everything again'; ko.onclick=function(){ S.set.kindOnly=null; save(); renderCats(); renderYear(); }; c.appendChild(ko); }
+  if(S.set.kindFilter&&S.set.kindOnly&&KINDS[S.set.kindOnly]){ var kn=KINDS[S.set.kindOnly].name, ko=el('button','chip solo','Only '+kn+'s \u2715'); ko.title='Showing only '+kn+'s. Click to show everything again'; ko.onclick=function(){ S.set.kindOnly=null; save(); renderCats(); renderYear(); }; c.appendChild(ko); }
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
   var ids=S.cats.map(function(k){ return k.id; }).concat(['__none']), G0=S.set.gone||[], allHid=ids.length&&ids.every(function(id){ return S.hidden.indexOf(id)>=0; }), allGone=allHid&&ids.every(function(id){ return G0.indexOf(id)>=0; });
   /* every category at once (Nick, Nov 30): one two-part button at the end of the row. Left: Show all when anything is hidden, Mute all when everything shows. Right: Turn all off */
@@ -291,8 +291,8 @@ function renderCats0(){
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
   c.appendChild(ag);
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
-  var kf=el('span','kindf'); Object.keys(KINDS).forEach(function(k){ var on=S.set.kindOnly===k, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category'; b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
-    b.onclick=function(e){ e.stopPropagation(); S.set.kindOnly=on?null:k; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf);
+  if(S.set.kindFilter){ var kf=el('span','kindf'); Object.keys(KINDS).forEach(function(k){ var on=S.set.kindOnly===k, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category'; b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
+    b.onclick=function(e){ e.stopPropagation(); S.set.kindOnly=on?null:k; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf); }   /* Advanced → Filter by kind, off to start (Nick, Dec 6) */
 }
 
 /* drag a category chip to reorder */
@@ -940,7 +940,7 @@ function propsGear(){ var g=el('button','ghost icon gear');g.title='Note propert
   g.onclick=function(e){ e.stopPropagation(); openSettings('export'); }; return g; }
 function labWithGear(t){ var r=el('div','l lgear'); r.appendChild(document.createTextNode(t)); r.appendChild(propsGear()); return r; }
 var setTab=null;
-function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear(); if(o[0]==='lifeOn')lifeSync();};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
+function CHK(box){ return function(o){var l=el('label','chk');var c=el('input');c.type='checkbox';c.checked=!!S.set[o[0]];c.onchange=function(){S.set[o[0]]=c.checked;save();if(o[0]==='scroll'){ SCR=null; Y=S.year; renderYear(); if(c.checked)goYear(Y); else PF.scroller.scrollTo(0,0); } else renderYear(); if(o[0]==='lifeOn')lifeSync(); if(o[0]==='kindFilter'){ if(!c.checked)S.set.kindOnly=null; save(); renderCats(); renderYear(); }};l.appendChild(c);l.appendChild(document.createTextNode(o[1]));box.appendChild(l);}; }
 var TABS=[['cats','Categories'],['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
 function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
@@ -1078,7 +1078,7 @@ function openSettings(tab){
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
   { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
     ah.innerHTML=chev(S.set.advOpen?'d':'r')+'<span>Advanced</span>'; ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
-    if(S.set.advOpen){ [['noNames','Hide all names (marks and lines only)']].concat(PF.advanced?[['effTagsOff','Hide effort tags']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */ }
+    if(S.set.advOpen){ [['noNames','Hide all names (marks and lines only)'],['kindFilter','Filter by kind']].concat(PF.advanced?[['effTagsOff','Hide effort tags']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */ }
     if(S.set.advOpen&&PF.advanced){ var pr=el('label','advrow'); pr.appendChild(el('span','','Places color strength')); var rg=document.createElement('input'); rg.type='range'; rg.min='10'; rg.max='90'; rg.step='5'; rg.value=String(S.set.placeTint||45);
       var rv=el('span','num advv',(S.set.placeTint||45)+'%'); rg.oninput=function(){ S.set.placeTint=+rg.value; rv.textContent=rg.value+'%'; renderYear(); }; rg.onchange=function(){ save(); };
       pr.appendChild(rg); pr.appendChild(rv); adv.appendChild(pr); }
