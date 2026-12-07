@@ -233,7 +233,7 @@ function renderCats0(){
     cc.onclick=function(){ S.set.catsOpen=!S.set.catsOpen; save(); mobSync(); renderCats(); }; c.appendChild(cc); }
   /* "Only …" chips (Dec 6 audit: one helper): whatever is shown alone says so, and one click ends it (a phone has no Cmd-click) */
   var only=function(name,back,end){ var x=el('button','chip solo','Only '+name+' \u2715'); x.title='Showing only '+name+'. Click to '+back; x.onclick=function(){ end(); save(); renderCats(); renderYear(); }; c.appendChild(x); };
-  var cs=catSolo(); if(cs)only(cs==='__none'?'None':(cat(cs)||{}).name||'','bring the other categories back',function(){ soloEnd(); });
+  var cs=catSolo(); if(cs)only(cs.map(function(x){ return x==='__none'?'None':(cat(x)||{}).name||''; }).join(', '),'bring the other categories back',function(){ soloEnd(); });
   if(PF.advanced&&S.set.effSolo)only(S.set.effSolo,'show everything again',function(){ S.set.effSolo=null; });
   if(S.set.kindFilter&&KINDS[S.set.kindOnly])only(KINDS[S.set.kindOnly].name+'s','show every mark again',function(){ S.set.kindOnly=null; });
   /* All: On, Hidden (faint traces), Off (nothing) (Nick, Nov 30) */
@@ -246,7 +246,7 @@ function renderCats0(){
   S.cats.forEach(function(k){
     var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':''));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));
-    b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' · drag to reorder · right-click to edit';
+    b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' (\u2318-click more to add them)'+' · drag to reorder · right-click to edit';
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
     b.onclick=function(e){if(chipDrag.just){chipDrag.just=false;return;} if(e&&e.target.closest&&e.target.closest('.effcaret'))return;
       catClick(k.id,e); };
@@ -1145,20 +1145,27 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 /* the Holidays category arrives once, switched off (Nov 30) */
 function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=true; save(); } if(S.set.holAdded) return; S.set.holAdded=true; var hc0=holCat(); if(hc0&&hc0.more===undefined)hc0.more=true; if(!hc0){ S.cats.push({id:'hol',name:'Holidays',mark:'c m',more:true}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
 /* phones (Nick, Dec 5): the header's controls and the categories fold behind carets; desktop never changes */
-function catSolo(){ var ids=S.cats.map(function(x){ return x.id; }).concat(['__none']), vis=ids.filter(function(id){ return S.hidden.indexOf(id)<0; }); if(vis.length!==1||S.cats.length<2&&vis[0]!=='__none')return null; var G=S.set.gone||[];
-  return ids.every(function(id){ return id===vis[0]||G.indexOf(id)>=0; })?vis[0]:null; }   /* None counts too (Nick, Dec 6) */
-/* a click on a category chip, None included (Dec 6 audit: one rule for every chip).
-   Cmd/Ctrl-click shows only this one; the same click, or any click on the one shown alone, brings the rest back.
-   A plain click is on and off; Option-click hides it with no traces at all */
+/* Shown alone (Nov 30; Dec 7, Nick: Cmd-click several). Cmd/Ctrl-click a category to show only it; Cmd-click more to add them,
+   or one already shown to drop it. A plain click on one of them, or the "Only …" chip, brings back what you had before.
+   A plain click elsewhere is plain on and off; Option-click hides with no traces at all. Same rules for every chip, None included */
+function catIds(){ return S.cats.map(function(x){ return x.id; }).concat(['__none']); }
+function catSolo(){   /* the categories shown alone, or null; anything else that changed the view (Show all, a card's On/Mute/Off) ends it */
+  var ids=catIds(), G=S.set.gone||[], vis=ids.filter(function(id){ return S.hidden.indexOf(id)<0; });
+  var set=S.set.soloSet&&S.set.soloSet.length?S.set.soloSet:(vis.length===1&&S.cats.length>1?vis:null);
+  if(set&&ids.every(function(id){ return set.indexOf(id)>=0?S.hidden.indexOf(id)<0:G.indexOf(id)>=0; }))return set;
+  delete S.set.soloSet; return null; }
+function soloApply(set){ S.set.soloSet=set; S.hidden=catIds().filter(function(x){ return set.indexOf(x)<0; }); S.set.gone=S.hidden.slice(); }
 function catClick(id,e){
-  if(catSolo()===id){ soloEnd(); return; }
-  if(e&&(e.metaKey||e.ctrlKey)){ var others=S.cats.map(function(x){ return x.id; }).concat(['__none']).filter(function(x){ return x!==id; });
-    S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()}; S.hidden=others; S.set.gone=others.slice(); }
-  else { var i=S.hidden.indexOf(id), G=S.set.gone=S.set.gone||[], gi=G.indexOf(id);
+  var cur=catSolo();
+  if(e&&(e.metaKey||e.ctrlKey)){
+    if(!cur){ S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()}; soloApply([id]); }
+    else { var set=cur.indexOf(id)>=0?cur.filter(function(x){ return x!==id; }):cur.concat([id]); if(!set.length){ soloEnd(); return; } soloApply(set); } }
+  else if(cur&&cur.indexOf(id)>=0){ soloEnd(); return; }
+  else { delete S.set.soloSet; var i=S.hidden.indexOf(id), G=S.set.gone=S.set.gone||[], gi=G.indexOf(id);
     if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push(id); if(e&&e.altKey&&gi<0)G.push(id); } }
   save(); renderCats(); renderYear(); }
-function soloEnd(){ var p=S.set.soloPrev; S.hidden=p&&p.h?p.h.slice():[]; S.set.gone=p&&p.g?p.g.slice():[]; delete S.set.soloPrev;
-  if(catSolo()){ S.hidden=[]; S.set.gone=[]; } save(); renderCats(); renderYear(); }   /* back to how it was before; if that was alone too, everything */
+function soloEnd(){ var p=S.set.soloPrev; S.hidden=p&&p.h?p.h.slice():[]; S.set.gone=p&&p.g?p.g.slice():[]; delete S.set.soloPrev; delete S.set.soloSet;
+  if(catSolo()){ S.hidden=[]; S.set.gone=[]; delete S.set.soloSet; } save(); renderCats(); renderYear(); }   /* back to how it was before; if that was alone too, everything */
 function isMob(){ return !!PF.mobile||(window.matchMedia&&matchMedia('(max-width: 720px)').matches); }
 function mobSync(){ var m=isMob(); PF.root.classList.toggle('mob',m); PF.root.classList.toggle('hdrc',m&&!S.set.hdrOpen); PF.root.classList.toggle('catc',m&&!S.set.catsOpen);
   var hc=$('hdrCaret'); if(hc){ hc.hidden=!m; hc.innerHTML=chev(S.set.hdrOpen?'u':'d'); hc.setAttribute('aria-expanded',!!S.set.hdrOpen); hc.setAttribute('aria-label',S.set.hdrOpen?'Hide the menu':'Show the menu'); } }
