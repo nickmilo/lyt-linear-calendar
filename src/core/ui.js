@@ -273,10 +273,11 @@ function renderCats0(){
     nb.onclick=function(e){ catClick('__none',e); }; c.appendChild(nb); }
   var add=el('button','chip addcat','+');add.title='Add a category';add.setAttribute('aria-label','Add a category');add.style.borderStyle='dashed';add.onclick=function(){ var used=S.cats.map(function(k){ return k.mark; }), nc={id:uid(),name:'New category',mark:MARKS.filter(function(x){ return used.indexOf(x)<0; })[0]||MARKS[0]};   /* a new category opens its own card, name selected (Dec 7) */
     S.cats.push(nc); save(); renderCats(); var ch=$('cats').querySelector('.chip[data-cat="'+nc.id+'"]'), r=ch?ch.getBoundingClientRect():add.getBoundingClientRect(); catPop(nc,r.left,r.bottom+4); };c.appendChild(add);
-  if(ends.length){ var sa=el('button','showall','\u2715 Show all again'); sa.title='Undo the filter and bring back what you had'; sa.onclick=function(){ var dc=!!cs; ends.forEach(function(f){ f(); }); if(!dc){ save(); renderCats(); renderYear(); } }; c.appendChild(sa); }
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
   if(S.set.kindFilter){ var kf=el('span','kindf'); kindsShown().forEach(function(k){ var sel=kindSel(), on=sel.indexOf(k)>=0, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=(on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category')+' \u00b7 '+(/Mac|iPhone|iPad/.test(navigator.platform)?'\u2318':'Ctrl')+'-click to '+(on?'drop it':'add it'); b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
     b.onclick=function(e){ e.stopPropagation(); var set=(e.metaKey||e.ctrlKey)?(on?sel.filter(function(x){ return x!==k; }):sel.concat([k])):(on&&sel.length===1?[]:[k]); S.set.kindOnly=set.length?set:null; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf); }   /* Advanced → Filter by kind, off to start (Nick, Dec 6) */
+  /* after the marks, so nothing moves when a filter starts (Nick, Dec 7) */
+  if(ends.length){ var sa=el('button','showall','\u2715 Show all again'); sa.title='Undo the filter and bring back what you had'; sa.onclick=function(){ var dc=!!cs; ends.forEach(function(f){ f(); }); if(!dc){ save(); renderCats(); renderYear(); } }; c.appendChild(sa); }
 }
 
 /* drag a category chip to reorder */

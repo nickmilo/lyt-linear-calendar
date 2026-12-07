@@ -616,9 +616,9 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 body.mob.hdrc header > #shape,body.mob.hdrc header > .icon:not(#hdrCaret),body.mob.hdrc header > .tools{display:none}
 body.mob.catc #cats > :not(.lbl):not(.catcaret){display:none}
 body.mob #cats .catcaret,body.mob #hdrCaret{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink)}
-.chip.picked{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg));font-weight:600}
+.chip.picked{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}   /* no bolder weight: the row must not shift */
 .chip.unpicked{opacity:.4;border-color:var(--edge)}
-.showall{border:0;background:none;padding:4px 6px;margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer}
+.showall{border:0;background:none;padding:4px 6px;margin-left:6px;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer}
 .showall:hover{text-decoration:underline}
 body.mob.catc #cats > .showall{display:inline-flex}
 .plegend .pli.lit{background:var(--band);color:var(--ink);font-weight:700}.plegend .pli.spotx{border:1px solid var(--accent);color:var(--accent)}
