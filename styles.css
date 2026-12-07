@@ -653,6 +653,7 @@
 .lytlc:not(#lytlc-x).mob.catc #cats > .chip.solo{display:inline-flex}
 .lytlc:not(#lytlc-x) .plegend .pli.lit{background:var(--band);color:var(--ink);font-weight:700}
 .lytlc:not(#lytlc-x) .plegend .pli.spotx{border:1px solid var(--accent);color:var(--accent)}
+.lytlc:not(#lytlc-x) .plegend .psw.round{border-radius:50%}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

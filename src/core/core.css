@@ -611,3 +611,4 @@ body.mob #cats .catcaret,body.mob #hdrCaret{width:32px;height:32px;display:inlin
 .chip.solo{border-color:var(--accent);color:var(--accent);font-weight:700}
 body.mob.catc #cats > .chip.solo{display:inline-flex}
 .plegend .pli.lit{background:var(--band);color:var(--ink);font-weight:700}.plegend .pli.spotx{border:1px solid var(--accent);color:var(--accent)}
+.plegend .psw.round{border-radius:50%}

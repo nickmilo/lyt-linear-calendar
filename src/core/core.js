@@ -229,9 +229,10 @@ var PLACEPAL={
 var HUES=[['f1','violet','#7d4fd1','#9a70e6'],['f2','blue','#3d63e0','#5c8df2'],['f3','sky','#2ea6e0','#52c6ee'],['f4','teal','#1fa89a','#3dc9b1'],['f5','green','#2fa860','#55c470'],['f6','lime','#86c23a','#b2db50'],
   ['f7','gold','#dcb12c','#efcb54'],['f8','orange','#ec8632','#f6a658'],['f9','coral red','#e0514b','#ef7262'],['f10','pink','#e6508e','#f378ac'],['f11','magenta','#b23cbe','#cf62d6'],['f12','slate','#5b6478','#7b8498']];
 HUES.forEach(function(h){ PLACEPAL[h[0]]={n:h[1],t:'lin',c:[h[2],h[3]]}; PLACEPAL['c'+h[0]]={n:h[1]+' checks',t:'chk',c:[h[2],h[3]]}; PLACEPAL['v'+h[0]]={n:h[1]+' stripes',t:'vst',c:[h[2],h[3]]}; });
+PLACEPAL.r4={n:'Violet sun',t:'rad',c:['#fff27a','#f2b632','#7a3fd0','#3a1670']}; PLACEPAL.r5={n:'Firefly',t:'rad',c:['#fff27a','#e8b322','#3a2a08','#101010']};   /* Dec 6 (Nick): yellow at the center, purple or black outside */
 PLACEPAL.r1={n:'Lagoon',t:'rad',c:['#c8fff4','#22b8c8','#0a2a4a']}; PLACEPAL.r2={n:'Ember',t:'rad',c:['#fff0a8','#ff7a2f','#4a1222']}; PLACEPAL.r3={n:'Orchid',t:'rad',c:['#ffe6ff','#c552e8','#2c1050']};
 var HUEKEYS=HUES.map(function(h){ return h[0]; });
-var PLACEROWS=[HUEKEYS.concat(['dk']),['cf1','cf3','cf5','cf7','cf9','cf11','vf2','vf4','vf6','vf8','vf10','vf12'],['b12','r1','r2','r3','b8','b10','b7','b4']];
+var PLACEROWS=[HUEKEYS.concat(['dk']),['cf1','cf3','cf5','cf7','cf9','cf11','vf2','vf4','vf6','vf8','vf10','vf12'],['b12','r1','r2','r3','r4','r5','b8','b10','b7','b4']];
 /* the two textures: a light-and-dark overlay on the color, so they read in light and dark themes */
 var TEX={chk:'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%278%27 height=%278%27%3E%3Cpath d=%27M0 0h4v4H0z%27 fill=%27%23fff%27 fill-opacity=%27.2%27/%3E%3Cpath d=%27M4 4h4v4H4z%27 fill=%27%23000%27 fill-opacity=%27.1%27/%3E%3C/svg%3E")',
   vst:'repeating-linear-gradient(180deg,rgba(255,255,255,.18) 0 4px,rgba(0,0,0,.08) 4px 8px)'};   /* Dec 6: wide horizontal stripes; the thin vertical ones read as noise */
@@ -315,7 +316,7 @@ function focusPaint(){ var keys=focusKeys(), tint=S.set.placeTint||45, col=funct
 function focusLegend(bar,old){ var keys=focusKeys(), seen={}; $('year').querySelectorAll('.day.focused').forEach(function(c){ focusAt(c.dataset.date).forEach(function(x){ seen[x.f.eff]=1; }); });
   var list=focusOrder().filter(function(e){ return seen[e]; }), k='F|'+list.map(function(e){ return e+'='+keys[e]; }).join('|');
   if(old&&placeLegend.k===k)return; placeLegend.k=k;
-  var lg=el('div','plegend'); list.forEach(function(e){ var it=el('button','pli'); it.dataset.place=e; it.title='Click or right-click to choose a color for '+e; var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[e]); it.appendChild(sw); it.appendChild(document.createTextNode(e));
+  var lg=el('div','plegend'); list.forEach(function(e){ var it=el('button','pli'); it.dataset.place=e; it.title='Click or right-click to choose a color for '+e; var sw=el('span','psw'+(placePal(keys[e]).t==='rad'?' round':'')); sw.style.backgroundImage=placeBg(keys[e]); it.appendChild(sw); it.appendChild(document.createTextNode(e));
     var pick=function(ev){ ev.preventDefault(); ev.stopPropagation(); if(ev.type==='click'&&(ev.metaKey||ev.ctrlKey)){ spotSet(e); return; } placePick(it,e,keys[e],'focusColor'); }; it.onclick=pick; it.oncontextmenu=pick; if(S.set.spot===e)it.classList.add('lit');
     /* drag a name left or right to reorder; the order also stacks shared days and the summary (Nick, Nov 30) */
     it.draggable=true; it.ondragstart=function(ev){ ev.dataTransfer.setData('text/plain',e); ev.dataTransfer.effectAllowed='move'; it.classList.add('lifting'); }; it.ondragend=function(){ it.classList.remove('lifting'); };
@@ -343,7 +344,7 @@ function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.con
   var order=placeOrder(), keys=placeKeys(order), list=order.filter(function(p){ return seen[p]; }), k=list.map(function(p){ return p+'='+keys[p]; }).join('|'); placeLegend.last=list;
   if(old&&placeLegend.k===k&&!old.querySelector('.ppick'))return; if(old&&old.querySelector('.ppick')&&placeLegend.k===k)return; placeLegend.k=k;
   var lg=el('div','plegend'); list.forEach(function(p){ var it=airAttr(el('button','pli'),p); it.dataset.place=p; it.setAttribute('aria-description','Click or right-click to choose a color for '+p);
-    var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
+    var sw=el('span','psw'+(placePal(keys[p]).t==='rad'?' round':'')); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
     it.onclick=it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); if(e.type==='click'&&(e.metaKey||e.ctrlKey)){ spotSet(p); return; } placePick(it,p,keys[p]); }; if(S.set.spot===p)it.classList.add('lit'); lg.appendChild(it); });
   spotChip(lg);
   var ay=el('button','plopen','Across the years \u2192'); ay.onclick=function(e){ e.stopPropagation(); openPlacesLife(); }; lg.appendChild(ay);
