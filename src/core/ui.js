@@ -765,6 +765,8 @@ function catPop(c,x,y){
     if(S.lastCat===c.id)S.lastCat='';
     save(); toast('Deleted '+(c.name||'category')); closeCat();
   };
+  /* how many events use it (Nick, Dec 7: so a leftover from another device can go with confidence) */
+  var cnt=el('div','small catcount',used===0?'0 events in '+(c.name||'this category'):used+(used===1?' event':' events')+' in '+(c.name||'this category')); cnt.style.marginTop='10px'; p.appendChild(cnt);
   /* Merge with… (Nick, Dec 6): every item in this category moves to the one you pick, then this one goes */
   var others=S.cats.filter(function(k){ return k.id!==c.id; });
   if(others.length){ var mg=el('button','ghost','Merge with\u2026'); mg.style.alignSelf='flex-start'; mg.style.marginTop='8px'; var mrow=el('div','catpick'); mrow.hidden=true; var mnote=el('div','small');

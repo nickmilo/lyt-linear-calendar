@@ -265,6 +265,7 @@
 .lytlc:not(#lytlc-x) .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lytlc:not(#lytlc-x) .seg3{display:flex;gap:6px;flex-wrap:wrap}
 .lytlc:not(#lytlc-x) .catpick{display:flex;flex-wrap:wrap;gap:6px}
+.lytlc:not(#lytlc-x) .catpick[hidden]{display:none}
 .lytlc:not(#lytlc-x) .pop .catpick{gap:4px;margin-top:2px}
 .lytlc:not(#lytlc-x) .pop{gap:10px;max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain}
 .lytlc:not(#lytlc-x) .pop .acts{gap:2px;margin:0 -7px}
