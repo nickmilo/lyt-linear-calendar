@@ -231,7 +231,8 @@ function holidayNotes(){ var c=holCat(); if(!c||S.hidden.indexOf(c.id)>=0) retur
   var mine={}; S.notes.forEach(function(n){ if(n.category===c.id&&n.start) mine[n.start]=1; });
   var out=[]; Object.keys(ys).forEach(function(y){ holidays(+y).forEach(function(h){ if(!mine[h[1]]) out.push({id:'hol-'+h[1],title:h[0],start:h[1],category:c.id,virtual:true}); }); });
   return out; }
-function renderYear(){ if(S.set.view!=='life'&&S.set.view!=='lived'&&(!S.set.scroll||Y==null))Y=S.year; var real=S.notes, hn=(S.set.view==='life'||S.set.view==='lived')?[]:holidayNotes(); if(!hn.length){ renderYear0(); effortMarks(); placeColors(); return; }
+function renderYear(){ renderYearAll(); if(typeof atRestore==='function')atRestore(); }   /* keep your place while the vault loads in (Dec 7) */
+function renderYearAll(){ if(S.set.view!=='life'&&S.set.view!=='lived'&&(!S.set.scroll||Y==null))Y=S.year; var real=S.notes, hn=(S.set.view==='life'||S.set.view==='lived')?[]:holidayNotes(); if(!hn.length){ renderYear0(); effortMarks(); placeColors(); return; }
   S.notes=real.concat(hn); try{ renderYear0(); } finally{ S.notes=real; } effortMarks(); placeColors(); }
 /* efforts on the calendar (Nov 30): a small tag before the name (Display can hide the tags), and Cmd-click an
    effort to show it alone: everything else fades but keeps its place */

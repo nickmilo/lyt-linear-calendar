@@ -1462,16 +1462,26 @@ $('next').onclick=function(){ goYear(Y+1,true); };
 /* more years load only while you're the one scrolling (wheel, trackpad, keys, the scroll bar), so nothing can keep loading
    and scrolling on its own (Nov 30: a runaway downward scroll in Obsidian) */
 var userScrollT=0; function userScrolled(){ userScrollT=Date.now(); }
+/* the year shown is the one a quarter of the way down the view, so a tall December no longer holds back the new year (Nick, Dec 1) */
+function viewProbe(){ var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0, vh=PF.scrollEl.getBoundingClientRect&&PF.scrollEl!==document.documentElement&&PF.scrollEl!==document.scrollingElement?PF.scrollEl.getBoundingClientRect().bottom:innerHeight;
+  return hdr+Math.min(160,Math.max(40,(vh-hdr)*.25)); }
+/* where you were (Nick, Dec 7: a reload landed in 2025 or 2027): the month at the probe and how far into it, kept on this device.
+   On opening, the calendar goes back there, and holds it while the vault's notes arrive and the rows grow, until you scroll */
+var AT_KEY='lytlc.at', atT=0, atLoad=Date.now();
+function atRead(){ try{ return JSON.parse(localStorage.getItem(AT_KEY)||'null'); }catch(e){ return null; } }
+function atRemember(row,probe){ var a={k:row.dataset.k,off:Math.round(row.getBoundingClientRect().top-probe)}; clearTimeout(atT); atT=setTimeout(function(){ try{ localStorage.setItem(AT_KEY,JSON.stringify(a)); }catch(e){} },250); }
+function atPinned(){ return S.set.scroll&&(!S.set.view||S.set.view==='year')&&userScrollT<atLoad&&Date.now()-atLoad<15000&&!!atRead(); }
+function atRestore(){ if(!atPinned())return; var a=atRead(), row=PF.root.querySelector('.mrow[data-k="'+a.k+'"]'); if(!row)return;
+  holdScroll=Date.now()+300; PF.scroller.scrollBy(0,row.getBoundingClientRect().top-viewProbe()-a.off); }
 ['wheel','touchmove','keydown'].forEach(function(t){ ON(PF.scrollEl,t,userScrolled,{passive:true}); });
 ON(PF.scrollEl,'pointerdown',userScrolled,{passive:true}); ON(PF.scrollEl,'pointermove',function(e){ if(e.buttons)userScrolled(); },{passive:true});
 ON(window,'blur',function(){ var D=chipDrag; if(D&&D.el){ chipDrag={}; PF.root.classList.remove('moving'); D.el.classList.remove('lifting'); D.el.style.transform=''; if(D.on){ renderCats(); } } });
 ON(PF.scrollEl,'scroll',function(){ if(S.set.places&&!placeLegend.t)placeLegend.t=requestAnimationFrame(function(){ placeLegend.t=0; placeLegend(); }); },{passive:true});
 ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||(S.set.view&&S.set.view!=='year')||scrollBusy||drag||Date.now()<holdScroll)return; scrollBusy=true; requestAnimationFrame(function(){ scrollBusy=false;
-  var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0, rows=PF.root.querySelectorAll('.mrow:not(.h2)'), top=null;
-  /* the year shown is the one a quarter of the way down the view, so a tall December no longer holds back the new year (Nick, Dec 1) */
-  var vh=PF.scrollEl.getBoundingClientRect&&PF.scrollEl!==document.documentElement&&PF.scrollEl!==document.scrollingElement?PF.scrollEl.getBoundingClientRect().bottom:innerHeight, probe=hdr+Math.min(160,Math.max(40,(vh-hdr)*.25));
+  var probe=viewProbe(), rows=PF.root.querySelectorAll('.mrow:not(.h2)'), top=null;
   for(var i=0;i<rows.length;i++){ if(rows[i].getBoundingClientRect().bottom>probe){ top=rows[i]; break; } }
   if(top&&+top.dataset.y!==Y){ Y=+top.dataset.y; S.year=Y; $('ylab').textContent=Y; save(); }
+  if(top&&!atPinned())atRemember(top,probe);
   var doc=PF.themeEl; if(Date.now()-userScrollT>1500)return;
   if(PF.sy()+PF.vh()>doc.scrollHeight-900){ SCR.to+=12; if(SCR.to-SCR.from>59){ var cut=yearRow(Math.floor(SCR.from/12)+1), h0=cut?cut.getBoundingClientRect().top:0; SCR.from+=12; renderYear(); var cut2=yearRow(Math.floor(SCR.from/12)); if(cut2)PF.scroller.scrollBy(0,cut2.getBoundingClientRect().top-h0); } else renderYear(); }
   else if(PF.sy()<600){ var first=PF.root.querySelector('.mrow'), t0=first?first.getBoundingClientRect().top:0, key=first?first.dataset.k:null; SCR.from-=12; if(SCR.to-SCR.from>59)SCR.to-=12; renderYear(); var again=key&&PF.root.querySelector('.mrow[data-k="'+key+'"]'); if(again)PF.scroller.scrollBy(0,again.getBoundingClientRect().top-t0); }
@@ -1502,6 +1512,6 @@ ON(PF.root,'click',function(e){ if(S.set.view!=='lived'||!e.target.closest)retur
 PF.root.classList.toggle('lifeview',S.set.view==='life'||S.set.view==='lived'); PF.root.classList.toggle('livedview',S.set.view==='lived'); $('lifeBtn').classList.toggle('on',S.set.view==='life'); $('advBtn').classList.toggle('on',S.set.view==='lived');
 mkDefs(); var bm=$('brandMotif'); bm.appendChild(mk('c v')); bm.appendChild(el('i')); bm.appendChild(mk('m'));
 applySet();renderCats();shapeSync();renderYear();setHdr();
-if(S.set.scroll)requestAnimationFrame(function(){ goYear(S.year); });
+atLoad=Date.now(); if(S.set.scroll)requestAnimationFrame(function(){ var a=atRead(), y=a&&+String(a.k).split('-')[0]; goYear(y||S.year); atRestore(); });
 
 }
