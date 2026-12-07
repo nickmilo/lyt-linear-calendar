@@ -140,7 +140,9 @@ with sync_playwright() as p:
   check('a rename made while typing reaches the file ('+str(r1)+')', len(r1)==1)
   rn('Ski weekend','Ski trip')
   # At a glance in the floating panel: the month rows name a stretch on hover (Nov 30)
-  pg.click('#yearNote'); pg.wait_for_timeout(150); pg.locator('.ymenu .ymi', has_text='at a glance').click(); pg.wait_for_timeout(400)
+  pg.click('#setbar [data-tab=cal]'); pg.wait_for_timeout(200)
+  if not pg.locator('label.chk', has_text='Show an At a glance button').is_visible(): pg.locator('#setdd .advsec .advh, #setdd summary, #setdd button', has_text='Advanced').first.click(); pg.wait_for_timeout(150)
+  pg.locator('label.chk', has_text='Show an At a glance button').click(); pg.wait_for_timeout(150); pg.keyboard.press('Escape'); pg.wait_for_timeout(150); pg.click('#glanceBtn'); pg.wait_for_timeout(400)
   pg.locator('#panel .gmonths .gsr[data-air]').first.hover(); pg.wait_for_timeout(200)
   check('a stretch in At a glance names itself on hover', pg.locator('.airtip').count()>0 and pg.locator('.airtip').first.is_visible())
   pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
@@ -182,7 +184,7 @@ with sync_playwright() as p:
   check('settings tab reads Note properties, with Minimal, LYT Style and Custom', pg.locator('#setdd .sdh').text_content()=='Note properties' and all(pg.locator('#setdd button', has_text=x).count()>=1 for x in ['Minimal','LYT Style','Custom']))
   pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
   # year note
-  pg.click('#yearNote'); pg.click('.ymenu .ymi >> nth=0'); pg.wait_for_timeout(200)
+  pg.click('#yearNote'); pg.wait_for_timeout(200)
   edit('#y-intentions'); ta=pg.locator('#y-intentions'); ta.fill('Write the book. Ship the plugin.'); ta.blur(); settle()
   t=text('Linear/2027 Linear.md') or ''
   check('the year note’s Intentions are written', 'Ship the plugin.' in t)

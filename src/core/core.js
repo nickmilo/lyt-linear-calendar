@@ -301,7 +301,10 @@ function threadOn(m){ return !!PF.advanced&&!!S.set[m==='focus'?'btnFocus':'btnP
 function placeColors(){ var root=$('year'), mode=hlMode(), vis=!!PF.advanced&&S.set.view!=='life'&&S.set.view!=='lived'&&threadOn(mode);
   var has=!!PF.advanced&&(mode==='focus'||whereEvents().length>0), on=vis&&!!S.set.places&&has;
   [['places','placesBtn'],['focus','focusBtn']].forEach(function(o){ var b=$(o[1]); if(!b)return; var lit=on&&mode===o[0]; b.hidden=!threadOn(o[0]); b.classList.toggle('on',lit); b.setAttribute('aria-pressed',lit); });
-  var gb=$('glanceBtn'); if(gb)gb.hidden=!S.set.btnGlance;
+  var gb=$('glanceBtn'), ab=$('advBtn'), anyPlace=whereEvents().length>0, anyFocus=!!PF.advanced&&focusList().length>0;
+  if(gb){ gb.hidden=!S.set.btnGlance; gb.classList.toggle('dim',!anyPlace&&!anyFocus); }   /* grayed until Places or Focus has something (Nick, Dec 7) */
+  if(ab)ab.classList.toggle('dim',!anyPlace&&S.set.view!=='lived');   /* Where you've lived reads your places */
+  var s1=$('hsep1'), s2=$('hsep2'); if(s1)s1.hidden=$('placesBtn').hidden&&$('focusBtn').hidden; if(s2)s2.hidden=(!ab||ab.hidden)&&(!gb||gb.hidden);
   root.classList.toggle('focusing',on&&mode==='focus'); if(on&&mode==='focus'){ root.classList.remove('places'); placeLegend.k=null; focusPaint(); placeLegend(); return; }
   root.classList.toggle('places',on); placeLegend.k=null;
   if(!on||!has){ placeLegend(); return; } var order=placeOrder(), keys=placeKeys(order), map=placeDays();

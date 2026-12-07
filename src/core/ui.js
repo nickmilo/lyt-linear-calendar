@@ -128,7 +128,7 @@ function printInWindow(O,f){ var D=printDoc(O), old=document.getElementById('lyt
   window.print(); }
 var prv=null;
 function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } if(printInWindow.done)printInWindow.done(); }   /* keeps the choices for next time */
-function openPrint(){ if(prv){ closePrint(); return; } closeYearMenu(); var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
+function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
   var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=document.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
   stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
   v.onclick=function(e){ if(e.target===v)closePrint(); };
@@ -203,16 +203,13 @@ function applySet(){
   r.style.setProperty('--panel-op',(100-(S.set.see==null?22:S.set.see))+'%');
 }
 
-/* more than seven categories (Nov 30): the first seven show, the rest wait behind "More…", a small pop-up
-   under it. The chips keep their own clicks; one that is chosen (or Cmd-clicked) is promoted to the visible row */
-var MAXCATS=7;
+/* More… (Nick, Dec 7: your choice, not a count): only the categories you tuck behind More… go there (Holidays starts there,
+   to hint at what's possible); every other category stays in the row. A chip that's chosen in a note's card comes back out */
 var moreOpen=false;
 function catsOverflow(box,chips,keep){
-  var always=chips.filter(function(c){ var k=cat(c.dataset.cat); return k&&k.more&&!(keep&&keep(c)); });   /* categories you tucked behind More… (Holidays starts there) */
-  var main=chips.filter(function(c){ return always.indexOf(c)<0; });
-  if(main.length<=MAXCATS&&!always.length) return;
-  var vis=main.slice(0,MAXCATS), rest=main.slice(MAXCATS).concat(always);
-  rest.slice().forEach(function(c){ if(keep&&keep(c)&&always.indexOf(c)<0&&vis.length>=MAXCATS){ var last=vis.pop(); rest.splice(rest.indexOf(c),1); rest.push(last); vis.push(c); } });
+  var rest=chips.filter(function(c){ var k=cat(c.dataset.cat); return k&&k.more&&!(keep&&keep(c)); });
+  if(!rest.length) return;
+  var vis=chips.filter(function(c){ return rest.indexOf(c)<0; });
   rest.sort(function(a,b){ return chips.indexOf(a)-chips.indexOf(b); });
   var more=el('button','chip more','More…'); more.setAttribute('aria-haspopup','true'); more.setAttribute('aria-expanded','false');
   var pop=el('div','morecats'); pop.hidden=true; pop.setAttribute('role','group'); pop.setAttribute('aria-label','More categories');
@@ -601,6 +598,9 @@ function openYear(){
   var p=$('panel');p.textContent='';
   var hd=el('div','ph');hd.appendChild(el('h2','',yearNote(Y)));var x=closeBtn();x.setAttribute('aria-label','Close');x.onclick=closePanel;hd.appendChild(x);p.appendChild(hd);
   p.appendChild(el('div','small','The note for the whole year. It exports as '+yearNote(Y)+'.md, so it never clashes with a '+Y+' note you already have.'));
+  if(PF.pickNote){ var rv=(S.set.review||{})[Y], rr=el('div','small yrev');   /* the review note, here now that the year note has no menu (Dec 7) */
+    if(rv){ var rl=el('a','',rv.replace(/^.*\//,'').replace(/\.md$/,'')); rl.href='#'; rl.onclick=function(e){ e.preventDefault(); PF.openPath(rv); }; rr.appendChild(document.createTextNode('Review note: ')); rr.appendChild(rl); rr.appendChild(document.createTextNode(' \u00b7 ')); }
+    var ch=el('a','',rv?'change':'Choose a review note for '+Y+'\u2026'); ch.href='#'; ch.onclick=function(e){ e.preventDefault(); pickReview(); }; rr.appendChild(ch); p.appendChild(rr); }
   [['intentions','Intentions','Themes, hopes and anchors for '+Y],['reflection','Reflection','Looking back on '+Y]].forEach(function(q){
     var ff=el('div','fld');var lb=el('label','',q[1]);var ta=el('textarea');ta.id='y-'+q[0];lb.htmlFor=ta.id;ta.placeholder=q[2];ta.value=yn[q[0]]||'';ta.style.minHeight='160px';
     ta.oninput=function(){yn[q[0]]=ta.value;save();};ff.appendChild(lb);ff.appendChild(ta);p.appendChild(ff);rich(ta,'year:'+Y);
@@ -610,23 +610,6 @@ function openYear(){
 
 
 /* ---------- the Year menu (Nov 30): the year note, the year at a glance, and one review note you pick per year ---------- */
-var ymenu=null;
-function closeYearMenu(){ if(ymenu){ ymenu.remove(); ymenu=null; $('yearNote').setAttribute('aria-expanded','false'); } }
-function yearMenu(){
-  if(ymenu){ closeYearMenu(); return; }
-  var b=$('yearNote'), r=b.getBoundingClientRect(), m=el('div','ymenu'); m.setAttribute('role','menu');
-  function item(label,fn,cls){ var x=el('button','ymi'+(cls?' '+cls:''),label); x.setAttribute('role','menuitem'); x.onclick=function(e){ e.stopPropagation(); closeYearMenu(); fn(); }; m.appendChild(x); return x; }
-  item(yearNote(Y),openYear);
-  item(Y+' at a glance',openGlance);
-  if(PF.pickNote){
-    var rv=(S.set.review||{})[Y];
-    if(rv){ item(rv.replace(/^.*\//,'').replace(/\.md$/,''),function(){ PF.openPath(rv); },'link'); item('Change review note…',pickReview,'quiet'); }
-    else item('Choose a review note for '+Y+'…',pickReview,'quiet');
-  }
-  m.style.left=Math.round(r.left)+'px'; m.style.top=Math.round(r.bottom+6)+'px';
-  PF.layer.appendChild(m); ymenu=m; b.setAttribute('aria-expanded','true');
-  var f=m.querySelector('button'); if(f)f.focus();
-}
 function pickReview(){ PF.pickNote(function(path){ S.set.review=S.set.review||{}; S.set.review[Y]=path; save(); toast('Review note for '+Y+' set'); }); }
 
 function focusGlance(y){ var tot={}, mon=[], any=0, ndays=0, keys=focusKeys(), d=new Date(y,0,1);
@@ -1426,7 +1409,6 @@ ON(document,'pointerdown',function(e){
 function afterClick(fn){ addEventListener('pointerup',function(){ setTimeout(fn,0); },{once:true,capture:true}); }   /* after the click lands, never before it */
 var AWAY=[
   [function(){ return lpop; }, '.lpop,.lband,.lst', function(){ closeLifePop(); }],
-  [function(){ return ymenu; }, '.ymenu,#yearNote', function(){ closeYearMenu(); }],
   [function(){ return ypick; }, '.ypick,#ylab', function(){ closeYearPick(); }],
   [function(){ return PF.root.querySelector('.ppick'); }, '.ppick,.plegend .pli,.plleg .pli', function(x){ x.remove(); }],
   [function(){ return PF.root.querySelector('.mcal'); }, '.mcal,.dbtn', function(x){ x.remove(); }],
@@ -1439,7 +1421,7 @@ ON(document,'pointerdown',function(e){ var t=e.target; if(!t||!t.closest)return;
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
 
-function escKey(){ if(repClose){ repClose(); return; } if(drag&&drag.f){ drag.f.from=drag.fo.from; drag.f.to=drag.fo.to; drag=null; PF.root.classList.remove('moving'); PF.root.classList.remove('resizing'); renderYear(); return; } if(effSugClose){ effSugClose(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(ymenu){ closeYearMenu(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+function escKey(){ if(repClose){ repClose(); return; } if(drag&&drag.f){ drag.f.from=drag.fo.from; drag.f.to=drag.fo.to; drag=null; PF.root.classList.remove('moving'); PF.root.classList.remove('resizing'); renderYear(); return; } if(effSugClose){ effSugClose(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;
@@ -1487,7 +1469,7 @@ ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||(S.set.view&&S.set.view!==
   if(PF.sy()+PF.vh()>doc.scrollHeight-900){ SCR.to+=12; if(SCR.to-SCR.from>59){ var cut=yearRow(Math.floor(SCR.from/12)+1), h0=cut?cut.getBoundingClientRect().top:0; SCR.from+=12; renderYear(); var cut2=yearRow(Math.floor(SCR.from/12)); if(cut2)PF.scroller.scrollBy(0,cut2.getBoundingClientRect().top-h0); } else renderYear(); }
   else if(PF.sy()<600){ var first=PF.root.querySelector('.mrow'), t0=first?first.getBoundingClientRect().top:0, key=first?first.dataset.k:null; SCR.from-=12; if(SCR.to-SCR.from>59)SCR.to-=12; renderYear(); var again=key&&PF.root.querySelector('.mrow[data-k="'+key+'"]'); if(again)PF.scroller.scrollBy(0,again.getBoundingClientRect().top-t0); }
 }); },{passive:true});
-$('yearNote').onclick=function(e){ e.stopPropagation(); yearMenu(); };
+$('yearNote').onclick=function(e){ e.stopPropagation(); if(panelMode==='year'&&$('panel').classList.contains('open'))closePanel(); else openYear(); };   /* no menu (Nick, Dec 7): one click, the year's note */
 if(!PF.canExport){ var xb=$('setbar').querySelector('[data-tab="export"]'); if(xb){ xb.title='Note properties'; xb.setAttribute('aria-label','Note properties'); } }
 ON($('setbar'),'click',function(e){ var b=e.target.closest('button'); if(!b||!b.dataset.tab)return; if($('setdd').classList.contains('open')&&setTab===b.dataset.tab)closeSettings(); else openSettings(b.dataset.tab); });
 $('settingsBtn').onclick=function(){ if($('setdd').classList.contains('open'))closeSettings(); else openSettings(); };

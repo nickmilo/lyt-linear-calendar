@@ -70,14 +70,15 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 #shape button.on{background:var(--ink);color:var(--bg)}
 #lifeBtn{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75;margin:0 6px 0 -6px}
 #lifeBtn:hover{background:var(--band);opacity:1}
-#advBtn{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75;margin:0 -4px 0 -10px}
-#advBtn:hover{background:var(--band);opacity:1}
+/* the header's view buttons (Dec 7): one size, one gap; Year note | Places, Focus | Where you've lived, At a glance */
+.hb{border:0;background:none;color:var(--ink);width:34px;height:34px;margin:0}
+.hb+.hb{margin-left:-8px}
+.hb:hover{background:var(--band)}
+.hb.dim{opacity:.3;pointer-events:none}
+.hsep{width:1px;height:20px;background:var(--edge);margin:0;flex:none}
 #advBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
-#placesBtn,#focusBtn,#glanceBtn{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75;margin:0 6px 0 -10px}
-#placesBtn:hover,#focusBtn:hover,#glanceBtn:hover{background:var(--band);opacity:1}
 #placesBtn.on,#focusBtn.on,#glanceBtn.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 body.lifeview #placesBtn,body.lifeview #focusBtn{opacity:.35}
-#glanceBtn{margin-right:6px}
 #year.places .day.placed{background-color:var(--bg)}
 #year.places .day.placed .num{color:color-mix(in srgb,var(--p0) 40%,var(--ink))}
 .plegend{position:relative;flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 0 0;font-size:12px;color:var(--muted)}
@@ -94,11 +95,6 @@ body.lifeview #placesBtn,body.lifeview #focusBtn{opacity:.35}
 body.lifeview #shape,body.lifeview .yr:not(#shape),body.lifeview #yearNote{opacity:.3;pointer-events:none}
 body.lifeview .cats .hint{display:none}
 /* the year note is a quieter, smaller button beside Life Trends */
-#yearNote.quiet{width:30px;height:30px;color:var(--muted);border-color:transparent;background:none}
-#yearNote.quiet svg{width:15px;height:15px}
-#yearNote.quiet:hover{color:var(--ink)}
-#yearNote{border:0;background:none;color:var(--ink);width:34px;height:34px;opacity:.75;margin:0 4px 0 -8px}
-#yearNote:hover{background:var(--band);opacity:1}
 #yearNote.on{color:var(--accent);opacity:1;box-shadow:inset 0 -2px 0 var(--accent)}
 #setbar{display:flex;gap:2px}
 #settingsBtn{display:none}
