@@ -231,7 +231,7 @@ function renderCats0(){
   /* on a phone the categories fold away behind a caret (Nick, Dec 5); never on desktop */
   /* fold the categories away: on a phone (folded to start) and, since Dec 7 (Nick), on a desktop too (open to start), caret at the far right */
   var mob=isMob(), cOpen=mob?!!S.set.catsOpen:!S.set.catsShut, cc=el('button','icon catcaret'); cc.innerHTML=chev(cOpen?(mob?'d':'u'):(mob?'r':'d')); cc.setAttribute('aria-expanded',cOpen); cc.setAttribute('aria-label',cOpen?'Hide the categories':'Show the categories'); cc.title=cc.getAttribute('aria-label');
-  cc.onclick=function(){ if(mob)S.set.catsOpen=!S.set.catsOpen; else S.set.catsShut=!S.set.catsShut; save(); mobSync(); renderCats(); }; c.appendChild(cc);
+  cc.onclick=catsToggle; c.appendChild(cc);
   /* "Only …" chips (Dec 6 audit: one helper): whatever is shown alone says so, and one click ends it (a phone has no Cmd-click) */
   /* filtering (Nick, Dec 7, option A): what's shown alone lights up and the rest fade; one small "Show all again" link at the end of the row
    undoes every filter at once (categories shown alone, kinds of mark, an effort). Mute all and Turn all off left the bar */
@@ -1152,10 +1152,14 @@ function soloEnd(){ var p=S.set.soloPrev; S.hidden=p&&p.h?p.h.slice():[]; S.set.
   if(catSolo()){ S.hidden=[]; S.set.gone=[]; delete S.set.soloSet; } save(); renderCats(); renderYear(); }   /* back to how it was before; if that was alone too, everything */
 function isMob(){ return !!PF.mobile||(window.matchMedia&&matchMedia('(max-width: 720px)').matches); }
 function hdrOpen(){ return isMob()?!!S.set.hdrOpen:!S.set.hdrShut; }   /* a phone starts folded, a desktop open; each keeps its own */
+function catsOpen(){ return isMob()?!!S.set.catsOpen:!S.set.catsShut; }
+function catsToggle(){ if(isMob())S.set.catsOpen=!S.set.catsOpen; else S.set.catsShut=!S.set.catsShut; save(); mobSync(); renderCats(); setHdr(); }
 function mobSync(){ var m=isMob(), ho=hdrOpen(); PF.root.classList.toggle('mob',m); PF.root.classList.toggle('hdrc',!ho); PF.root.classList.toggle('catc',m?!S.set.catsOpen:!!S.set.catsShut);
+  /* folded categories leave no row behind (Nick, Dec 7: folding is for seeing more months): a small "Categories" opener waits in the header */
+  var co=$('catsOpener'); if(co){ var cop=catsOpen(); co.hidden=cop; }
   var hc=$('hdrCaret'); if(hc){ hc.hidden=false; hc.innerHTML=chev(ho?'u':'d'); hc.setAttribute('aria-expanded',ho); hc.setAttribute('aria-label',ho?'Hide the menu':'Show the menu'); hc.title=hc.getAttribute('aria-label'); } }
 function initUI(){ ensureHolidays(); histBase(); if(S.set.ghost===false)delete S.set.ghost;   /* its checkbox went with the Categories tab: Mute shows traces, Turn off doesn't (Dec 7) */
-  (function(){ var hd=PF.root.querySelector('header'), hc=el('button','icon'); hc.id='hdrCaret'; hd.insertBefore(hc,hd.querySelector('.yr').nextSibling); hc.onclick=function(){ if(isMob())S.set.hdrOpen=!S.set.hdrOpen; else S.set.hdrShut=!S.set.hdrShut; save(); mobSync(); setHdr(); };
+  (function(){ var hd=PF.root.querySelector('header'), hc=el('button','icon'); hc.id='hdrCaret'; hd.insertBefore(hc,hd.querySelector('.yr').nextSibling); var co=el('button','catsopener'); co.id='catsOpener'; co.innerHTML='Categories '+chev('d'); co.title='Show the categories'; co.setAttribute('aria-label','Show the categories'); co.onclick=catsToggle; hd.insertBefore(co,hc); hc.onclick=function(){ if(isMob())S.set.hdrOpen=!S.set.hdrOpen; else S.set.hdrShut=!S.set.hdrShut; save(); mobSync(); setHdr(); };
     mobSync(); if(window.matchMedia){ var mq=matchMedia('(max-width: 720px)'), on=function(){ mobSync(); renderCats(); }; if(mq.addEventListener)mq.addEventListener('change',on); else if(mq.addListener)mq.addListener(on); } })();
   /* the airport tip: instant, under whatever names a code */
   var at=null, slow=0, px=0, py=0;

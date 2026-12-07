@@ -614,16 +614,22 @@ body.livedview #shape,body.livedview .yr:not(#shape),body.livedview #yearNote{po
 .seg.flat.outr .olab{left:100%;padding-left:4px}.seg.flat.outl .olab{right:100%;padding-right:4px}
 /* phones: header controls and categories fold behind carets (Dec 5) */
 /* folded (phone or desktop): the header keeps the name, the year and its caret; the categories keep their label and caret */
-body.hdrc header > :not(.brand):not(.yr):not(#hdrCaret),body.hdrc header > #shape{display:none}
-body.catc #cats > :not(.lbl):not(.catcaret){display:none}
+body.hdrc header > :not(.brand):not(.yr):not(#hdrCaret):not(.catsopener),body.hdrc header > #shape{display:none}
+body.catc #cats{display:none}   /* folded: the row is gone, the months move up */
+.catsopener{border:1px solid var(--edge);background:none;color:var(--ink);font-size:12px;font-weight:600;padding:3px 6px 3px 8px;display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.catsopener svg{width:14px;height:14px}
+body:not(.mob) .catsopener{order:98}
+body.hdrc header{padding-top:4px;padding-bottom:4px}   /* folded: a thin bar, name and year only */
+.catsopener[hidden]{display:none}
 #cats .catcaret,#hdrCaret{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink)}
 .chip.picked{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}   /* no bolder weight: the row must not shift */
 .chip.unpicked{opacity:.4;border-color:var(--edge)}
 .showall{border:0;background:none;padding:4px 6px;margin-left:6px;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer}
 .showall:hover{text-decoration:underline}
-body.catc #cats > .showall{display:inline-flex}
+
 body:not(.mob) #hdrCaret,body:not(.mob) #cats .catcaret{order:99}
 body:not(.mob) #cats .catcaret{margin-left:auto}
-body.hdrc:not(.mob) #hdrCaret{margin-left:auto}
+body.hdrc:not(.mob) #hdrCaret,body.hdrc:not(.mob) .catsopener:not([hidden]){margin-left:auto}
+body.hdrc:not(.mob) .catsopener:not([hidden]) ~ #hdrCaret{margin-left:0}
 .plegend .pli.lit{background:var(--band);color:var(--ink);font-weight:700}.plegend .pli.spotx{border:1px solid var(--accent);color:var(--accent)}
 .plegend .psw.round{border-radius:50%}
