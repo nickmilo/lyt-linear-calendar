@@ -373,9 +373,15 @@ class LinearCalendarView extends obsidian.ItemView {
     layer.addEventListener('focusout', function () { SYNC.later(); }, { signal: this.ac.signal });
     await readVault(this.app); SYNC.ready = true;
     initUI(); mirror(); tidy();
-    var later = function (f) { if (f && ours(f.path)) return; clearTimeout(self.timer); self.timer = setTimeout(function again() {
+    /* only a change to a note the calendar reads brings a reload (Dec 6: typing in any other note beside the calendar re-read the whole
+       vault and redrew the year every couple of seconds, which slowed typing and once blanked Obsidian's window) */
+    var matters = function (f, data, cache) { if (!f || !f.path) return true; if (f.extension && f.extension !== 'md') return false; if (PATHID[f.path] || inFolder(f.path)) return true;
+      var fm = (cache || self.app.metadataCache.getFileCache(f) || {}).frontmatter; if (hasDates(fm) || (fm && fm.focus != null)) return true;
+      var cn = findCatsNote(self.app); if (cn && cn.path === f.path) return true;
+      return Object.keys(FOCF).some(function (k) { return FOCF[k] === f.path; }) || Object.keys(TFILE).some(function (k) { return TFILE[k] === f.path; }); };
+    var later = function (f, data, cache) { if (f && ours(f.path)) return; if (!matters(f, data, cache)) return; clearTimeout(self.timer); self.timer = setTimeout(function again() {
       if (drag || typing() || SYNC.busy) { self.timer = setTimeout(again, 800); return; }
-      readVault(self.app).then(refresh); }, 400); };
+      readVault(self.app).then(refresh); }, 900); };
     this.registerEvent(this.app.metadataCache.on('changed', later));
     this.registerEvent(this.app.vault.on('create', function () { NAMES = null; }));
     this.registerEvent(this.app.vault.on('delete', function () { NAMES = null; }));
