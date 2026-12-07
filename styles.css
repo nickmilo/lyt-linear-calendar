@@ -651,13 +651,14 @@
 .lytlc:not(#lytlc-x) .seg.flat.out .olab{position:absolute;bottom:2px;white-space:nowrap;font-weight:600;font-size:11px;pointer-events:none;line-height:1.2}
 .lytlc:not(#lytlc-x) .seg.flat.outr .olab{left:100%;padding-left:4px}
 .lytlc:not(#lytlc-x) .seg.flat.outl .olab{right:100%;padding-right:4px}
-.lytlc:not(#lytlc-x).mob.hdrc header > #shape,.lytlc:not(#lytlc-x).mob.hdrc header > .icon:not(#hdrCaret),.lytlc:not(#lytlc-x).mob.hdrc header > .tools{display:none}
-.lytlc:not(#lytlc-x).mob.catc #cats > :not(.lbl):not(.catcaret){display:none}
-.lytlc:not(#lytlc-x).mob #cats .catcaret,.lytlc:not(#lytlc-x).mob #hdrCaret{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink)}
+.lytlc:not(#lytlc-x).hdrc header > :not(.brand):not(.yr):not(#hdrCaret),.lytlc:not(#lytlc-x).hdrc header > #shape{display:none}
+.lytlc:not(#lytlc-x).catc #cats > :not(.lbl):not(.catcaret){display:none}
+.lytlc:not(#lytlc-x) #cats .catcaret,.lytlc:not(#lytlc-x) #hdrCaret{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink)}
 .lytlc:not(#lytlc-x) .chip.picked{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
 .lytlc:not(#lytlc-x) .chip.unpicked{opacity:.4;border-color:var(--edge)}
 .lytlc:not(#lytlc-x) .showall{border:0;background:none;padding:4px 6px;margin-left:6px;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer}
-.lytlc:not(#lytlc-x).mob.catc #cats > .showall{display:inline-flex}
+.lytlc:not(#lytlc-x).catc #cats > .showall{display:inline-flex}
+.lytlc:not(#lytlc-x).hdrc:not(.mob) #hdrCaret{margin-left:auto}
 .lytlc:not(#lytlc-x) .plegend .pli.lit{background:var(--band);color:var(--ink);font-weight:700}
 .lytlc:not(#lytlc-x) .plegend .pli.spotx{border:1px solid var(--accent);color:var(--accent)}
 .lytlc:not(#lytlc-x) .plegend .psw.round{border-radius:50%}
