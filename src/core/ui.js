@@ -249,7 +249,7 @@ function renderCats0(){
   S.cats.forEach(function(k){
     var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':''));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));
-    b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl')+'-click to show only '+k.name+' · drag to reorder · right-click to edit';
+    b.title=catTip(k.id,k.name)+' · drag to reorder · right-click to edit';
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
     b.onclick=function(e){if(chipDrag.just){chipDrag.just=false;return;} if(e&&e.target.closest&&e.target.closest('.effcaret'))return;
       catClick(k.id,e); };
@@ -275,8 +275,7 @@ function renderCats0(){
   catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
   /* None (Nick, Dec 6): the items with no category get a chip of their own, once there are any */
   if(S.notes.some(function(n){ return catKey(n)==='__none'; })){ var nOff=S.hidden.indexOf('__none')>=0, nGone=nOff&&(S.set.gone||[]).indexOf('__none')>=0, nb=el('button','chip nonecat'+(nOff?' off':'')+(nGone?' gone':'')); nb.appendChild(mk('none')); nb.appendChild(document.createTextNode('None'));
-    nb.title=nOff?'Click to show the items with no category':'Click to hide the items with no category'; nb.setAttribute('aria-pressed',!nOff);
-    nb.title+=' · '+(/Mac|iPhone|iPad/.test(navigator.platform)?'\u2318':'Ctrl')+'-click to show only None';
+    nb.title=catTip('__none','the items with no category'); nb.setAttribute('aria-pressed',!nOff);
     nb.onclick=function(e){ catClick('__none',e); }; c.appendChild(nb); }
   var add=el('button','chip','+ Category');add.style.borderStyle='dashed';add.onclick=function(){openSettings(true)};c.appendChild(add);
   c.appendChild(ag);
@@ -1167,20 +1166,26 @@ function relayout(){ setHdr(); var nw=PF.root.querySelector('.day[data-date]'); 
 /* the Holidays category arrives once, switched off (Nov 30) */
 function ensureHolidays(){ var h=holCat(); if(h&&h.more===undefined){ h.more=true; save(); } if(S.set.holAdded) return; S.set.holAdded=true; var hc0=holCat(); if(hc0&&hc0.more===undefined)hc0.more=true; if(!hc0){ S.cats.push({id:'hol',name:'Holidays',mark:'c m',more:true}); if(S.hidden.indexOf('hol')<0) S.hidden.push('hol'); } save(); }
 /* phones (Nick, Dec 5): the header's controls and the categories fold behind carets; desktop never changes */
-function catSolo(){ var ids=S.cats.map(function(x){ return x.id; }).concat(['__none']), vis=ids.filter(function(id){ return S.hidden.indexOf(id)<0; }); if(vis.length!==1||S.cats.length<2&&vis[0]!=='__none')return null; var G=S.set.gone||[];
-  return ids.every(function(id){ return id===vis[0]||G.indexOf(id)>=0; })?vis[0]:null; }   /* None counts too (Nick, Dec 6) */
-/* a click on a category chip, None included (Dec 6 audit: one rule for every chip).
-   Cmd/Ctrl-click shows only this one; the same click, or any click on the one shown alone, brings the rest back.
-   A plain click is on and off; Option-click hides it with no traces at all */
+/* Category clicks (Nick, Dec 7): a click shows that category alone, and a second click brings back exactly what you had
+   (whatever was muted or off). Cmd/Ctrl-click turns a category off, Option-click mutes it; either one on a category that's muted or off turns it back on.
+   The same rules for every chip, None included. On a phone, the category's card (long-press) has On, Mute and Turn off. */
+function catTip(id,name){ var mac=/Mac|iPhone|iPad/.test(navigator.platform), st=catState(id);
+  return (catSolo()===id?'Click to bring back your other categories':'Click to show only '+name)+' · '+(mac?'\u2318':'Ctrl')+'-click to '+(st==='on'?'turn it off':'turn it back on')+(st==='on'?' · '+(mac?'\u2325':'Alt')+'-click to mute':''); }
+function catState(id){ return S.hidden.indexOf(id)<0?'on':(S.set.gone||[]).indexOf(id)>=0?'off':'mute'; }
+function catSet(id,st){ var G=S.set.gone=S.set.gone||[]; S.hidden=S.hidden.filter(function(x){ return x!==id; }); S.set.gone=G.filter(function(x){ return x!==id; });
+  if(st!=='on')S.hidden.push(id); if(st==='off')S.set.gone.push(id); }
+function catIds(){ return S.cats.map(function(x){ return x.id; }).concat(['__none']); }
+function catSolo(){ var s=S.set.solo; if(!s)return null;   /* still alone? anything else that changed the view (Show all, a card's On/Mute/Off) ends it */
+  if(catIds().every(function(id){ return catState(id)===(id===s?'on':'off'); }))return s; delete S.set.solo; delete S.set.soloPrev; return null; }
 function catClick(id,e){
-  if(catSolo()===id){ soloEnd(); return; }
-  if(e&&(e.metaKey||e.ctrlKey)){ var others=S.cats.map(function(x){ return x.id; }).concat(['__none']).filter(function(x){ return x!==id; });
-    S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()}; S.hidden=others; S.set.gone=others.slice(); }
-  else { var i=S.hidden.indexOf(id), G=S.set.gone=S.set.gone||[], gi=G.indexOf(id);
-    if(i>=0){ S.hidden.splice(i,1); if(gi>=0)G.splice(gi,1); } else { S.hidden.push(id); if(e&&e.altKey&&gi<0)G.push(id); } }
+  var mod=e&&(e.metaKey||e.ctrlKey)?'off':e&&e.altKey?'mute':null, cur=catSolo();
+  if(!mod){ if(cur===id){ soloEnd(); return; }
+    if(!cur)S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()};   /* moving from one category alone to another keeps your settings from before */
+    catIds().forEach(function(x){ catSet(x,x===id?'on':'off'); }); S.set.solo=id; }
+  else { if(cur)soloRestore(); catSet(id,catState(id)==='on'?mod:'on'); }
   save(); renderCats(); renderYear(); }
-function soloEnd(){ var p=S.set.soloPrev; S.hidden=p&&p.h?p.h.slice():[]; S.set.gone=p&&p.g?p.g.slice():[]; delete S.set.soloPrev;
-  if(catSolo()){ S.hidden=[]; S.set.gone=[]; } save(); renderCats(); renderYear(); }   /* back to how it was before; if that was alone too, everything */
+function soloRestore(){ var p=S.set.soloPrev; S.hidden=p&&p.h?p.h.slice():[]; S.set.gone=p&&p.g?p.g.slice():[]; delete S.set.soloPrev; delete S.set.solo; }
+function soloEnd(){ soloRestore(); save(); renderCats(); renderYear(); }
 function isMob(){ return !!PF.mobile||(window.matchMedia&&matchMedia('(max-width: 720px)').matches); }
 function mobSync(){ var m=isMob(); PF.root.classList.toggle('mob',m); PF.root.classList.toggle('hdrc',m&&!S.set.hdrOpen); PF.root.classList.toggle('catc',m&&!S.set.catsOpen);
   var hc=$('hdrCaret'); if(hc){ hc.hidden=!m; hc.innerHTML=chev(S.set.hdrOpen?'u':'d'); hc.setAttribute('aria-expanded',!!S.set.hdrOpen); hc.setAttribute('aria-label',S.set.hdrOpen?'Hide the menu':'Show the menu'); } }
