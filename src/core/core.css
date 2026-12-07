@@ -509,7 +509,7 @@ body.alt .lseg{cursor:copy}
 .plopen{border:0;background:none;color:var(--accent);font-size:12px;font-weight:600;padding:2px 4px;margin-left:8px;cursor:pointer}
 .plopen:hover{background:var(--band)}
 .plbox{display:flex;flex-direction:column;width:min(1060px,calc(100vw - 40px));max-height:calc(100vh - 40px);background:var(--bg);box-shadow:0 12px 40px rgba(0,0,0,.3);padding:16px 20px}
-.plhd{display:flex;align-items:center;gap:16px;margin-bottom:12px}.plhd h2{margin:0;font-size:20px;flex:1}
+.plhd{display:flex;align-items:center;gap:16px;margin-bottom:12px}.plhd h2{margin:0;font-size:20px}
 .plhd .segrow{display:flex}.plhd .segrow button{border:1px solid var(--edge);background:none;padding:6px 10px;font-size:13px;margin-right:-1px;color:var(--ink)}
 .plhd .segrow button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .plbody{overflow:auto;min-height:0;flex:1}
