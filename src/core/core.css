@@ -634,7 +634,7 @@ body.hdrc:not(.mob) .catsopener:not([hidden]) ~ #hdrCaret{margin-left:0}
 /* Theme orb (Dec 8, from Maps of the Ideaverse): the header shows the theme you're on; a click lists all three */
 #setbar .thorb{display:grid;place-items:center}
 .thorb i,.thpop .throw i{width:16px;height:16px;border-radius:50%;display:block}
-.thorb[data-th="play"] i,.thpop .throw[data-th="play"] i{background:#ffffff;box-shadow:inset 0 0 0 1px #cfcfc8}
+.thorb[data-th="play"] i,.thpop .throw[data-th="play"] i{background:radial-gradient(circle at 50% 50%,#03ae4b 0 2.5px,transparent 3px),#ffffff;box-shadow:inset 0 0 0 1px #cfcfc8}   /* the book's green dot (Nick, Dec 8) */
 .thorb[data-th="paper"] i,.thpop .throw[data-th="paper"] i{background:radial-gradient(circle at 50% 50%,#1a7da4 0 2px,transparent 2.5px),#eee6dd;box-shadow:inset 0 0 0 1px #cac1b9}
 .thorb[data-th="dark"] i,.thpop .throw[data-th="dark"] i{background:radial-gradient(circle at 50% 50%,hsl(58,86%,66%) 0 2.5px,transparent 3px),hsl(225,12%,20%);box-shadow:inset 0 0 0 1.5px #a9b1bc}
 .thpop{position:fixed;z-index:45;min-width:200px;padding:8px;background:color-mix(in srgb,var(--bg) var(--panel-op,78%),transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid var(--edge);box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px}
