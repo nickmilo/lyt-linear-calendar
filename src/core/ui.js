@@ -680,7 +680,7 @@ function openGlance(y){ GY=y||Y; setHdr();
 var pickNote=null, panelMode=null;
 function markGrid(c,onPick,noteKey){
   var pk=el('div','mpick');pk.setAttribute('role','group');pk.setAttribute('aria-label','Choose a mark for '+c.name);
-  var r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp'), r4=el('div','mrowp'), r5=el('div','mrowp'), r6=el('div','mrowp'), r7=el('div','mrowp'), r8=el('div','mrowp');
+  var r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp'), r4=el('div','mrowp'), r5=el('div','mrowp'), r6=el('div','mrowp'), r7=el('div','mrowp'), r8=el('div','mrowp'), r9=el('div','mrowp');
   function opt(m,row,lock){var o=el('button',(m===c.mark?'on':'')+(lock?' locked':''));o.appendChild(mk(m));o.setAttribute('aria-label',markName(m)+(lock?' (book bonus, locked)':''));o.title=markName(m)+(lock?' · book bonus':'');
     o.onclick=function(){ if(lock){ pickNote=noteKey; onPick(null); return; } c.mark=m;pickNote=null;save();renderCats();renderYear();onPick(m);};row.appendChild(o);}
   MARKS.forEach(function(m){opt(m,r1,false)});
@@ -688,9 +688,10 @@ function markGrid(c,onPick,noteKey){
   HARDCOVER.forEach(function(m,i){opt(m,i<6?r4:r5,!S.unlocked)});
   READER.forEach(function(m,i){opt(m,i<6?r6:r7,!S.unlocked)});
   RADIALS.forEach(function(m){opt(m,r8,!S.unlocked)});
+  REDS.forEach(function(m){opt(m,r9,!S.unlocked)});
   function tag(s){ var x=el('div','tag',s); x.style.margin='4px 0 0'; return x; }
   pk.appendChild(r1);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
-  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Word of Mouth'));pk.appendChild(r6);pk.appendChild(r7);pk.appendChild(r8);
+  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Word of Mouth'));pk.appendChild(r6);pk.appendChild(r7);pk.appendChild(r8);pk.appendChild(r9);
   if(pickNote===noteKey&&!S.unlocked){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
     var pl=el('a','','See the LYT BookPass →');pl.href='https://lytlinearcalendar.com/pricing/';pl.target='_blank';pl.rel='noopener';pl.style.cssText='display:inline-block;margin-top:6px;font-weight:700';nt.appendChild(pl);
@@ -765,7 +766,7 @@ function catPop(c,x,y){
     save(); toast('Deleted '+(c.name||'category')); closeCat();
   };
   /* how many events use it (Nick, Dec 7: so a leftover from another device can go with confidence) */
-  var cnt=el('div','small catcount',used===0?'0 events in '+(c.name||'this category'):used+(used===1?' event':' events')+' in '+(c.name||'this category')); cnt.style.marginTop='10px'; p.appendChild(cnt);
+  var cnt=el('div','small catcount',(used===1?'1 event':used+' events')+' in this category'); cnt.style.marginTop='10px'; p.appendChild(cnt);
   /* Merge with… (Nick, Dec 6): every item in this category moves to the one you pick, then this one goes */
   var others=S.cats.filter(function(k){ return k.id!==c.id; });
   if(others.length){ var mg=el('button','ghost','Merge with\u2026'); mg.style.alignSelf='flex-start'; mg.style.marginTop='8px'; var mrow=el('div','catpick'); mrow.hidden=true; var mnote=el('div','small');
