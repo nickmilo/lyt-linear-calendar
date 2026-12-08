@@ -199,7 +199,7 @@ function ON(t,type,fn,opt){ var o=typeof opt==='object'&&opt?opt:{capture:!!opt}
 function applySet(){
   var r=PF.themeEl;
   r.setAttribute('data-lc-theme',PF.themeName?PF.themeName(S.set.theme):S.set.theme);
-  r.setAttribute('data-font',S.set.font);
+  r.setAttribute('data-font','recursive');
   r.style.setProperty('--panel-op',(100-(S.set.see==null?22:S.set.see))+'%');
 }
 
@@ -940,7 +940,7 @@ function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c
   l.appendChild(c); l.appendChild(document.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
   box.appendChild(l); }; }
-var TABS=[['cal','Display'],['look','Theme and font'],['export','Export'],['data','Import & data']];
+var TABS=[['cal','Display'],['look','Theme'],['export','Export'],['data','Import & data']];
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
 function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
 /* Settings → Export: the format of the notes */
@@ -1076,13 +1076,9 @@ function openSettings(tab){
 
   }
   else if(setTab==='look'){
-  var ff=el('div','fld');ff.appendChild(el('div','l','Font'));var g=el('div','two');g.style.gridTemplateColumns='repeat(3,1fr)';
-  [['recursive','Recursive',"'Recursive'"],['atkinson','Atkinson',"'Atkinson Hyperlegible Next'"],['familjen','Familjen',"'Familjen Grotesk'"]].forEach(function(o){
-    var b=el('button','fontbtn'+(S.set.font===o[0]?' on':''));b.style.fontFamily=o[2]+',sans-serif';b.appendChild(el('b','','Aa 27'));b.appendChild(el('span','small',o[1]));
-    b.onclick=function(){S.set.font=o[0];save();applySet();openSettings();};g.appendChild(b);});
-  ff.appendChild(g);p.appendChild(ff);
+  /* one font, Recursive (Nick, Dec 8): the font choice went */
 
-  var ft=el('div','fld');ft.appendChild(el('div','l','Theme'));var tr=el('div','two');tr.style.gridTemplateColumns='repeat(3,1fr)';
+  var ft=el('div','fld');   /* the panel's title already says Theme */var tr=el('div','two');tr.style.gridTemplateColumns='repeat(3,1fr)';
   [['play','Play','#ffffff','#161616','#161616','#5b2e91','#e2e2de'],['paper','Soft Paper','#eee6dd','#575279','#575279','#1a7da4','#d1c9c2'],['dark','LYT Mode','hsl(225,12%,20%)','hsl(59,81%,47%)','hsl(191,54%,64%)','hsl(58,86%,66%)','hsl(225,18%,27%)']].forEach(function(o){
     var b=el('button','themebtn tprev'+(S.set.theme===o[0]?' on':''));
     b.style.background=o[2];b.style.color=o[4];b.style.borderColor=o[6];

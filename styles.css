@@ -18,8 +18,6 @@
   --weekend:#e6dbd1; --soft:#e6dbd1; --accent:#1a7da4; --accent-ink:#ffffff; --sel:rgba(26,125,164,.11); --band:rgba(26,125,164,.16); --band-h:rgba(26,125,164,.07);}
 .lytlc:not(#lytlc-x)[data-lc-theme="dark"]{--edge:hsl(225,14%,40%); --bg:hsl(225,12%,20%); --ink:hsl(191,54%,64%); --title:hsl(59,81%,47%); --muted:hsl(224,17%,68%); --faint:hsl(224,17%,68%); --line:hsl(225,18%,27%); --hair:hsl(225,14%,24%);
   --weekend:hsl(231,9%,16.5%); --soft:hsl(231,9%,15%); --accent:hsl(58,86%,66%); --accent-ink:hsl(225,12%,16%); --sel:hsla(58,86%,66%,.13); --band:hsla(58,86%,66%,.15); --band-h:hsla(58,86%,66%,.06); color-scheme:dark;}
-.lytlc:not(#lytlc-x)[data-font="atkinson"]{--font:'Atkinson Hyperlegible Next', system-ui, sans-serif;}
-.lytlc:not(#lytlc-x)[data-font="familjen"]{--font:'Familjen Grotesk', system-ui, sans-serif;}
 .lytlc:not(#lytlc-x) *{box-sizing:border-box}
 .lytlc:not(#lytlc-x),.lytlc:not(#lytlc-x){margin:0;background:var(--bg);color:var(--ink)}
 .lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4}

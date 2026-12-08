@@ -318,7 +318,7 @@ var SYNC = {
 };
 
 /* ---------- the view ---------- */
-var FONT_URL = 'https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&display=swap';
+var FONT_URL = 'https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap';
 var FLOATING = ['panel', 'setdd', 'veil', 'toast'];
 /* Obsidian shows a tooltip for anything with an aria-label (a pop-up said "Edit item" under the mouse). The web app's names stay
    for screen readers: an element with a title keeps the title as its name; others point to a hidden label instead. */
