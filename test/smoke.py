@@ -292,11 +292,19 @@ with sync_playwright() as p:
   t=text('Calendar/Dentist.md') or ''
   check('a mark is written as kind ('+t1.replace(chr(10),' / ')[:90]+')', 'kind: milestone' in t1)
   check('a mark cleared and a merge keep the rest of the note ('+t.replace(chr(10),' / ')[:160]+')', 'up: "[[Home]]"' in t and 'Keep this.' in t and 'Bring forms' in t and 'kind' not in t and ('Family' in t) and 'Work' not in t)
+  # the theme orb (Dec 8): shows the theme you're on, lists three, picking one switches and closes
+  pg.click('#thOrb'); pg.wait_for_timeout(150)
+  rows=pg.eval_on_selector_all('.thpop .throw','e=>e.map(x=>x.textContent)')
+  pg.click('.thpop .throw[data-th="paper"]'); pg.wait_for_timeout(150)
+  st=pg.evaluate("()=>({th:document.getElementById('thOrb').dataset.th,open:!!document.querySelector('.thpop'),lc:document.querySelector('[data-lc-theme]').getAttribute('data-lc-theme')})")
+  pg.click('#thOrb'); pg.wait_for_timeout(100); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+  gone=pg.evaluate("()=>!document.querySelector('.thpop')")
+  check('theme orb: '+str(rows)+' '+str(st)+' esc closes '+str(gone), rows==['Play','Soft Paper','LYT Mode'] and st['th']=='paper' and not st['open'] and st['lc']=='paper' and gone)
   # every settings tab opens on one click, whatever was open before (Dec 6: Nick, settings sometimes wouldn't open)
   def sopen(): return pg.evaluate("()=>{var d=document.getElementById('setdd'); return !!d&&d.classList.contains('open')&&d.getBoundingClientRect().height>20}")
   tabs=[t for t in pg.eval_on_selector_all('.setbar button[data-tab]','e=>e.filter(x=>x.offsetParent).map(x=>x.dataset.tab)')]
   pre={'nothing':lambda:None,'card':lambda:pg.locator('.day[data-date="2027-05-10"]').click(),'item':lambda:pg.locator('#year .seg').first.click(),
-       'catpop':lambda:pg.locator('#cats .chip[data-cat]').first.click(button='right'),'effcaret':lambda:None,'other tab':lambda:pg.click('.setbar [data-tab=look]')}
+       'catpop':lambda:pg.locator('#cats .chip[data-cat]').first.click(button='right'),'effcaret':lambda:None,'other tab':lambda:pg.click('.setbar [data-tab=export]'),'theme orb':lambda:pg.click('#thOrb')}
   bad=[]
   for nm,f in pre.items():
     for t in tabs:
@@ -304,7 +312,7 @@ with sync_playwright() as p:
         if sopen(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
         if pg.locator('.pop').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
       f(); pg.wait_for_timeout(200)
-      if nm=='other tab' and t=='look': continue
+      if nm=='other tab' and t=='export': continue
       pg.click('.setbar [data-tab="%s"]'%t); pg.wait_for_timeout(200)
       if not sopen(): bad.append(nm+'→'+t)
   check('every settings tab opens in one click '+', '.join(bad), not bad)

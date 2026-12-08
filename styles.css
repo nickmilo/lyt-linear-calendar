@@ -664,6 +664,16 @@
 .lytlc:not(#lytlc-x) .plegend .pli.lit{background:var(--band);color:var(--ink);font-weight:700}
 .lytlc:not(#lytlc-x) .plegend .pli.spotx{border:1px solid var(--accent);color:var(--accent)}
 .lytlc:not(#lytlc-x) .plegend .psw.round{border-radius:50%}
+.lytlc:not(#lytlc-x) #setbar .thorb{display:grid;place-items:center}
+.lytlc:not(#lytlc-x) .thorb i,.lytlc:not(#lytlc-x) .thpop .throw i{width:16px;height:16px;border-radius:50%;display:block}
+.lytlc:not(#lytlc-x) .thorb[data-th="play"] i,.lytlc:not(#lytlc-x) .thpop .throw[data-th="play"] i{background:#ffffff;box-shadow:inset 0 0 0 1px #cfcfc8}
+.lytlc:not(#lytlc-x) .thorb[data-th="paper"] i,.lytlc:not(#lytlc-x) .thpop .throw[data-th="paper"] i{background:radial-gradient(circle at 50% 50%,#1a7da4 0 2px,transparent 2.5px),#eee6dd;box-shadow:inset 0 0 0 1px #cac1b9}
+.lytlc:not(#lytlc-x) .thorb[data-th="dark"] i,.lytlc:not(#lytlc-x) .thpop .throw[data-th="dark"] i{background:radial-gradient(circle at 50% 50%,hsl(58,86%,66%) 0 2.5px,transparent 3px),hsl(225,12%,20%);box-shadow:inset 0 0 0 1.5px #a9b1bc}
+.lytlc:not(#lytlc-x) .thpop{position:fixed;z-index:45;min-width:200px;padding:8px;background:color-mix(in srgb,var(--bg) var(--panel-op,78%),transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border:1px solid var(--edge);box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:2px}
+.lytlc:not(#lytlc-x) .thpop .pt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:2px 8px 6px}
+.lytlc:not(#lytlc-x) .thpop .throw{display:flex;align-items:center;gap:10px;padding:6px 8px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:13px;text-align:left;width:100%}
+.lytlc:not(#lytlc-x) .thpop .throw:hover,.lytlc:not(#lytlc-x) .thpop .throw.on{background:var(--sel)}
+.lytlc:not(#lytlc-x) .thpop .throw.on i{outline:2px solid var(--accent);outline-offset:2px}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

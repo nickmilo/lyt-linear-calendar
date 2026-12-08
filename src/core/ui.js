@@ -195,12 +195,44 @@ function histGo(dir){ if(popEl)closePop(); histTrack(); var from=dir<0?HIST.u:HI
 function ON(t,type,fn,opt){ var o=typeof opt==='object'&&opt?opt:{capture:!!opt}; if(PF.signal)o.signal=PF.signal;
   var f=(type==='keydown'||type==='keyup')?function(e){ if(PF.active&&!PF.active())return; if(e.target&&e.target.closest&&e.target.closest('.lytlc-ed'))return; /* typing in the note's own editor is the editor's */ return fn.call(this,e); }:fn; t.addEventListener(type,f,o); }
 
+/* Pop-up menu see-through: in Display since the Theme panel became the orb (Dec 8) */
+function seeRow(box){
+  var see=S.set.see==null?22:S.set.see;
+  var sl=el('label','chk small');sl.style.marginTop='10px';sl.htmlFor='f-see';
+  var sv=el('span','num',see+'%');
+  sl.appendChild(document.createTextNode('Pop-up menu see-through'));
+  var rg=el('input');rg.type='range';rg.min=0;rg.max=100;rg.step=2;rg.value=see;rg.id='f-see';rg.style.cssText='flex:1;padding:0;border:0;accent-color:var(--accent)';
+  rg.style.setProperty('--v',see+'%');rg.oninput=function(){S.set.see=+rg.value;rg.style.setProperty('--v',rg.value+'%');sv.textContent=rg.value+'%';applySet();save();};
+  sl.appendChild(rg);sl.appendChild(sv);box.appendChild(sl); }
+/* Theme (Dec 8, from Maps of the Ideaverse): one orb in the header, the theme you're on; it opens the three themes, each with its name */
+var THEMES=[['play','Play'],['paper','Soft Paper'],['dark','LYT Mode']];
+var thpop=null;
+function themeNow(){ return PF.themeName?PF.themeName(S.set.theme):(S.set.theme||'play'); }
+function orbSync(){ var b=$('thOrb'); if(!b)return; var t=themeNow(), n=THEMES.filter(function(x){return x[0]===t})[0];
+  b.dataset.th=t; b.setAttribute('aria-label','Theme: '+(n?n[1]:t)); b.title='Theme: '+(n?n[1]:t); }
+function closeThemes(){ if(thpop){ thpop.remove(); thpop=null; var b=$('thOrb'); if(b){ b.setAttribute('aria-expanded','false'); b.classList.remove('on'); } } }
+function openThemes(){
+  if(thpop){ closeThemes(); return; }
+  if($('setdd').classList.contains('open'))closeSettings();
+  var b=$('thOrb'), r=b.getBoundingClientRect(), m=el('div','thpop'); m.setAttribute('role','dialog'); m.setAttribute('aria-label','Theme');
+  m.dataset.lcTheme=themeNow();
+  m.appendChild(el('div','pt','Theme'));
+  var now=themeNow();
+  THEMES.forEach(function(o){ var x=el('button','throw'+(o[0]===now?' on':'')); x.dataset.th=o[0]; x.setAttribute('aria-pressed',o[0]===now);
+    var i=el('i'); i.setAttribute('aria-hidden','true'); x.appendChild(i); x.appendChild(el('span','thn',o[1]));
+    x.onclick=function(){ S.set.theme=o[0]; save(); applySet(); closeThemes(); }; m.appendChild(x); });
+  PF.layer.appendChild(m);
+  m.style.top=Math.round(r.bottom+6)+'px'; m.style.left=Math.round(Math.max(8,r.right-m.offsetWidth))+'px';
+  thpop=m; b.setAttribute('aria-expanded','true'); b.classList.add('on');
+  var f=m.querySelector('.throw.on')||m.querySelector('.throw'); if(f)f.focus();
+}
 /* ---------- apply settings ---------- */
 function applySet(){
   var r=PF.themeEl;
   r.setAttribute('data-lc-theme',PF.themeName?PF.themeName(S.set.theme):S.set.theme);
   r.setAttribute('data-font','recursive');
   r.style.setProperty('--panel-op',(100-(S.set.see==null?22:S.set.see))+'%');
+  orbSync();
 }
 
 /* More… (Nick, Dec 7: your choice, not a count): only the categories you tuck behind More… go there (Holidays starts there,
@@ -940,7 +972,7 @@ function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c
   l.appendChild(c); l.appendChild(document.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
   box.appendChild(l); }; }
-var TABS=[['cal','Display'],['look','Theme'],['export','Export'],['data','Import & data']];
+var TABS=[['cal','Display'],['export','Export'],['data','Import & data']];   /* Theme is the orb now (Dec 8) */
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
 function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
 /* Settings → Export: the format of the notes */
@@ -1041,9 +1073,9 @@ function dataTab(p){
 
 function closeSettings(){ var d=$('setdd'); if(!d.classList.contains('open'))return; d.classList.remove('open'); $('settingsBtn').setAttribute('aria-expanded','false'); $('settingsBtn').classList.remove('on'); setbarSync(); }
 function openSettings(tab){
-  if(tab===true||tab==='cats')tab='cal';   /* the Categories tab went (Nick, Dec 7): the strip and each chip's card do all of it */
+  if(tab===true||tab==='cats'||tab==='look')tab='cal';   /* the Theme tab went too (Dec 8): the orb */   /* the Categories tab went (Nick, Dec 7): the strip and each chip's card do all of it */
   if($('panel').classList.contains('open'))closePanel();
-  setTab=tab||setTab||(S.set.stab!=='cats'&&S.set.stab)||'cal'; S.set.stab=setTab; save();
+  setTab=tab||(setTab!=='look'&&setTab)||(S.set.stab!=='cats'&&S.set.stab!=='look'&&S.set.stab)||'cal'; S.set.stab=setTab; save();
   /* open under its own button: Categories and Calendar now sit on the left (Nick, Dec 7), Display, Export and Print on the right */
   (function(){ var b=PF.root.querySelector('.setbar [data-tab="'+setTab+'"]'), d=$('setdd'); if(b&&b.closest('#setbar2')){ var l=b.getBoundingClientRect().left-8; d.style.left=Math.max(8,Math.min(l,document.documentElement.clientWidth-478))+'px'; d.style.right='auto'; } else { d.style.left=''; d.style.right=''; } })();
   setHdr();   /* measure where the pane is now: it may have moved since the last resize */
@@ -1057,6 +1089,7 @@ function openSettings(tab){
   if(setTab==='cal'){
   var fv=el('div','fld');fv.appendChild(el('div','l','View'));
   [['scroll','Activate scrolling months'],['lineColor','Turn on colorful span lines'],['weekends','Shade the weekends'],['condensed','Condense events to a single line'],['past','Fade past events']].forEach(CHK(fv));
+  seeRow(fv);
   p.appendChild(fv);
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
   { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
@@ -1073,29 +1106,6 @@ function openSettings(tab){
       eh.innerHTML=chev(S.set.expOpen?'d':'r')+'<span>Experimental</span>'; eh.onclick=function(){ S.set.expOpen=!S.set.expOpen; save(); openSettings('cal'); }; ex.appendChild(eh);
       if(S.set.expOpen)[['lifeOn','Life Trends']].forEach(CHK(ex)); adv.appendChild(ex); }
     p.appendChild(adv); }
-
-  }
-  else if(setTab==='look'){
-  /* one font, Recursive (Nick, Dec 8): the font choice went */
-
-  var ft=el('div','fld');   /* the panel's title already says Theme */var tr=el('div','two');tr.style.gridTemplateColumns='repeat(3,1fr)';
-  [['play','Play','#ffffff','#161616','#161616','#5b2e91','#e2e2de'],['paper','Soft Paper','#eee6dd','#575279','#575279','#1a7da4','#d1c9c2'],['dark','LYT Mode','hsl(225,12%,20%)','hsl(59,81%,47%)','hsl(191,54%,64%)','hsl(58,86%,66%)','hsl(225,18%,27%)']].forEach(function(o){
-    var b=el('button','themebtn tprev'+(S.set.theme===o[0]?' on':''));
-    b.style.background=o[2];b.style.color=o[4];b.style.borderColor=o[6];
-    b.setAttribute('aria-pressed',S.set.theme===o[0]);b.setAttribute('aria-label',o[1]+' theme');
-    var nm=el('b','',o[1]);nm.style.color=o[3];b.appendChild(nm);
-    var ln=el('span','tline');ln.setAttribute('aria-hidden','true');ln.appendChild(mk('c v'));var i=el('i');i.style.background=o[4];ln.appendChild(i);ln.appendChild(mk('g'));b.appendChild(ln);
-    var ac=el('span','tacc');ac.style.background=o[5];ac.setAttribute('aria-hidden','true');b.appendChild(ac);
-    b.onclick=function(){S.set.theme=o[0];save();applySet();openSettings();};tr.appendChild(b);});
-  ft.appendChild(tr);
-  var see=S.set.see==null?22:S.set.see;
-  var sl=el('label','chk small');sl.style.marginTop='10px';sl.htmlFor='f-see';
-  var sv=el('span','num',see+'%');
-  sl.appendChild(document.createTextNode('Pop-up menu see-through'));
-  var rg=el('input');rg.type='range';rg.min=0;rg.max=100;rg.step=2;rg.value=see;rg.id='f-see';rg.style.cssText='flex:1;padding:0;border:0;accent-color:var(--accent)';
-  rg.style.setProperty('--v',see+'%');rg.oninput=function(){S.set.see=+rg.value;rg.style.setProperty('--v',rg.value+'%');sv.textContent=rg.value+'%';applySet();save();};
-  sl.appendChild(rg);sl.appendChild(sv);ft.appendChild(sl);
-  p.appendChild(ft);
 
   }
   else if(setTab==='export'){ exportTab(p); }
@@ -1409,6 +1419,7 @@ function afterClick(fn){ addEventListener('pointerup',function(){ setTimeout(fn,
 var AWAY=[
   [function(){ return lpop; }, '.lpop,.lband,.lst', function(){ closeLifePop(); }],
   [function(){ return ypick; }, '.ypick,#ylab', function(){ closeYearPick(); }],
+  [function(){ return thpop; }, '.thpop,#thOrb', function(){ closeThemes(); }],
   [function(){ return PF.root.querySelector('.ppick'); }, '.ppick,.plegend .pli,.plleg .pli', function(x){ x.remove(); }],
   [function(){ return PF.root.querySelector('.mcal'); }, '.mcal,.dbtn', function(x){ x.remove(); }],
   [function(){ return document.querySelector('.morecats:not([hidden])'); }, '.morecats,.chip.more,.effcaret', function(){ [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); moreOpen=false; }],
@@ -1420,7 +1431,7 @@ ON(document,'pointerdown',function(e){ var t=e.target; if(!t||!t.closest)return;
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
 
-function escKey(){ if(repClose){ repClose(); return; } if(drag&&drag.f){ drag.f.from=drag.fo.from; drag.f.to=drag.fo.to; drag=null; PF.root.classList.remove('moving'); PF.root.classList.remove('resizing'); renderYear(); return; } if(effSugClose){ effSugClose(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+function escKey(){ if(repClose){ repClose(); return; } if(drag&&drag.f){ drag.f.from=drag.fo.from; drag.f.to=drag.fo.to; drag=null; PF.root.classList.remove('moving'); PF.root.classList.remove('resizing'); renderYear(); return; } if(effSugClose){ effSugClose(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(thpop){ closeThemes(); $('thOrb').focus(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;
@@ -1446,6 +1457,7 @@ function yearPick(){
   m.style.left=Math.round(r.left+r.width/2-120)+'px'; m.style.top=Math.round(r.bottom+8)+'px';
   PF.layer.appendChild(m); ypick=m; lab.setAttribute('aria-expanded','true');
 }
+ON($('thOrb'),'click',function(e){ e.stopPropagation(); openThemes(); });
 (function(){ var lab=$('ylab'); lab.setAttribute('role','button'); lab.setAttribute('tabindex','0'); lab.setAttribute('aria-haspopup','dialog'); lab.title='Choose a year';
   lab.onclick=function(e){ e.stopPropagation(); yearPick(); };
   lab.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); yearPick(); } }; })();
