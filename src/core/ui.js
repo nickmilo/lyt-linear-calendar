@@ -224,7 +224,13 @@ function catsOverflow(box,chips,keep){
   if(!bar)pop.addEventListener('click',function(){ setTimeout(close,0); });
 }
 /* ---------- categories bar ---------- */
-function renderCats(){ renderCats0(); placeLegend.k=null; placeLegend(); }
+function topLine(){ var h=PF.root.querySelector('header'), c=$('cats'), b=0; [h,c].forEach(function(x){ if(x&&x.offsetParent!==null)b=Math.max(b,x.getBoundingClientRect().bottom); }); return b; }   /* measured now, not from --hdr, which follows a step behind */
+function topAnchor(){ var y=topLine(), rows=PF.root.querySelectorAll('.mrow:not(.h2)');
+  for(var i=0;i<rows.length;i++){ var r=rows[i].getBoundingClientRect(); if(r.bottom>y+1)return {k:rows[i].dataset.k,off:r.top-y}; } return null; }
+function topRestore(a){ var row=PF.root.querySelector('.mrow[data-k="'+a.k+'"]'); if(!row)return; var y=topLine(), d=row.getBoundingClientRect().top-y-a.off;
+  if(Math.abs(d)>0.5){ holdScroll=Date.now()+300; PF.scroller.scrollBy(0,d); } }
+function renderCats(){ var an=topAnchor(); renderCatsBar(); if(an&&!(typeof atPinned==='function'&&atPinned()))topRestore(an); }   /* the bar can grow or shrink a row: the month at the top stays (Dec 8) */
+function renderCatsBar(){ renderCats0(); placeLegend.k=null; placeLegend(); }
 function renderCats0(){
   var c=$('cats');c.textContent='';
   c.appendChild(el('span','lbl','Categories'));

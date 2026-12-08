@@ -239,7 +239,9 @@ function holidayNotes(){ var c=holCat(); if(!c||S.hidden.indexOf(c.id)>=0) retur
   var mine={}; S.notes.forEach(function(n){ if(n.category===c.id&&n.start) mine[n.start]=1; });
   var out=[]; Object.keys(ys).forEach(function(y){ holidays(+y).forEach(function(h){ if(!mine[h[1]]) out.push({id:'hol-'+h[1],title:h[0],start:h[1],category:c.id,virtual:true}); }); });
   return out; }
-function renderYear(){ renderYearAll(); if(typeof atRestore==='function')atRestore(); }   /* keep your place while the vault loads in (Dec 7) */
+/* the month at the top stays put through any redraw: filtering, muting, Show all again (Nick, Dec 8: "that top should not change").
+   Only going to a year (the arrows, the year picker) moves it, and those scroll after the redraw. While the vault loads in, atRestore keeps your place instead */
+function renderYear(){ var an=(typeof topAnchor==='function')?topAnchor():null; renderYearAll(); if(typeof atPinned==='function'&&atPinned())atRestore(); else if(an)topRestore(an); }
 function renderYearAll(){ if(S.set.view!=='life'&&S.set.view!=='lived'&&(!S.set.scroll||Y==null))Y=S.year; var real=S.notes, hn=(S.set.view==='life'||S.set.view==='lived')?[]:holidayNotes(); if(!hn.length){ renderYear0(); effortMarks(); placeColors(); return; }
   S.notes=real.concat(hn); try{ renderYear0(); } finally{ S.notes=real; } effortMarks(); placeColors(); }
 /* efforts on the calendar (Nov 30): a small tag before the name (Display can hide the tags), and Cmd-click an
