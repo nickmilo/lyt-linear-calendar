@@ -965,7 +965,8 @@ var CHK_AFTER={
   lifeOn:function(){ lifeSync(); },
   oneColor:function(){ openSettings('cal'); },
   moreMarks:function(on){ if(!on){ var ks=kindSel().filter(function(k){ return !KINDS[k].more; }); S.set.kindOnly=ks.length?ks:null; } renderCats(); },
-  kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); }
+  kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); },
+  half:function(on){ S.set.half=!on; setShape(on); return true; }   /* Whole · Half left the header for Advanced (Nick, Dec 8) */
 };
 function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=!!S.set[o[0]];
   c.onchange=function(){ S.set[o[0]]=c.checked; var f=CHK_AFTER[o[0]], done=f&&f(c.checked); save(); if(!done)renderYear(); };
@@ -1094,7 +1095,7 @@ function openSettings(tab){
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
   { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
     ah.innerHTML=chev(S.set.advOpen?'d':'r')+'<span>Advanced</span>'; ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
-    if(S.set.advOpen){ [['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
+    if(S.set.advOpen){ [['half','View a “less linear” linear calendar'],['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
       [['oneColor','Turn all events a single color']].forEach(CHK(adv));
       /* buttons for the extras (Nick, Dec 7: a click away, off to start) */
       (PF.advanced?[['btnPlaces','Show a Places button (where you were)'],['btnFocus','Show a Focus button (where your attention went)']]:[]).concat([['btnGlance','Show an At a glance button']]).forEach(CHK(adv));
@@ -1289,7 +1290,6 @@ ON(window,'keydown',function(e){ if(e.key!=='Escape'||!LD)return; e.stopImmediat
   else if(D.kind!=='new'&&D.moved){ var x=lifeStretch(D); if(x){ if(D.kind==='dup')x.t.stretches.splice(D.k,1); else { x.s.from=D.orig.from; x.s.to=D.orig.to; if(D.orig.at)x.s.at=D.orig.at; else delete x.s.at; } } }
   renderYear(); },true);
 ON(window,'keydown',function(e){ if(e.key==='Escape'&&lpop){ e.stopImmediatePropagation(); closeLifePop(); } },true);
-ON($('shape'),'click',function(e){ var b=e.target.closest('button'); if(b)setShape(b.dataset.half==='1'); });
 
 ON($('year'),'pointermove',function(ev){
   if(drag||ev.pointerType==='touch')return;

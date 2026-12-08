@@ -148,9 +148,9 @@ with sync_playwright() as p:
   pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
   # phones (Dec 5): header controls and categories fold behind carets, and the carets open them
   pg.set_viewport_size({'width':390,'height':800}); pg.wait_for_timeout(400)
-  shut=pg.locator('#shape').is_hidden() and pg.locator('#cats .chip').first.is_hidden()
+  shut=pg.locator('#yearNote').is_hidden() and pg.locator('#cats .chip').first.is_hidden()
   pg.click('#hdrCaret'); pg.click('#catsOpener'); pg.wait_for_timeout(300)   # folded categories open from the header (Dec 7)
-  check('on a phone the carets fold and open the header and categories', shut and pg.locator('#shape').is_visible() and pg.locator('#cats .chip').first.is_visible())
+  check('on a phone the carets fold and open the header and categories', shut and pg.locator('#yearNote').is_visible() and pg.locator('#cats .chip').first.is_visible())
   pg.click('#hdrCaret'); pg.click('#cats .catcaret'); pg.set_viewport_size({'width':1300,'height':900}); pg.wait_for_timeout(400)
   # Focus (Nov 30): read from the effort's note, painted, and a new stretch is written back to it
   check('the Focus button waits for Advanced (Dec 7)', not pg.locator('#focusBtn').is_visible())
