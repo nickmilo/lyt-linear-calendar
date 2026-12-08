@@ -111,6 +111,7 @@ function snapNote(n) { return JSON.stringify([n.title || '', n.start || '', n.en
 function snapYear(y) { var v = S.years[y] || {}; return JSON.stringify([v.intentions || '', v.reflection || '']); }
 function inFolder(p) { return p.indexOf(FOLDER + '/') === 0; }
 function mine(p) { WROTE[p] = Date.now(); }
+var DBGLOG = null;   /* set by the black box: a line in debug.log */
 function ours(p) { return WROTE[p] && Date.now() - WROTE[p] < 2500; }
 function hasDates(fm) { if (!fm) return false; var k = [pkey('start'), 'start', pkey('month'), 'month'];
   return k.some(function (x) { var v = fm[x]; return v != null && /^\d{4}-\d{2}/.test(String(v)); }); }
@@ -225,9 +226,17 @@ var SYNC = {
       var p = FILE[n.id], f = p && vault.getAbstractFileByPath(p);
       if (!f) {   /* a new item: a note once it has a name and nobody is typing it */
         if (!(n.title || '').trim() || held) continue;
-        var np = freePath(FOLDER + '/' + fileName(n, {}));
+        /* a file already at this name that is the same item (same name, dates and category: the calendar read it back in under another id
+           before this one was linked) is adopted, never doubled as "Name 2" (Dec 8: launches in YT came out twice, one without its mark) */
+        var bp = FOLDER + '/' + fileName(n, {}), bf = vault.getAbstractFileByPath(bp), tw = bf && PATHID[bp] && find(PATHID[bp]);
+        if (bf && (!PATHID[bp] || (tw && tw !== n && (tw.title || '') === (n.title || '') && tw.start === n.start && tw.end === n.end && tw.category === n.category))) {
+          if (tw && tw !== n) { S.notes = S.notes.filter(function (x) { return x !== tw; }); SNAP[n.id] = SNAP[tw.id]; SECS[n.id] = SECS[tw.id]; delete FILE[tw.id]; delete SNAP[tw.id]; }
+          FILE[n.id] = bp; PATHID[bp] = n.id; f = bf; if (typeof DBGLOG === 'function') DBGLOG('adopted ' + bp + (tw ? ' (a twin was read back in)' : ''));
+        } else {
+        var np = freePath(bp);
         await ensureFolder(np); mine(np); f = await vault.create(np, noteText(n));
-        FILE[n.id] = np; PATHID[np] = n.id; SNAP[n.id] = snapNote(n); SECS[n.id] = true; continue; }
+        if (typeof DBGLOG === 'function') DBGLOG('created ' + np + (np !== bp ? ' (name taken)' : ''));
+        FILE[n.id] = np; PATHID[np] = n.id; SNAP[n.id] = snapNote(n); SECS[n.id] = true; continue; } }
       if (SNAP[n.id] === snapNote(n)) continue;
       var old = JSON.parse(SNAP[n.id] || '[]');
       if (old[1] !== (n.start || '') || old[2] !== (n.end || '') || old[3] !== (n.month || '') || old[4] !== (n.category || '') || old[5] !== !!n.hide || (old[8] || '') !== (n.effort || []).join('\u0001') || (old[9] || '') !== (n.landmark ? 'l' : '') + (n.milestone ? 'm' : '') + (n.spark ? 's' : '') + (n.live ? 'v' : '') + (n.show ? 'w' : '') + (n.launch ? 'r' : '') + (n.occasion ? (n.once ? 'O' : 'o') + (n.skip || []).join(',') : '')) {
@@ -262,7 +271,7 @@ var SYNC = {
         if (!ok && old[0] && titleFrom(wb, on.start ? (on.end && on.end > on.start ? 'span' : 'one') : 'some') === old[0] && wb !== clean(old[0])) ok = true;
         if (oldName !== newName && ok) {
           var want = inFolder(was) ? FOLDER + '/' + newName : was.replace(/[^/]*$/, '') + newName.split('/').pop();
-          if (want !== was) { want = freePath(want); await ensureFolder(want); mine(was); mine(want); await fmgr.renameFile(f, want);
+          if (want !== was) { want = freePath(want); await ensureFolder(want); mine(was); mine(want); if (typeof DBGLOG === 'function') DBGLOG('renamed ' + was + ' -> ' + want); await fmgr.renameFile(f, want);
             delete PATHID[was]; FILE[n.id] = want; PATHID[want] = n.id; } }
       }
       /* while someone is typing, a new name waits: keep the old name in the snapshot so the file is renamed once typing stops (Nov 30: renames were being dropped) */
@@ -373,17 +382,24 @@ class LinearCalendarView extends obsidian.ItemView {
     layer.addEventListener('focusout', function () { SYNC.later(); }, { signal: this.ac.signal });
     await readVault(this.app); SYNC.ready = true;
     initUI(); mirror(); tidy();
-    /* black box (Dec 6: Obsidian's window went blank twice): every 30 s, a line in the plugin folder's debug.log with redraws, vault reads,
-       memory and page size, plus any error. If the window blanks again, the last lines say what the calendar was doing. */
-    (function (view) { var D = { r: 0, v: 0, e: [] }, lines = [], mf = (view.plugin && view.plugin.manifest) || {}, path = (mf.dir || '.obsidian/plugins/lyt-linear-calendar') + '/debug.log';
-      var ry = renderYear; renderYear = function () { D.r++; return ry.apply(this, arguments); };
+    /* black box (Dec 6, rebuilt Dec 8: the first one never reached the disk on Nick's Mac). It appends to the plugin folder's debug.log
+       SYNCHRONOUSLY (Node's fs on desktop), so the lines are on disk even if the window then hangs: on open, on every error at once, and a
+       heartbeat every 5 s that says how many redraws, reads and saves ran, the memory and page size, and whether a redraw is still running. */
+    (function (view) { var D = { r: 0, v: 0, s: 0, busy: 0, what: '' }, mf = (view.plugin && view.plugin.manifest) || {}, rel = (mf.dir || (view.app.vault.configDir || '.obsidian') + '/plugins/lyt-linear-calendar') + '/debug.log', fs = null, file = null;
+      try { fs = require('fs'); file = view.app.vault.adapter.getBasePath() + '/' + rel; if (fs.existsSync(file) && fs.statSync(file).size > 300000) fs.writeFileSync(file, fs.readFileSync(file, 'utf8').slice(-150000)); } catch (e) { fs = null; }
+      var ts = function () { var d = new Date(); return d.toISOString().slice(0, 19).replace('T', ' ') + 'Z'; };
+      var log = function (l) { l = ts() + ' ' + l + '\n'; try { if (fs) fs.appendFileSync(file, l); else { var ad = view.app.vault.adapter; if (ad && ad.write) { view.__dbg = (view.__dbg || '') + l; ad.write(rel, view.__dbg).catch(function () {}); } } } catch (e) {} };
+      var wrap = function (f, k, name) { return function () { D[k]++; D.busy = Date.now(); D.what = name; try { return f.apply(this, arguments); } finally { D.busy = 0; } }; };
+      renderYear = wrap(renderYear, 'r', 'redraw'); renderCats = wrap(renderCats, 'r', 'categories');
       var rv = readVault; readVault = function () { D.v++; return rv.apply(this, arguments); };
-      var err = function (m) { D.e.push(String(m).slice(0, 300)); };
-      window.addEventListener('error', function (e) { err((e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); }, { signal: view.ac.signal });
-      window.addEventListener('unhandledrejection', function (e) { err('promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); }, { signal: view.ac.signal });
-      var tick = function () { var m = performance.memory, l = new Date().toISOString().slice(0, 19) + ' renders ' + D.r + ' reads ' + D.v + ' heap ' + (m ? Math.round(m.usedJSHeapSize / 1048576) + 'MB' : '?') + ' nodes ' + document.getElementsByTagName('*').length + (D.e.length ? ' errors: ' + D.e.join(' | ') : '');
-        D.r = 0; D.v = 0; D.e = []; lines.push(l); if (lines.length > 400) lines = lines.slice(-400); var ad = view.app.vault.adapter; if (ad && ad.write) ad.write(path, lines.join('\n') + '\n').catch(function () {}); };
-      lines.push(new Date().toISOString().slice(0, 19) + ' opened ' + (mf.version || '')); var iv = setInterval(tick, 30000); view.ac.signal.addEventListener('abort', function () { clearInterval(iv); tick(); });
+      var sv = save; save = function () { D.s++; return sv.apply(this, arguments); };
+      window.addEventListener('error', function (e) { log('ERROR ' + (e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno + (e.error && e.error.stack ? ' | ' + String(e.error.stack).split('\n').slice(0, 4).join(' | ') : '')); }, { signal: view.ac.signal });
+      window.addEventListener('unhandledrejection', function (e) { log('PROMISE ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason).split('\n').slice(0, 4).join(' | ')); }, { signal: view.ac.signal });
+      var last = '', quiet = 0;
+      var beat = function () { var m = performance.memory, l = 'redraws ' + D.r + ' reads ' + D.v + ' saves ' + D.s + ' heap ' + (m ? Math.round(m.usedJSHeapSize / 1048576) + 'MB' : '?') + ' nodes ' + document.getElementsByTagName('*').length + (D.busy ? ' STILL IN ' + D.what + ' for ' + Math.round((Date.now() - D.busy) / 1000) + 's' : '');
+        D.r = 0; D.v = 0; D.s = 0; var same = l.replace(/heap \d+MB nodes \d+/, '') === last.replace(/heap \d+MB nodes \d+/, ''); last = l; if (!same || ++quiet >= 12) { quiet = 0; log(l); } };
+      DBGLOG = log; var rvl = readVault; readVault = function () { log('read the vault'); return rvl.apply(this, arguments); };
+      log('opened ' + (mf.version || '') + ' notes ' + (S.notes || []).length); var iv = setInterval(beat, 5000); view.ac.signal.addEventListener('abort', function () { clearInterval(iv); log('closed'); });
     })(this);
     /* only a change to a note the calendar reads brings a reload (Dec 6: typing in any other note beside the calendar re-read the whole
        vault and redrew the year every couple of seconds, which slowed typing and once blanked Obsidian's window) */

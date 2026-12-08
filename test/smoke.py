@@ -26,7 +26,7 @@ function mkf(p,t){ var b=p.split('/').pop(); F[p]={path:p,basename:b.replace(/\.
 Object.keys(window.__files).forEach(function(p){ mkf(p,window.__files[p]); });
 var H={}; function on(n){ return function(ev,fn){ (H[n+':'+ev]=H[n+':'+ev]||[]).push(fn); return {}; }; }
 window.__fire=function(n,ev,a,b){ (H[n+':'+ev]||[]).forEach(function(f){f(a,b);}); };
-var vault={ getMarkdownFiles:function(){ return Object.values(F); }, getAbstractFileByPath:function(p){ return F[p]||(window.__dirs[p]?{path:p}:null); },
+var vault={ adapter:{ write:function(p,t){ window.__dbg=window.__dbg||{}; window.__dbg[p]=t; return Promise.resolve(); } }, getMarkdownFiles:function(){ return Object.values(F); }, getAbstractFileByPath:function(p){ return F[p]||(window.__dirs[p]?{path:p}:null); },
   cachedRead:async function(f){ return f.text; }, read:async function(f){ return f.text; }, create:async function(p,t){ if(F[p])throw new Error('exists '+p); __log.push('create '+p); return mkf(p,t); },
   modify:async function(f,t){ __log.push('modify '+f.path); f.text=t; }, process:async function(f,fn){ __log.push('process '+f.path); f.text=fn(f.text); return f.text; },
   createFolder:async function(p){ window.__dirs[p]=1; }, on:on('vault') };
@@ -310,6 +310,10 @@ with sync_playwright() as p:
   check('every settings tab opens in one click '+', '.join(bad), not bad)
   for _ in range(2):
     if sopen() or pg.locator('.pop').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
+  pg.evaluate("async()=>{ await window.__v.onClose(); }"); pg.wait_for_timeout(200)
+  dbg=pg.evaluate("()=>window.__dbg||{}")
+  check('the black box writes debug.log on close ('+str(list(dbg.keys()))+' '+(list(dbg.values())[0][:120] if dbg else '')+')', any(k.endswith('debug.log') for k in dbg))
+  pg.evaluate("async()=>{ var v=window.__view({app:window.__app}); window.__v=v; await v.onOpen(); }"); pg.wait_for_timeout(300)
   pg.evaluate("async()=>{ await window.__v.onClose(); }")
   check('closing removes the layer', pg.locator('.lytlc-layer').count()==0)
   check('no page errors '+('; '.join(errs[:3])), not errs)
