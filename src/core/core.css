@@ -642,3 +642,7 @@ body.hdrc:not(.mob) .catsopener:not([hidden]) ~ #hdrCaret{margin-left:0}
 .thpop .throw{display:flex;align-items:center;gap:10px;padding:6px 8px;border:0;border-radius:8px;background:none;color:var(--ink);font-size:13px;text-align:left;width:100%}
 .thpop .throw:hover,.thpop .throw.on{background:var(--sel)}
 .thpop .throw.on i{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Repeat (Dec 10) */
+.reprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.reprow select,.reprow input{font:inherit;font-size:13px;padding:4px 6px;width:auto;flex:0 1 auto}

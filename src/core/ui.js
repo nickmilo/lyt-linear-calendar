@@ -226,6 +226,31 @@ function openThemes(){
   thpop=m; b.setAttribute('aria-expanded','true'); b.classList.add('on');
   var f=m.querySelector('.throw.on')||m.querySelector('.throw'); if(f)f.focus();
 }
+/* Repeat (Dec 10, for KA): copies weekly, every other week or monthly, up to a date. Each copy is its own event, so moving one leaves the rest put. */
+var NTH=['first','second','third','fourth','last'], WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function nthOf(s){ var d=parse(s), k=Math.floor((d.getDate()-1)/7), last=addDays(s,7).slice(5,7)!==s.slice(5,7); return {k:last&&k>=3?4:k, wd:d.getDay()}; }
+function nthIn(y,m,o){ var d=new Date(y,m,1), c=[]; while(d.getMonth()===m){ if(d.getDay()===o.wd)c.push(iso(d)); d.setDate(d.getDate()+1); } return o.k===4?c[c.length-1]:c[o.k]||null; }
+function repeatDates(s,how,until){ var out=[], d=s, i=0;
+  if(how==='w'||how==='2w'){ var st=how==='w'?7:14; for(d=addDays(s,st);d<=until&&i<400;d=addDays(d,st),i++)out.push(d); return out; }
+  var y=+s.slice(0,4), m=+s.slice(5,7)-1, day=+s.slice(8,10), o=nthOf(s);
+  for(i=1;i<200;i++){ var mm=m+i, yy=y+Math.floor(mm/12); mm%=12; var x;
+    if(how==='md'){ var dd=new Date(yy,mm,day); if(dd.getMonth()!==mm)continue; x=iso(dd); } else x=nthIn(yy,mm,o);
+    if(!x)continue; if(x>until)break; out.push(x); }
+  return out; }
+function repeatRow(p,n,btn){
+  var old=p.querySelector('.reprow'); if(old){ old.remove(); return; }
+  var r=el('div','reprow'), o=nthOf(n.start), sel=el('select'); sel.setAttribute('aria-label','How often');
+  [['w','Every week'],['2w','Every other week'],['mn','Monthly, on the '+NTH[o.k]+' '+WD[o.wd]],['md','Monthly, on the '+(+n.start.slice(8,10))+ordinal(+n.start.slice(8,10))]].forEach(function(x){ var op=el('option','',x[1]); op.value=x[0]; sel.appendChild(op); });
+  var un=el('input'); un.type='date'; un.value=n.start.slice(0,4)+'-12-31'; un.min=addDays(n.start,1); un.setAttribute('aria-label','Until');
+  var cnt=el('span','small'), go=el('button','primary','Make repeats');
+  function upd(){ var k=repeatDates(n.start,sel.value,un.value||n.start).length; cnt.textContent=k+(k===1?' copy':' copies'); go.disabled=!k; }
+  sel.onchange=upd; un.oninput=upd;
+  go.onclick=function(e){ e.stopPropagation(); var len=n.end?diff(n.start,n.end):0, ds=repeatDates(n.start,sel.value,un.value);
+    ds.forEach(function(d){ var c=JSON.parse(JSON.stringify(n)); c.id=uid(); c.start=d; if(n.end)c.end=addDays(d,len); else delete c.end; c.series=n.id; S.notes.push(c); });
+    save(); renderYear(); toast('Made '+ds.length+' '+(ds.length===1?'copy':'copies')+' of '+(n.title||'Untitled')); r.remove(); };
+  r.appendChild(el('span','l','Repeat')); r.appendChild(sel); r.appendChild(el('span','small','until')); r.appendChild(un); r.appendChild(cnt); r.appendChild(go);
+  var acts=p.querySelector('.row.acts'); p.insertBefore(r,acts); upd(); sel.focus(); }
+function ordinal(d){ return (d%100>=11&&d%100<=13)?'th':(['th','st','nd','rd'][d%10]||'th'); }
 /* ---------- apply settings ---------- */
 function applySet(){
   var r=PF.themeEl;
@@ -925,7 +950,8 @@ function itemPop(n,x,y,fresh,ar){
   if(n.start){ sm=el('button','','Move to the Sometime Sidebar');sm.title='Keep the month, drop the day';sm.onclick=function(){ n.month=n.start.slice(0,7); delete n.start; delete n.end; save(); closePop(); }; }
   var dl=el('button','danger','Delete');
   dl.onclick=function(){ if(!dl.dataset.sure){dl.dataset.sure=1;dl.lastChild.textContent='Delete for good?';return;} S.notes=S.notes.filter(function(x){return x.id!==n.id}); if(pickedId===n.id){pickedId=null;$('panel').classList.remove('open');} save(); toast('Deleted'); closePop(); };
-  acts.appendChild(op); if(!fresh){acts.appendChild(du);if(sm)acts.appendChild(sm);}
+  var rpb=null; if(n.start&&!fresh){ rpb=el('button','','Repeat');rpb.title='Make copies weekly, every other week or monthly; each is its own event after that'; rpb.onclick=function(e){ e.stopPropagation(); repeatRow(p,n,rpb); }; }
+  acts.appendChild(op); if(!fresh){acts.appendChild(du);if(rpb)acts.appendChild(rpb);if(sm)acts.appendChild(sm);}
   if(!fresh&&PF.openFile&&PF.hasFile(n.id)){ var of=el('button','','Open note');of.title='Open the note in a new tab';of.onclick=function(){ closePop(); PF.openFile(n.id); }; acts.appendChild(act(of,IC.open)); }
   p.appendChild(acts);
   var ac=null, acRow=null;
