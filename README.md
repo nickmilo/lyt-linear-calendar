@@ -2,7 +2,7 @@
 
 A linear calendar for Obsidian, by [Linking Your Thinking](https://www.linkingyourthinking.com). See your whole year at a glance, built on plain Markdown notes.
 
-**Status:** in development (0.2.10). The calendar works the way the web app does: drag across days to add, drag to move, pop-ups to edit, categories, Life Trends, themes and fonts. Your notes are the data.
+**Status:** in development (0.2.159). The calendar works the way the web app does: drag across days to add, drag to move, pop-ups to edit, repeats (weekly, every other week, monthly), categories, Life Trends and three themes. Your notes are the data.
 
 ## What it writes
 
@@ -15,7 +15,7 @@ A linear calendar for Obsidian, by [Linking Your Thinking](https://www.linkingyo
 
 ## Network use
 
-The calendar's three fonts (Recursive, Atkinson Hyperlegible Next, Familjen Grotesk) load from Google Fonts. Without a connection it uses your system font. Nothing else leaves your vault.
+The calendar's font, Recursive, loads from Google Fonts. Without a connection it uses your system font. Nothing else leaves your vault.
 
 ## The notes
 
