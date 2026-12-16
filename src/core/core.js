@@ -215,7 +215,7 @@ function segsFor(y,m,d0,d1){
   function labDays(s){ if(!named(s.n))return 1; var r=ttl(s.n)===s.n.title?rt(s.n):null, t=ttl(s.n)+ETAGS(s.n).map(function(x){ return ' • '+x[1]; }).join(''), px;
     if(r)px=22+Math.max(r[0].length,r[1].length)*6;
     else if(s.lv){ var tt=ttl(s.n), L=split2(tt), ast=s.n.exact?0:TW('*')+1, LW=TAGW(s.n); px=35+(s.lv==='a'?Math.max(TW(tt)+ast,LW):s.lv==='b'?Math.max(L[2],L[3]+ast+LW):Math.max(L[2],L[3]+ast)); }   /* LIVE beneath a one-line title, or at the end of line two, or on line three (Dec 10) */
-    else if(s.n.wrap&&s.one&&!s.nw){ var m3=s.w3&&tagSplit(ttl(s.n),s.n), as2=s.n.exact?0:TW('*')+1, S2; if(m3){ S2=split2(m3[1]); px=35+Math.max(S2[2],S2[3],TW(m3[2])+as2); } else { S2=split2ttl(s.n); px=35+Math.max(S2[2],S2[3]+as2); } }   /* measured in the real font (Dec 10): 30px to the title, 5px padding after it */
+    else if(s.n.wrap&&s.one&&!s.nw){ var m3=s.w3&&tagSplit(ttl(s.n),s.n), as2=s.n.exact?0:TW('*')+1, S2; if(m3){ S2=split2(m3[1]); px=35+Math.max(S2[2],S2[3],TW(m3[2])+as2); } else { S2=split2(ttl(s.n)); px=35+Math.max(S2[2],S2[3]+as2); } }   /* measured in the real font (Dec 10): 30px to the title, 5px padding after it */
     else px=22+t.length*6.6;
     if(s.lv||(s.n.wrap&&s.one&&!s.nw))px-=10;   /* the next day's mark starts about 9px into its day and the title has 5px of padding, so it may reach that far (Dec 10) */
     return Math.max(1,Math.ceil(px/COLW)); }
@@ -237,7 +237,7 @@ function segsFor(y,m,d0,d1){
     /* smart wrap wraps only when the one-line title would run into a later event's day (Nick, Dec 10: Super Session 1 took two lines' room and never wrapped) */
     s.nw=false; s.lv=null; s.lvTight=false;
     /* smart wrap with a LIVE tag (Nick, Dec 10): LIVE goes beneath a one-line title; when the title must wrap, LIVE ends line two if it has room, else takes line three */
-    if(s.n.wrap&&s.one&&ETAGS(s.n).length&&named(s.n)){ var L2=split2ttl(s.n); s.lv=!L2[1]?'a':(L2[3]+(s.n.exact?0:TW('*')+1)+TAGW(s.n)<=L2[2]?'b':'c'); }   /* Smart wrap with a tag (Nick, Dec 10): the title always on its two balanced lines, the tag at the end of line two when it fits, else on line three; a one-word title keeps the tag beneath */
+    if(s.n.wrap&&s.one&&ETAGS(s.n).length&&named(s.n)){ var L2=split2(ttl(s.n)); s.lv=!L2[1]?'a':(L2[3]+(s.n.exact?0:TW('*')+1)+TAGW(s.n)<=L2[2]?'b':'c'); }   /* Smart wrap with a tag (Nick, Dec 10): the title always on its two balanced lines, the tag at the end of line two when it fits, else on line three; a one-word title keeps the tag beneath */
     else if(s.n.wrap&&s.one){ s.nw=true; var d1l=labDays(s); s.nw=!out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+d1l-1; }); }
     if(!s.lv&&s.n.wrap&&s.one&&!s.nw&&tagSplit(ttl(s.n),s.n)){ s.w3=false; var w2d=labDays(s); s.w3=true; var w3d=labDays(s); s.w3=out.some(function(o){ return o!==s&&o.a>s.a+w3d-1&&o.a<=s.a+w2d-1; }); }
     var lo=s.one||s.out, e0=s.out?s.b:s.a, w=lo?labDays(s)-(s.out?0:1):0;
@@ -537,7 +537,7 @@ function renderYear0(){
     var shown=0, extra=0, names=[];
     S.notes.forEach(function(n){
       var gh=!visible(n); if(n.start||n.month!==mkey||(gh&&(S.set.ghost===false||goneCat(n))))return;
-      if(!gh)names.pushttl(n);
+      if(!gh)names.push(ttl(n));
       if(S.set.someMin){ if(gh)return; if(shown>=2){extra++;return;} shown++; }
       var x=el('button','sch'+(gh?' ghost':'')+(n.id===pickedId?' picked':''));if(gh){x.tabIndex=-1;x.setAttribute('aria-hidden','true');}x.dataset.id=n.id;x.title=ttl(n)+' · sometime in '+MNL[m];
       var sgc=gcss(mcol(markOf(n).split(' ').pop()),'120deg'), sgb=GRAD[n.band]&&gcss(n.band,'120deg'); if(sgc)x.style.setProperty('--sg',sgc); if(sgb)x.style.setProperty('--sgb',sgb);   /* a band goes round the outside, the category keeps the fill (Nick, Dec 15) */   /* a special calendar fills each box with it (Dec 10) */
