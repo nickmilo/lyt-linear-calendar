@@ -701,6 +701,8 @@
 .lytlc:not(#lytlc-x) #panel .gbox>.fld{margin:0}
 .lytlc:not(#lytlc-x) .gbar .gname.gpl{display:flex;align-items:center;gap:4px}
 .lytlc:not(#lytlc-x) .gbar .gname.gpl .fsw{display:inline-block;width:12px;height:12px;flex:none}
+.lytlc:not(#lytlc-x) .privas{display:flex;flex-direction:column;gap:4px;margin:6px 0 0 26px}
+.lytlc:not(#lytlc-x) .privas input{max-width:260px}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

@@ -145,14 +145,17 @@ function whereDays(y){ var ev=whereEvents(), out=[], i=0, cur='', d=new Date(Dat
 /* the arrow in the name sets the leg: NYC > HLN points up (out), NYC < HLN points down (back) */
 function legMark(n,m){ var k=m.split(' '), c=cat(n.category), leg=rt(n)&&n.start&&(!n.end||n.end===n.start)&&(k[0]==='t'||(c&&/^travel$/i.test((c.name||'').trim())));
   if(!leg)return mk(m); var e=mk('t '+k[k.length-1],null,true); e.classList.add(rt(n)[2]==='l'?'ret':'out'); return e; }
-function named(n){ return !S.set.noNames&&!n.hide; }
+function named(n){ return !S.set.noNames&&n.hide!==true; }
+/* Private events (Nick, Dec 16): hide-name can be true (no name at all) or a stand-in, e.g. "Gathering", shown on the calendar in place of the title.
+   "Show private names" in Advanced brings the titles back for you. */
+function ttl(n){ return (typeof n.hide==='string'&&n.hide&&!S.set.showPriv)?n.hide:(n.title||'Untitled'); }
 /* event tags after a title (Dec 10): LIVE, a red dot; LAUNCH, a purple rocket */
 function ETAGS(n){ var a=[]; if(n.liveTag)a.push(['live','LIVE']); if(n.launchTag)a.push(['launch','LAUNCH']); return a; }
 function TAGW(n){ return ETAGS(n).reduce(function(w,x){ return w+(w?7:0)+12+TW(x[1])*.72; },0); }
 var ROCKET='<svg viewBox="0 0 100 100" width="9" height="9" aria-hidden="true"><g transform="rotate(45 50 50)" fill="currentColor"><path d="M50 2C67 16 71 40 66 70H34C29 40 33 16 50 2Z"/><path d="M34 48L16 74L34 70Z"/><path d="M66 48L84 74L66 70Z"/><path d="M41 76H59L50 98Z"/><circle cx="50" cy="34" r="9" fill="#fff"/></g></svg>';
 /* text width in the one-day title font, measured on a canvas (Dec 10): Smart wrap lays out by real widths, not letter counts */
 var TWc=null, TWf=null; function TW(t){ if(typeof document==='undefined')return t.length*5.8; if(!TWf){ var g=document.createElement('div'); g.className='seg one'; g.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0'; var l=document.createElement('span'); l.className='lab'; g.appendChild(l); (document.getElementById('year')||document.body).appendChild(g); var cs=getComputedStyle(l); TWf=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily; g.parentNode.removeChild(g); TWc=document.createElement('canvas').getContext('2d'); } TWc.font=TWf; return TWc.measureText(t).width; }
-function labEl(n){ if(!named(n))return el('span','lab hid'); var r=rt(n), l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ l.appendChild(airAttr(el('span','',c),c)); }); l.setAttribute('aria-label',n.title); } else if(ETAGS(n).length){ l.classList.add('haslive'); l.appendChild(el('span','lt',n.title||'Untitled')); l.appendChild(document.createTextNode(' ')); var tg=el('span','livetag'); ETAGS(n).forEach(function(x){ var e2=el('span','tg tg-'+x[0]); if(x[0]==='launch')e2.innerHTML=ROCKET; e2.appendChild(document.createTextNode(x[1])); tg.appendChild(e2); }); l.appendChild(tg); } else l.textContent=n.title||'Untitled'; return l; }
+function labEl(n){ if(!named(n))return el('span','lab hid'); var r=ttl(n)===n.title?rt(n):null, l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ l.appendChild(airAttr(el('span','',c),c)); }); l.setAttribute('aria-label',n.title); } else if(ETAGS(n).length){ l.classList.add('haslive'); l.appendChild(el('span','lt',ttl(n))); l.appendChild(document.createTextNode(' ')); var tg=el('span','livetag'); ETAGS(n).forEach(function(x){ var e2=el('span','tg tg-'+x[0]); if(x[0]==='launch')e2.innerHTML=ROCKET; e2.appendChild(document.createTextNode(x[1])); tg.appendChild(e2); }); l.appendChild(tg); } else l.textContent=ttl(n); return l; }
 function closeBtn(){var b=el('button','ghost icon close');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('show')},2600)}
 /* a hidden category's second click (Nov 30): even its faint traces go */
@@ -209,16 +212,16 @@ function segsFor(y,m,d0,d1){
   function wrapLen(t){ var w=t.split(/\s+/), best=t.length; for(var k=1;k<w.length;k++){ var a1=w.slice(0,k).join(' ').length, b1=w.slice(k).join(' ').length; best=Math.min(best,Math.max(a1,b1)); } return best; }   /* the longer line of the best two-line split */
   function split2(t){ var w=t.split(/\s+/), best=[t,'',TW(t),0]; for(var k=1;k<w.length;k++){ var a1=w.slice(0,k).join(' '), b1=w.slice(k).join(' '), wa=TW(a1), wb=TW(b1); if(Math.max(wa,wb)<Math.max(best[2],best[3]))best=[a1,b1,wa,wb]; } return best; }   /* the most balanced two-line split, measured in the real font */
   function tagSplit(t,n){ if(n&&ETAGS(n).length)return [t+' TAG',t,'TAG']; return t.match(/^(.*\S)\s+(\[[^\]]+\]|\([^)]+\))$/); }   /* a LIVE tag (Dec 10) counts as a closing tag */
-  function labDays(s){ if(!named(s.n))return 1; var r=rt(s.n), t=(s.n.title||'Untitled')+ETAGS(s.n).map(function(x){ return ' • '+x[1]; }).join(''), px;
+  function labDays(s){ if(!named(s.n))return 1; var r=ttl(s.n)===s.n.title?rt(s.n):null, t=ttl(s.n)+ETAGS(s.n).map(function(x){ return ' • '+x[1]; }).join(''), px;
     if(r)px=22+Math.max(r[0].length,r[1].length)*6;
-    else if(s.lv){ var tt=s.n.title||'Untitled', L=split2(tt), ast=s.n.exact?0:TW('*')+1, LW=TAGW(s.n); px=35+(s.lv==='a'?Math.max(TW(tt)+ast,LW):s.lv==='b'?Math.max(L[2],L[3]+ast+LW):Math.max(L[2],L[3]+ast)); }   /* LIVE beneath a one-line title, or at the end of line two, or on line three (Dec 10) */
-    else if(s.n.wrap&&s.one&&!s.nw){ var m3=s.w3&&tagSplit(s.n.title||'Untitled',s.n), as2=s.n.exact?0:TW('*')+1, S2; if(m3){ S2=split2(m3[1]); px=35+Math.max(S2[2],S2[3],TW(m3[2])+as2); } else { S2=split2(s.n.title||'Untitled'); px=35+Math.max(S2[2],S2[3]+as2); } }   /* measured in the real font (Dec 10): 30px to the title, 5px padding after it */
+    else if(s.lv){ var tt=ttl(s.n), L=split2(tt), ast=s.n.exact?0:TW('*')+1, LW=TAGW(s.n); px=35+(s.lv==='a'?Math.max(TW(tt)+ast,LW):s.lv==='b'?Math.max(L[2],L[3]+ast+LW):Math.max(L[2],L[3]+ast)); }   /* LIVE beneath a one-line title, or at the end of line two, or on line three (Dec 10) */
+    else if(s.n.wrap&&s.one&&!s.nw){ var m3=s.w3&&tagSplit(ttl(s.n),s.n), as2=s.n.exact?0:TW('*')+1, S2; if(m3){ S2=split2(m3[1]); px=35+Math.max(S2[2],S2[3],TW(m3[2])+as2); } else { S2=split2ttl(s.n); px=35+Math.max(S2[2],S2[3]+as2); } }   /* measured in the real font (Dec 10): 30px to the title, 5px padding after it */
     else px=22+t.length*6.6;
     if(s.lv||(s.n.wrap&&s.one&&!s.nw))px-=10;   /* the next day's mark starts about 9px into its day and the title has 5px of padding, so it may reach that far (Dec 10) */
     return Math.max(1,Math.ceil(px/COLW)); }
   function rows(s){ return s.n.wrap&&s.one&&!s.nw&&named(s.n)?2:1; }   /* a wrapped title (special calendars, Dec 10) is two lines tall: it takes its lane and the next, only as wide as its longer line */
   /* condensed (Nick, Dec 2): a span too short to show at least six letters of its name puts the name outside, to the right or left, like a single day */
-  function shortOut(s){ if(!S.set.condensed||s.one||!s.head||!s.tail||!named(s.n))return false; var t=s.n.title||'Untitled'; return (s.b-s.a+1)*COLW-49 < Math.max(29,Math.min(t.length,6)*7.4+10); }
+  function shortOut(s){ if(!S.set.condensed||s.one||!s.head||!s.tail||!named(s.n))return false; var t=ttl(s.n); return (s.b-s.a+1)*COLW-49 < Math.max(29,Math.min(t.length,6)*7.4+10); }
   function span_(s,side){ if(s.out){ var w2=labDays(s); return side==='l'?[Math.max(d0,s.a-w2),s.b]:[s.a,Math.min(d1,s.b+w2)]; } if(!s.one)return [s.a,s.b]; var w=labDays(s); if(side==='l')return [Math.max(d0,s.a-w+1),s.a]; return [s.a,Math.min(d1,s.a+w-1)]; }
   function free(i,a,b,h){ for(var j=i;j<i+(h||1);j++){ if((occ[j]||[]).some(function(r){return a<=r[1]&&b>=r[0];}))return false; } return true; }
   if(held){ var hs=span_(held,held.side); while(occ.length<=drag.lane0)occ.push([]); occ[drag.lane0].push(hs); }
@@ -234,9 +237,9 @@ function segsFor(y,m,d0,d1){
     /* smart wrap wraps only when the one-line title would run into a later event's day (Nick, Dec 10: Super Session 1 took two lines' room and never wrapped) */
     s.nw=false; s.lv=null; s.lvTight=false;
     /* smart wrap with a LIVE tag (Nick, Dec 10): LIVE goes beneath a one-line title; when the title must wrap, LIVE ends line two if it has room, else takes line three */
-    if(s.n.wrap&&s.one&&ETAGS(s.n).length&&named(s.n)){ var L2=split2(s.n.title||'Untitled'); s.lv=!L2[1]?'a':(L2[3]+(s.n.exact?0:TW('*')+1)+TAGW(s.n)<=L2[2]?'b':'c'); }   /* Smart wrap with a tag (Nick, Dec 10): the title always on its two balanced lines, the tag at the end of line two when it fits, else on line three; a one-word title keeps the tag beneath */
+    if(s.n.wrap&&s.one&&ETAGS(s.n).length&&named(s.n)){ var L2=split2ttl(s.n); s.lv=!L2[1]?'a':(L2[3]+(s.n.exact?0:TW('*')+1)+TAGW(s.n)<=L2[2]?'b':'c'); }   /* Smart wrap with a tag (Nick, Dec 10): the title always on its two balanced lines, the tag at the end of line two when it fits, else on line three; a one-word title keeps the tag beneath */
     else if(s.n.wrap&&s.one){ s.nw=true; var d1l=labDays(s); s.nw=!out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+d1l-1; }); }
-    if(!s.lv&&s.n.wrap&&s.one&&!s.nw&&tagSplit(s.n.title||'',s.n)){ s.w3=false; var w2d=labDays(s); s.w3=true; var w3d=labDays(s); s.w3=out.some(function(o){ return o!==s&&o.a>s.a+w3d-1&&o.a<=s.a+w2d-1; }); }
+    if(!s.lv&&s.n.wrap&&s.one&&!s.nw&&tagSplit(ttl(s.n),s.n)){ s.w3=false; var w2d=labDays(s); s.w3=true; var w3d=labDays(s); s.w3=out.some(function(o){ return o!==s&&o.a>s.a+w3d-1&&o.a<=s.a+w2d-1; }); }
     var lo=s.one||s.out, e0=s.out?s.b:s.a, w=lo?labDays(s)-(s.out?0:1):0;
     var over=lo&&e0+w>d1&&someFull, crowd=lo&&(over||out.some(function(o){ return o!==s&&o.a>e0&&o.a<=e0+w+(s.lv||(s.n.wrap&&!s.nw)?1:0); }))   /* a wrapped title that ends right at the next event's day goes left, so the next can share its line (Nick, Dec 10) */, canL=lo&&s.a-w>=d0;
     for(;;i++){
@@ -498,20 +501,20 @@ function renderYear0(){
       if(S.set.past&&(s.n.end||s.n.start)<TODAY&&!(drag&&drag.id===s.n.id))b.classList.add('old');
       var m2=markOf(s.n);
       if(S.set.lineColor||s.n.band){ var lk=GRAD[s.n.band]?s.n.band:mcol(m2.split(' ').pop()), lg=gcss(lk,'90deg'); if(lg)b.style.setProperty('--lc',lg); }   /* the line takes its ends' colors (Nov 30) */
-      b.title=(s.n.title||'Untitled')+' · '+(s.rep?nice(s.rep)+' · every year since '+s.n.start.slice(0,4):s.one?nice(s.n.start):nice(s.n.start)+' – '+nice(s.n.end));
+      b.title=ttl(s.n)+' · '+(s.rep?nice(s.rep)+' · every year since '+s.n.start.slice(0,4):s.one?nice(s.n.start):nice(s.n.start)+' – '+nice(s.n.end));
       var isRt=s.one&&rt(s.n);
       if(s.one){ if(s.side==='l')b.classList.add('lft'); if(isRt)b.classList.add('rt'); var rg=ringOn(s.n)&&gcss(GRAD[s.n.band]?s.n.band:mcol(m2.split(' ').pop()),'120deg'); if(rg)b.style.setProperty('--ring',rg);   /* a special calendar rings it (Dec 10) */ var lm=legMark(s.n,m2); if(rg){ var rw=el('span','ringwrap'); rw.appendChild(lm); lm=rw; }   /* the ring sits on a wrapper, so the mark itself is never padded or clipped (Safari) */ b.appendChild(lm); b.appendChild(labEl(s.n)); }
       else if(S.set.condensed){
         b.classList.add('flat');
         var bar=el('span','bar');
         if(s.head)bar.appendChild(mk(m2)); else bar.appendChild(el('i')).style.flex='0 0 10px';
-        bar.appendChild(el('span','lab',named(s.n)&&!s.out?(s.n.title||'Untitled'):''));bar.appendChild(el('i'));
+        bar.appendChild(el('span','lab',named(s.n)&&!s.out?ttl(s.n):''));bar.appendChild(el('i'));
         if(s.tail)bar.appendChild(mk(m2));
         b.appendChild(bar);
-        if(s.out){ b.classList.add('out',s.side==='l'?'outl':'outr'); b.appendChild(el('span','olab',s.n.title||'Untitled')); }
+        if(s.out){ b.classList.add('out',s.side==='l'?'outl':'outr'); b.appendChild(el('span','olab',ttl(s.n))); }
       }
       else{
-        b.appendChild(el('span','lab',named(s.n)?(s.n.title||'Untitled'):''));
+        b.appendChild(el('span','lab',named(s.n)?ttl(s.n):''));
         var bar=el('span','bar');bar.appendChild(mk(m2,s.head?'':'gone'));bar.appendChild(el('i'));bar.appendChild(mk(m2,s.tail?'':'gone'));
         b.appendChild(bar);
       }
@@ -520,7 +523,7 @@ function renderYear0(){
       row.appendChild(b);
     });
     L.ghosts.forEach(function(s){
-      var t=el('div','trace'+(s.one?'':(s.head?' head':'')+(s.tail?' tail':'')));t.dataset.id=s.n.id;t.dataset.air=(s.n.title||'Untitled')+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end));t.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);if(s.top){t.style.gridRow=2;t.style.alignSelf='start';t.style.marginTop=(4+s.lane*6)+'px';} else {t.style.gridRow=(L.lanes+2);t.style.alignSelf='start';t.style.marginTop=(s.lane*6)+'px';}t.setAttribute('aria-hidden','true');
+      var t=el('div','trace'+(s.one?'':(s.head?' head':'')+(s.tail?' tail':'')));t.dataset.id=s.n.id;t.dataset.air=ttl(s.n)+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end));t.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);if(s.top){t.style.gridRow=2;t.style.alignSelf='start';t.style.marginTop=(4+s.lane*6)+'px';} else {t.style.gridRow=(L.lanes+2);t.style.alignSelf='start';t.style.marginTop=(s.lane*6)+'px';}t.setAttribute('aria-hidden','true');
       var m3=markOf(s.n);
       if(s.one){t.appendChild(legMark(s.n,m3));t.style.justifyContent='center';
         /* a muted trip sits by the day's number, upper right, out of the event rows (Nick, Dec 7) */
@@ -534,11 +537,11 @@ function renderYear0(){
     var shown=0, extra=0, names=[];
     S.notes.forEach(function(n){
       var gh=!visible(n); if(n.start||n.month!==mkey||(gh&&(S.set.ghost===false||goneCat(n))))return;
-      if(!gh)names.push(n.title||'Untitled');
+      if(!gh)names.pushttl(n);
       if(S.set.someMin){ if(gh)return; if(shown>=2){extra++;return;} shown++; }
-      var x=el('button','sch'+(gh?' ghost':'')+(n.id===pickedId?' picked':''));if(gh){x.tabIndex=-1;x.setAttribute('aria-hidden','true');}x.dataset.id=n.id;x.title=(n.title||'Untitled')+' · sometime in '+MNL[m];
+      var x=el('button','sch'+(gh?' ghost':'')+(n.id===pickedId?' picked':''));if(gh){x.tabIndex=-1;x.setAttribute('aria-hidden','true');}x.dataset.id=n.id;x.title=ttl(n)+' · sometime in '+MNL[m];
       var sgc=gcss(mcol(markOf(n).split(' ').pop()),'120deg'), sgb=GRAD[n.band]&&gcss(n.band,'120deg'); if(sgc)x.style.setProperty('--sg',sgc); if(sgb)x.style.setProperty('--sgb',sgb);   /* a band goes round the outside, the category keeps the fill (Nick, Dec 15) */   /* a special calendar fills each box with it (Dec 10) */
-      x.appendChild(mk(markOf(n)));x.appendChild(el('span','',n.title||'Untitled'));so.appendChild(x);
+      x.appendChild(mk(markOf(n)));x.appendChild(el('span','',ttl(n)));so.appendChild(x);
     });
     if(extra)so.appendChild(el('span','smore num','+'+extra));
     if(S.set.someMin)so.title=names.length?MNL[m]+', sometime: '+names.join(', ')+'. Click to show the column.':'Nothing for '+MNL[m]+' yet. Click to show the column.';
@@ -675,7 +678,7 @@ function noteText(n){
       case 'end': if(n.start&&n.end&&n.end!==n.start)put(k,n.end); break;
       case 'month': if(!n.start&&n.month)put(k,n.month); break;
       case 'category': if(c)put(k,[e.catAs==='link'?'[['+clean(c.name)+']]':c.name]); break;   /* a list, as Nick prefers (Nov 29); text from older notes still reads */
-      case 'hide': if(n.hide)put(k,'true'); break;
+      case 'hide': if(n.hide)put(k,n.hide===true?'true':yv(n.hide)); break;
       default: if(p.extra){ var xv=(p.val||'').trim(); put(k,/^\[\[.*\]\]$/.test(xv)?JSON.stringify(xv):(xv?yv(xv):'')); } } });
   if(dayKind(n))put('kind',dayKind(n));
   if(n.effort&&n.effort.length)put('effort',n.effort.map(function(x){ return '[['+x+']]'; }));
@@ -768,7 +771,7 @@ function parseMd(name,text){
   if(fc){ fc=String(fc).replace(/^\[\[([^\]|]*)(\|[^\]]*)?\]\]$/,'$1').trim(); var c=S.cats.filter(function(k){return k.name.toLowerCase()===fc.toLowerCase()})[0];
     if(!c){ var used=S.cats.map(function(k){return k.mark}); c={id:uid(),name:fc,mark:MARKS.filter(function(x){return used.indexOf(x)<0})[0]||MARKS[0]}; S.cats.push(c);} cid=c.id; }
   var n={id:uid(),title:title,category:cid,plan:plan||'',reflection:refl||''};
-  if(String(fh).toLowerCase()==='true')n.hide=true;
+  if(String(fh).toLowerCase()==='true')n.hide=true; else if(typeof fh==='string'&&fh.trim()&&String(fh).toLowerCase()!=='false')n.hide=fh.trim();
   /* one property, kind: landmark, milestone or occasion (Nick, Nov 30: not three properties); an old landmark: true still reads */
   var fk=String(fm.kind||'').toLowerCase().trim(); if(KINDS[fk])n[fk]=true; if(fk==='occasion'&&String(fm.yearly).toLowerCase()==='false')n.once=true; if(fk==='occasion'&&fm.skip!=null){ var sk=(Array.isArray(fm.skip)?fm.skip:[fm.skip]).map(Number).filter(function(x){return x>1000;}); if(sk.length)n.skip=sk; } else if(String(fm.landmark).toLowerCase()==='true')n.landmark=true;
   /* efforts (Nov 30): effort is a list of links (or plain names) on the note; a link needn't have a note behind it */

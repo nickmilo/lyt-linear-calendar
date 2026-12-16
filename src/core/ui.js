@@ -637,9 +637,13 @@ function openNote(id,fresh){ setHdr();
   p.appendChild(fp);
   }
   pv();
+  /* Private (Nick, Dec 16): keep the event, show a stand-in name on the calendar (e.g. "Gathering"), or no name at all. The note keeps its title. */
   var hn=el('label','chk');hn.style.marginTop='14px';var hc=el('input');hc.type='checkbox';hc.checked=!!n.hide;
-  hc.onchange=function(){ if(hc.checked)n.hide=true; else delete n.hide; save(); renderYear(); pv(); };
-  hn.appendChild(hc);hn.appendChild(document.createTextNode('Hide the name on the calendar'));p.appendChild(hn);
+  var hw=el('div','privas'), hi=el('input'); hi.type='text'; hi.placeholder='Leave empty to show no name'; hi.value=typeof n.hide==='string'?n.hide:''; hi.setAttribute('aria-label','Show it on the calendar as');
+  hw.appendChild(el('span','small','Show it on the calendar as')); hw.appendChild(hi); hw.hidden=!n.hide;
+  hc.onchange=function(){ if(hc.checked){ n.hide=hi.value.trim()||true; hw.hidden=false; hi.focus(); } else { delete n.hide; hw.hidden=true; } save(); renderYear(); pv(); };
+  hi.oninput=function(){ if(!hc.checked)return; n.hide=hi.value.trim()||true; save(); renderYear(); pv(); };
+  hn.appendChild(hc);hn.appendChild(document.createTextNode('Keep it private on the calendar'));p.appendChild(hn);p.appendChild(hw);
 
   var ft=el('div','pfoot');
   var ok=el('button','primary');ok.appendChild(document.createTextNode(fresh||p.dataset.fresh===n.id?'Create':'Done'));ok.appendChild(el('span','kbd',KEYS));
@@ -1187,7 +1191,7 @@ function openSettings(tab){
   { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
     ah.innerHTML=chev(S.set.advOpen?'d':'r')+'<span>Advanced</span>'; ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
     if(S.set.advOpen){ [['half','View a “less linear” linear calendar'],['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
-      [['oneColor','Turn all events a single color']].forEach(CHK(adv));
+      [['oneColor','Turn all events a single color'],['showPriv','Show the real names of private events']].forEach(CHK(adv));
       /* buttons for the extras (Nick, Dec 7: a click away, off to start) */
       (PF.advanced?[['btnPlaces','Show a Places button (where you were)'],['btnFocus','Show a Focus button (where your attention went)']]:[]).concat([['btnGlance','Show an At a glance button']]).forEach(CHK(adv));
       if(S.set.oneColor){ var sw=el('div','onecol'); paletteKeys().forEach(function(k){ var b=el('button','ocb'+((S.set.oneCol||'m')===k?' on':'')); b.appendChild(mk('c '+k)); b.title=MKNAME[k]||k; b.setAttribute('aria-label',b.title); b.onclick=function(){ S.set.oneCol=k; save(); renderYear(); openSettings('cal'); }; sw.appendChild(b); }); adv.appendChild(sw); } }

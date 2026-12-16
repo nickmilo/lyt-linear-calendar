@@ -675,3 +675,4 @@ body.exblur #year .seg.shared .lab,body.exblur #year .seg.shared .olab,body.exbl
 #panel .gbox>.fld{margin:0}
 .gbar .gname.gpl{display:flex;align-items:center;gap:4px}   /* Focus and Where you were, each in a soft box (Nick, Dec 16) */
 .gbar .gname.gpl .fsw{display:inline-block;width:12px;height:12px;flex:none}
+.privas{display:flex;flex-direction:column;gap:4px;margin:6px 0 0 26px}.privas input{max-width:260px}   /* the stand-in name for a private event (Dec 16) */
