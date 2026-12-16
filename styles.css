@@ -697,7 +697,10 @@
 .lytlc:not(#lytlc-x).exblur #year .seg .lab,.lytlc:not(#lytlc-x).exblur #year .seg .olab,.lytlc:not(#lytlc-x).exblur #year .sch span:last-child,.lytlc:not(#lytlc-x).exblur #year .seg .livetag{filter:blur(4px);user-select:none}
 .lytlc:not(#lytlc-x).exblur #year .seg,.lytlc:not(#lytlc-x).exblur #year .sch{cursor:pointer}
 .lytlc:not(#lytlc-x).exblur #year .seg.shared .lab,.lytlc:not(#lytlc-x).exblur #year .seg.shared .olab,.lytlc:not(#lytlc-x).exblur #year .sch.shared span:last-child,.lytlc:not(#lytlc-x).exblur #year .seg.shared .livetag{filter:none;user-select:auto}
-.lytlc:not(#lytlc-x) #panel .gfocus{padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid rgba(127,127,127,.28)}
+.lytlc:not(#lytlc-x) #panel .gbox{background:rgba(127,127,127,.07);border:1px solid rgba(127,127,127,.16);border-radius:10px;padding:12px 14px 14px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
+.lytlc:not(#lytlc-x) #panel .gbox>.fld{margin:0}
+.lytlc:not(#lytlc-x) .gbar .gname.gpl{display:flex;align-items:center;gap:4px}
+.lytlc:not(#lytlc-x) .gbar .gname.gpl .fsw{display:inline-block;width:12px;height:12px;flex:none}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

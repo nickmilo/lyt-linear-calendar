@@ -680,7 +680,7 @@ function focusGlance(y){ var tot={}, mon=[], any=0, ndays=0, keys=focusKeys(), d
   for(var m=0;m<12;m++)mon.push({});
   while(d.getFullYear()===y){ var ds=iso(d), w=focusAt(ds); ndays++; if(w.length){ any++; w.forEach(function(x){ tot[x.f.eff]=(tot[x.f.eff]||0)+x.w; mon[d.getMonth()][x.f.eff]=(mon[d.getMonth()][x.f.eff]||0)+x.w; }); } d.setDate(d.getDate()+1); }
   if(!any)return null; var sum=Object.keys(tot).reduce(function(a,k){ return a+tot[k]; },0), order=Object.keys(tot).sort(function(a,b){ return tot[b]-tot[a]; });
-  var f=el('div','fld gfocus'), l=el('div','l','Focus '), HELP='Days you marked as focus on an effort. A day shared between efforts counts by its shares, so the percentages are of all your focus days.';
+  var f=el('div','fld gfocus gbox'), l=el('div','l','Focus '), HELP='Days you marked as focus on an effort. A day shared between efforts counts by its shares, so the percentages are of all your focus days.';
   var qb=el('button','qhelp','?'), qt=el('div','small qtext',HELP); qb.title=HELP; qb.setAttribute('aria-label','How this is worked out'); qt.hidden=true; qb.onclick=function(){ qt.hidden=!qt.hidden; }; l.appendChild(qb); f.appendChild(l); f.appendChild(qt);
   f.appendChild(el('div','small num',any+' of '+ndays+' days had a focus ('+Math.round(any/ndays*100)+'%)'));
   order.forEach(function(k){ var r=el('div','gbar'), nm=el('span','gname'), sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[k]); nm.appendChild(sw); nm.appendChild(document.createTextNode(' '+k)); r.appendChild(nm);
@@ -713,12 +713,13 @@ function openGlance(y){ GY=y||Y; setHdr();
   var w=el('div','fld'), wl=el('div','l','Where you were '), HELP='These are calculated from the location category, and if you use the travel category (i.e., showing your flights to and from different locations), that will also inform the analysis of where you were.';
   var qb=el('button','qhelp','?'), qt=el('div','small qtext',HELP); qb.title=HELP; qb.setAttribute('aria-label','How this is worked out'); qb.setAttribute('aria-expanded','false'); qt.hidden=true;
   qb.onclick=function(){ qt.hidden=!qt.hidden; qb.setAttribute('aria-expanded',!qt.hidden); }; wl.appendChild(qb); if(PF.advanced){ var al=el('button','plopen','Across the years \u2192'); al.onclick=function(){ openPlacesLife(); }; wl.appendChild(al); } w.appendChild(wl); w.appendChild(qt);
+  var pk0=placeKeys();
   var rows=Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; });
   if(unknown) rows.push('');
   rows.forEach(function(k){ var c=k?tally[k]:unknown, r=el('div','gbar'+(k?'':' unknown'));
-    var gnm=el('span','gname',k||'Not known'); if(k)airAttr(gnm,k); r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; t.appendChild(f); r.appendChild(t);
+    var gnm=el('span','gname'+(k?' gpl':''),k?'':'Not known'); if(k){ var psw=el('span','fsw'); psw.style.backgroundImage=placeBg(pk0[k]||'dk'); gnm.appendChild(psw); gnm.appendChild(document.createTextNode(' '+k)); airAttr(gnm,k); } r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; if(k)f.style.backgroundImage=placeBar(pk0[k]||'dk'); t.appendChild(f); r.appendChild(t);   /* colored like every other bar here (Nick, Dec 16) */
     r.appendChild(el('span','gnum num',c+' d · '+Math.round(c/n*100)+'%')); w.appendChild(r); });
-  p.appendChild(w);
+  var wbox=el('div','gbox'); wbox.appendChild(w); p.appendChild(wbox);   /* Focus and Where you were each sit in a soft box (Nick, Dec 16) */
   /* stretches (Nick, Nov 30): the whole year as one thin colored strip, a run per stretch; hover names it */
   var st=el('div','fld'); st.appendChild(el('div','l','Where you were throughout the year')); var strip=el('div','gstrip'), pk=placeKeys(), sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); };
   /* twelve thin rows, one per month, day by day (Nick, Nov 30); a stretch running over a month's end carries on in the next row and hovers with its whole length */
@@ -731,7 +732,7 @@ function openGlance(y){ GY=y||Y; setHdr();
       seg.style.flexGrow=+seg.style.flexGrow+1; }
     if(dim<31){ var gap=el('span','gsr gap'); gap.style.flexGrow=31-dim; line.appendChild(gap); }
     row.appendChild(line); strip.appendChild(row); });
-  st.appendChild(strip); p.appendChild(st);
+  st.appendChild(strip); wbox.appendChild(st);
   /* travel */
   var legs=S.notes.filter(function(n){ return n.start&&n.start.slice(0,4)==String(GY)&&travelish(n)&&rt(n); });
   var tdays={}; legs.forEach(function(n){ tdays[n.start]=1; });
