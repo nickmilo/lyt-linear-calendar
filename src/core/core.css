@@ -646,3 +646,29 @@ body.hdrc:not(.mob) .catsopener:not([hidden]) ~ #hdrCaret{margin-left:0}
 /* Repeat (Dec 10) */
 .reprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
 .reprow select,.reprow input{font:inherit;font-size:13px;padding:4px 6px;width:auto;flex:0 1 auto}
+/* Example views on the web app (Dec 15): small filled pills like browser tab groups */
+.exviews{display:flex;gap:6px;align-items:center;margin-left:10px}
+.exview{height:24px;padding:0 9px;border-radius:6px;border:0;background:var(--exbg);color:var(--exfg);font:inherit;font-size:13px;font-weight:700;line-height:24px;white-space:nowrap;cursor:pointer}
+.exview.on{background:var(--exon);color:#fff}
+.exview:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:900px){ .exviews{display:none} }
+/* Support the book card on the web app (Dec 15), ported from LYT Writer */
+.bookcard{position:fixed;z-index:60;width:min(340px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px;background:var(--bg,#fff);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.bookcard h2{margin:0;font-size:16px}
+.bookcard .hint{margin:0;font-size:13px;color:var(--muted)}
+.bookcard .bx{position:absolute;right:8px;top:6px;border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:8px}
+.bookcard .brow{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:8px;padding:9px 8px;text-align:left;margin:0 -8px;width:calc(100% + 16px);font:inherit;color:inherit;cursor:pointer}
+.bookcard .brow:hover,.bookcard .stores a:hover,.bookcard .back:hover{background:var(--band)}
+.bookcard .brow .bt{flex:1;min-width:0}
+.bookcard .brow .bn{display:block;font-weight:700}
+.bookcard .brow .bs{display:block;font-size:12px;color:var(--muted)}
+.bookcard .back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:4px 6px 4px 2px;margin-left:-4px;font:inherit;font-size:12px;font-weight:600;color:var(--muted);border-radius:8px;align-self:flex-start;cursor:pointer}
+.bookcard .stores{display:flex;flex-direction:column;gap:2px}
+.bookcard .stores a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px;margin:0 -8px;border-radius:8px;color:inherit;font-weight:600;text-decoration:none}
+.bookcard .stores a span{display:inline-flex;color:var(--muted)}
+/* the live /ka page framed under the header (Dec 15) */
+.exframe{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:#fff;z-index:40}
+body.exblur #year .seg .lab,body.exblur #year .seg .olab,body.exblur #year .sch span:last-child,body.exblur #year .seg .livetag{filter:blur(4px);user-select:none}
+body.exblur #year .seg,body.exblur #year .sch{cursor:pointer}   /* Nick's 2026: placeholder titles, blurred (Dec 15) */
+body.exblur #year .seg.shared .lab,body.exblur #year .seg.shared .olab,body.exblur #year .sch.shared span:last-child,body.exblur #year .seg.shared .livetag{filter:none;user-select:auto}   /* the events Nick shares, once unlocked (Dec 15) */
+#panel .gfocus{padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid rgba(127,127,127,.28)}   /* Focus, then a thin line, then Where you were (Nick, Dec 16) */

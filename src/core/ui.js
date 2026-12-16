@@ -516,6 +516,8 @@ function repAsk(n,rd,k,to,x,y){ var old=PF.root.querySelector('.reppop'); if(old
 function revertDrag(D){ var n=find(D.id); if(!n||!D.orig)return; ['start','end','month'].forEach(function(k){ if(D.orig[k]!=null)n[k]=D.orig[k]; else delete n[k]; }); }
 /* ---------- notes ---------- */
 function find(id){for(var i=0;i<S.notes.length;i++)if(S.notes[i].id===id)return S.notes[i];return null}
+/* a holiday is drawn, not stored: the first time it's clicked, dragged, right- or double-clicked it becomes a real event in Holidays, so it edits like any other (Nick, Dec 10) */
+function findOrMake(id){ var n=find(id); if(n||!/^hol-/.test(id||''))return n; var h=holidayNotes().filter(function(x){ return x.id===id; })[0]; if(!h)return null; n={id:uid(),title:h.title,start:h.start,category:h.category,plan:'',reflection:''}; S.notes.push(n); save(); renderYear(); return n; }
 function newNote(f){
   var lastCat=S.lastCat&&cat(S.lastCat)?S.lastCat:'';
   var n={id:uid(),title:'',category:lastCat,plan:'',reflection:''};
@@ -684,11 +686,19 @@ function focusGlance(y){ var tot={}, mon=[], any=0, ndays=0, keys=focusKeys(), d
   order.forEach(function(k){ var r=el('div','gbar'), nm=el('span','gname'), sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[k]); nm.appendChild(sw); nm.appendChild(document.createTextNode(' '+k)); r.appendChild(nm);
     var t=el('span','gtrack'), fl=el('span','gfill'); fl.style.width=(tot[k]/sum*100).toFixed(1)+'%'; fl.style.backgroundImage=placeBar(keys[k]); t.appendChild(fl); r.appendChild(t);
     var dd=Math.round(tot[k]*10)/10; r.appendChild(el('span','gnum num',dd+' d · '+Math.round(tot[k]/sum*100)+'%')); f.appendChild(r); });
-  /* month by month: each bar is the month's days, colored by where the focus went */
-  var mg=el('div','gfmon'); MNL.forEach(function(nm,i){ var r=el('div','gfm'), dim=new Date(y,i+1,0).getDate(); r.appendChild(el('span','gfml',nm.slice(0,3)));
-    var tr=el('span','gfmt'); Object.keys(mon[i]).sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); }).forEach(function(k){ var s=el('span'); s.style.width=(mon[i][k]/dim*100).toFixed(2)+'%'; s.style.backgroundImage=placeBar(keys[k]); s.title=nm+': '+k+' · '+Math.round(mon[i][k]*10)/10+' d'; tr.appendChild(s); });
-    r.appendChild(tr); var md=Object.keys(mon[i]).reduce(function(a,k){ return a+mon[i][k]; },0); r.appendChild(el('span','gnum num',md?Math.round(md/dim*100)+'%':'')); mg.appendChild(r); });
-  f.appendChild(mg); return f; }
+  /* day by day (Nick, Dec 16): twelve thin rows like Where you were, each day colored by its effort; a day shared between efforts splits by its shares */
+  var st=el('div','gmonths gfdays'), sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); };
+  var dayW={}, dd0=new Date(y,0,1); while(dd0.getFullYear()===y){ var ds0=iso(dd0); dayW[ds0]=focusAt(ds0).map(function(x){ return {k:x.f.eff,w:x.w}; }); dd0.setDate(dd0.getDate()+1); }
+  var sig=function(ds){ return (dayW[ds]||[]).map(function(x){ return x.k+':'+x.w; }).join('|'); };
+  MNL.forEach(function(mn,m){ var row=el('div','gmr'); row.appendChild(el('span','gml',mn.slice(0,3))); var line=el('div','gml2'), dim=new Date(y,m+1,0).getDate(), d=1;
+    while(d<=dim){ var ds=y+'-'+pad(m+1)+'-'+pad(d), sg=sig(ds), e=d; while(e<dim&&sig(y+'-'+pad(m+1)+'-'+pad(e+1))===sg)e++; var n=e-d+1, W=dayW[ds]||[];
+      if(!W.length){ var z=el('span','gsr none'); z.style.flexGrow=n; line.appendChild(z); }
+      else { var tw=W.reduce(function(a,x){ return a+x.w; },0); W.forEach(function(x){ var seg=el('span','gsr'); seg.style.flexGrow=n*x.w/tw; seg.style.backgroundImage=placeBar(keys[x.k]);
+        seg.dataset.air=x.k+(W.length>1?' (shared)':'')+' \u00b7 '+n+(n===1?' day':' days')+' \u00b7 '+sd(ds)+(n>1?' \u2013 '+sd(y+'-'+pad(m+1)+'-'+pad(e)):''); line.appendChild(seg); }); }
+      d=e+1; }
+    if(dim<31){ var gap=el('span','gsr gap'); gap.style.flexGrow=31-dim; line.appendChild(gap); }
+    row.appendChild(line); st.appendChild(row); });
+  var stl=el('div','l','Your focus throughout the year'); stl.style.marginTop='14px'; f.appendChild(stl); f.appendChild(st); return f; }
 var GY=null;   /* the year the summary shows; ‹ › and the arrow keys step it */
 function openGlance(y){ GY=y||Y; setHdr();
   closeSettings(); dropEmpty(); pickedId=null; panelMode='glance'; $('panel').dataset.mode='glance'; $('panel').scrollTop=0;
@@ -697,7 +707,7 @@ function openGlance(y){ GY=y||Y; setHdr();
   var hd=el('div','ph'); var gp=el('button','gstep'), gn=el('button','gstep'); gp.innerHTML=chev('l'); gn.innerHTML=chev('r'); gp.title='Previous year (\u2190)'; gn.title='Next year (\u2192)'; gp.setAttribute('aria-label','Previous year'); gn.setAttribute('aria-label','Next year'); gp.onclick=function(){ openGlance(GY-1); }; gn.onclick=function(){ openGlance(GY+1); };
   var gt=el('div','gtitle'); gt.appendChild(gp); gt.appendChild(el('h2','',GY+' at a glance')); gt.appendChild(gn); hd.appendChild(gt); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePanel; hd.appendChild(x); p.appendChild(hd);
   /* Focus (Nick, Nov 30): where your attention went this year, by effort, weighted by shares; and month by month */
-  var fsec=PF.advanced?focusGlance(GY):null; if(fsec&&hlMode()==='focus')p.appendChild(fsec);
+  var fsec=PF.advanced?focusGlance(GY):null; if(fsec)p.appendChild(fsec);   /* Focus always first, then Where you were (Nick, Dec 16) */
   var days=whereDays(GY), n=days.length, tally={}, unknown=0;
   days.forEach(function(d){ if(d.place) tally[d.place]=(tally[d.place]||0)+1; else unknown++; });
   var w=el('div','fld'), wl=el('div','l','Where you were '), HELP='These are calculated from the location category, and if you use the travel category (i.e., showing your flights to and from different locations), that will also inform the analysis of where you were.';
@@ -708,7 +718,7 @@ function openGlance(y){ GY=y||Y; setHdr();
   rows.forEach(function(k){ var c=k?tally[k]:unknown, r=el('div','gbar'+(k?'':' unknown'));
     var gnm=el('span','gname',k||'Not known'); if(k)airAttr(gnm,k); r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; t.appendChild(f); r.appendChild(t);
     r.appendChild(el('span','gnum num',c+' d · '+Math.round(c/n*100)+'%')); w.appendChild(r); });
-  p.appendChild(w); if(fsec&&!fsec.parentNode)p.appendChild(fsec);
+  p.appendChild(w);
   /* stretches (Nick, Nov 30): the whole year as one thin colored strip, a run per stretch; hover names it */
   var st=el('div','fld'); st.appendChild(el('div','l','Where you were throughout the year')); var strip=el('div','gstrip'), pk=placeKeys(), sd=function(k){ return nice(k).replace(/^\w+, /,'').replace(/, \d{4}$/,''); };
   /* twelve thin rows, one per month, day by day (Nick, Nov 30); a stretch running over a month's end carries on in the next row and hovers with its whole length */
@@ -743,17 +753,18 @@ function openGlance(y){ GY=y||Y; setHdr();
 var pickNote=null, panelMode=null;
 function markGrid(c,onPick,noteKey){
   var pk=el('div','mpick');pk.setAttribute('role','group');pk.setAttribute('aria-label','Choose a mark for '+c.name);
-  var r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp'), r4=el('div','mrowp'), r5=el('div','mrowp'), r6=el('div','mrowp'), r7=el('div','mrowp'), r8=el('div','mrowp'), r9=el('div','mrowp');
+  var ra=el('div','mrowp'), r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp'), r4=el('div','mrowp'), r5=el('div','mrowp'), r6=el('div','mrowp'), r7=el('div','mrowp'), r8=el('div','mrowp'), r9=el('div','mrowp');
   function opt(m,row,lock){var o=el('button',(m===c.mark?'on':'')+(lock?' locked':''));o.appendChild(mk(m));o.setAttribute('aria-label',markName(m)+(lock?' (book bonus, locked)':''));o.title=markName(m)+(lock?' · book bonus':'');
     o.onclick=function(){ if(lock){ pickNote=noteKey; onPick(null); return; } c.mark=m;pickNote=null;save();renderCats();renderYear();onPick(m);};row.appendChild(o);}
   MARKS.forEach(function(m){opt(m,r1,false)});
+  ALTS.forEach(function(m){opt(m,ra,false)});
   BONUS.forEach(function(m,i){opt(m,i<6?r2:r3,!S.unlocked)});
   HARDCOVER.forEach(function(m,i){opt(m,i<6?r4:r5,!S.unlocked)});
   READER.forEach(function(m,i){opt(m,i<6?r6:r7,!S.unlocked)});
   RADIALS.forEach(function(m){opt(m,r8,!S.unlocked)});
   REDS.forEach(function(m){opt(m,r9,!S.unlocked)});
   function tag(s){ var x=el('div','tag',s); x.style.margin='4px 0 0'; return x; }
-  pk.appendChild(r1);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
+  pk.appendChild(r1);pk.appendChild(tag('Alt'));pk.appendChild(ra);pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
   pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);pk.appendChild(tag('Word of Mouth'));pk.appendChild(r6);pk.appendChild(r7);pk.appendChild(r8);pk.appendChild(r9);
   if(pickNote===noteKey&&!S.unlocked){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
@@ -905,6 +916,59 @@ function itemPop(n,x,y,fresh,ar){
   nn.onclick=function(){ n.category=''; save(); renderYear(); cp.querySelectorAll('.chip[data-cat]').forEach(function(x){ x.classList.remove('on'); }); nn.classList.add('on'); if(p.__kinds)p.__kinds(); }; cp.appendChild(nn);
   cp.querySelectorAll('.chip[data-cat]').forEach(function(x){ x.addEventListener('click',function(){ nn.classList.toggle('on',!n.category); }); });
   p.appendChild(cp);
+  /* Ring (Dec 10, special calendars): a one-day event's gradient ring, on or off */
+  if(typeof SP!=='undefined'&&SP&&n.start&&(!n.end||n.end===n.start)){ var rl=el('label','chk exactrow'), rc=el('input'); rc.type='checkbox'; rc.checked=ringOn(n);
+    rc.onchange=function(){ n.ring=rc.checked; var h=holCat(), dflt=!(h&&n.category===h.id); if(n.ring===dflt)delete n.ring; save(); renderYear(); };
+    rl.appendChild(rc); rl.appendChild(document.createTextNode('Ring around the mark')); p.appendChild(rl); }
+  /* Smart wrap (Dec 10, special calendars): a one-day title on 2 or 3 balanced lines */
+  if(typeof SP!=='undefined'&&SP&&n.start&&(!n.end||n.end===n.start)){ var wl=el('label','chk exactrow'), wc=el('input'); wc.type='checkbox'; wc.checked=!!n.wrap;
+    wc.onchange=function(){ if(wc.checked)n.wrap=true; else delete n.wrap; save(); renderYear(); };
+    wl.appendChild(wc); wl.appendChild(document.createTextNode('Smart wrap title text')); p.appendChild(wl); }
+  /* LIVE tag (Dec 10, option B from the canvas): a small red dot and LIVE after the title */
+  if(typeof SP!=='undefined'&&SP&&n.start){ var ll=el('label','chk exactrow'), lc2=el('input'); lc2.type='checkbox'; lc2.checked=!!n.liveTag;
+    lc2.onchange=function(){ if(lc2.checked)n.liveTag=true; else delete n.liveTag; save(); renderYear(); };
+    ll.appendChild(lc2); ll.appendChild(document.createTextNode('LIVE tag')); p.appendChild(ll);
+    /* LAUNCH tag (Dec 10): the same, in purple with a rocket */
+    var la=el('label','chk exactrow'), lc3=el('input'); lc3.type='checkbox'; lc3.checked=!!n.launchTag;
+    lc3.onchange=function(){ if(lc3.checked)n.launchTag=true; else delete n.launchTag; save(); renderYear(); };
+    la.appendChild(lc3); la.appendChild(document.createTextNode('LAUNCH tag')); p.appendChild(la); }
+  /* Tags (Dec 10, special calendars): every tag in use is a chip to click on or off, like Mark as below (Nick: "just click one");
+     a dashed + adds a new one. An event can carry several, across categories; the header's view pills show events by tag */
+  if(typeof SP!=='undefined'&&SP){ var tr=el('div','kindrow tagrow2'); tr.appendChild(el('span','l','Tags'));
+    var drawTags=function(){ [].slice.call(tr.querySelectorAll('.chip,input')).forEach(function(x){ x.remove(); });
+      var AL=S.tagAlias||{}, all={}; (SP.views||[]).forEach(function(v){ (v.tags||[]).forEach(function(t){ all[AL[t]||t]=1; }); }); S.notes.forEach(function(x){ (x.tags||[]).forEach(function(t){ all[t]=1; }); });
+      Object.keys(all).forEach(function(t){ var on=(n.tags||[]).indexOf(t)>=0, b=el('button','chip kind tagchip2'+(on?' on':''),t); b.type='button'; b.setAttribute('aria-pressed',on);
+        b.onclick=function(e){ e.stopPropagation(); n.tags=n.tags||[]; var k=n.tags.indexOf(t); if(k>=0)n.tags.splice(k,1); else n.tags.push(t); if(!n.tags.length)delete n.tags; save(); renderYear(); drawTags(); };
+        /* right-click renames the tag everywhere (Nick, Dec 10); a view pill that looked for the old name follows it */
+        b.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); var ri=el('input'); ri.type='text'; ri.className='tagnew'; ri.value=t; ri.style.width=Math.max(110,b.offsetWidth)+'px'; b.replaceWith(ri); ri.focus(); ri.select();
+          var fin=false, done=function(keep){ if(fin)return; fin=true; var v=ri.value.trim(); if(keep&&v&&v!==t){
+              S.notes.forEach(function(x){ if(!x.tags)return; var k=x.tags.indexOf(t); if(k<0)return; if(x.tags.indexOf(v)>=0)x.tags.splice(k,1); else x.tags[k]=v; });
+              var al=S.tagAlias=S.tagAlias||{}; Object.keys(al).forEach(function(o){ if(al[o]===t)al[o]=v; }); (SP.views||[]).forEach(function(vw){ (vw.tags||[]).forEach(function(o){ if(o===t)al[o]=v; }); }); if(al[v]===v)delete al[v];
+              save(); renderYear(); } drawTags(); };
+          ri.onkeydown=function(ev){ ev.stopPropagation(); if(ev.key==='Enter'){ ev.preventDefault(); done(true); } else if(ev.key==='Escape'){ ev.preventDefault(); done(false); } }; ri.onblur=function(){ done(true); }; };
+        b.title='Click to tag this event; right-click to rename'; tr.appendChild(b); });
+      var ad=el('button','chip kind addtag','+'); ad.type='button'; ad.title='Add a tag'; ad.setAttribute('aria-label','Add a tag');
+      ad.onclick=function(e){ e.stopPropagation(); var ti=el('input'); ti.type='text'; ti.className='tagnew'; ti.placeholder='New tag'; ad.replaceWith(ti); ti.focus();
+        var fin=false, done=function(keep){ if(fin)return; fin=true; var v=ti.value.trim(); if(keep&&v){ n.tags=n.tags||[]; if(n.tags.indexOf(v)<0)n.tags.push(v); save(); renderYear(); } drawTags(); };
+        ti.onkeydown=function(ev){ ev.stopPropagation(); if(ev.key==='Enter'){ ev.preventDefault(); done(true); } else if(ev.key==='Escape'){ ev.preventDefault(); done(false); } };
+        ti.onblur=function(){ done(true); }; };
+      tr.appendChild(ad); };
+    drawTags(); p.appendChild(tr); }
+  /* Approximate (Dec 10, special calendars): the asterisk is on unless the date is locked in */
+  if(typeof SP!=='undefined'&&SP&&n.start){ var xl=el('label','chk exactrow'), xc=el('input'); xc.type='checkbox'; xc.checked=!!n.exact;
+    xc.onchange=function(){ if(xc.checked)n.exact=true; else delete n.exact; save(); renderYear(); };
+    xl.appendChild(xc); xl.appendChild(document.createTextNode('Date is locked in (no asterisk)')); p.appendChild(xl); }
+  /* Video (Dec 10, special calendars): a monthly theme can carry a video link for its pop-up */
+  if(typeof SP!=='undefined'&&SP&&!n.start&&n.month){ var vr=el('label','vidrow'); vr.appendChild(el('span','l','Video link')); var vi=el('input'); vi.type='url'; vi.placeholder='YouTube, Vimeo or a video file'; vi.value=n.video||'';
+    vi.onchange=function(){ var v=vi.value.trim(); if(v)n.video=v; else delete n.video; save(); }; vr.appendChild(vi); p.appendChild(vr); }
+  /* Band (Dec 10, special calendars): a span's band can wear one of Maya's three gradients, apart from its category's mark */
+  if(typeof SP!=='undefined'&&SP&&(n.start||n.month)){ var br=el('div','bandrow'); br.appendChild(el('span','l','Band'));
+    [['','Category'],['v','Violet to sky'],['m','Magenta to yellow'],['g','Green to sky']].forEach(function(o){ var b=el('button','chip bandc'+((n.band||'')===o[0]?' on':'')); b.setAttribute('aria-pressed',(n.band||'')===o[0]);
+      if(o[0]){ var sw=el('i','bsw'); sw.style.background=gcss(o[0],'90deg'); b.appendChild(sw); }
+      b.appendChild(document.createTextNode(o[1])); b.title=o[0]?'The band (or ring) in '+o[1].toLowerCase()+'; the mark keeps its category':'Follows the category';
+      b.onclick=function(e){ e.stopPropagation(); if(o[0])n.band=o[0]; else delete n.band; save(); renderYear(); br.querySelectorAll('.bandc').forEach(function(x){ var on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); };
+      br.appendChild(b); });
+    p.appendChild(br); }
   /* the effort: optional, any name; it's written as a link whether or not the note exists */
   var er=el('div','effrow'); er.appendChild(el('span','l','Effort'));
   var ebox=el('div','effbox'), ein=el('input'); ein.placeholder=(n.effort&&n.effort.length)?'add another…':'none · type a name'; ein.setAttribute('aria-label','Effort');
@@ -999,7 +1063,7 @@ function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c
   l.appendChild(c); l.appendChild(document.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
   box.appendChild(l); }; }
-var TABS=[['cal','Display'],['export','Export'],['data','Import & data']];   /* Theme is the orb now (Dec 8) */
+var TABS=[['cal','Display'],['export','Export'],['data','Import']];   /* Theme is the orb now (Dec 8) */
 /* in Obsidian there is nothing to export: the same tab sets the properties new notes get */
 function tabName(t){ return t[0]==='export'&&!PF.canExport?'Note properties':t[1]; }
 /* Settings → Export: the format of the notes */
@@ -1133,16 +1197,16 @@ function openSettings(tab){
       eh.innerHTML=chev(S.set.expOpen?'d':'r')+'<span>Experimental</span>'; eh.onclick=function(){ S.set.expOpen=!S.set.expOpen; save(); openSettings('cal'); }; ex.appendChild(eh);
       if(S.set.expOpen)[['lifeOn','Life Trends']].forEach(CHK(ex)); adv.appendChild(ex); }
     p.appendChild(adv); }
-
+  /* Your data lives in Display now, not under Import (Nick, Dec 16) */
+  var fd=el('div','fld');fd.appendChild(el('div','l','Your data'));
+  fd.appendChild(el('div','small','Everything stays in this browser until you export it. Clearing your browser data clears your calendar, so export now and then.'));
+  var clr=el('button','danger','Clear the calendar');clr.style.alignSelf='flex-start';clr.style.marginTop='6px';
+  clr.onclick=function(){ if(clr.dataset.sure){ S.notes=[];S.years={};save();renderYear();toast('Calendar cleared');openSettings('cal'); } else { clr.dataset.sure=1; clr.textContent='Clear everything? This can’t be undone'; } };
+  fd.appendChild(clr);p.appendChild(fd);
   }
   else if(setTab==='export'){ exportTab(p); }
   else {
   dataTab(p);
-  var fd=el('div','fld');fd.appendChild(el('div','l','Your data'));
-  fd.appendChild(el('div','small','Everything stays in this browser until you export it. Clearing your browser data clears your calendar, so export now and then.'));
-  var clr=el('button','danger','Clear the calendar');clr.style.alignSelf='flex-start';clr.style.marginTop='6px';
-  clr.onclick=function(){ if(clr.dataset.sure){ S.notes=[];S.years={};save();renderYear();toast('Calendar cleared');openSettings(); } else { clr.dataset.sure=1; clr.textContent='Clear everything? This can’t be undone'; } };
-  fd.appendChild(clr);p.appendChild(fd);
 
   }
   d.classList.add('open'); $('settingsBtn').setAttribute('aria-expanded','true'); $('settingsBtn').classList.add('on'); setbarSync();
@@ -1198,6 +1262,8 @@ function mobSync(){ var m=isMob(), ho=hdrOpen(); PF.root.classList.toggle('mob',
   /* folded categories leave no row behind (Nick, Dec 7: folding is for seeing more months): a small "Categories" opener waits in the header */
   var co=$('catsOpener'); if(co){ var cop=catsOpen(); co.hidden=cop; }
   var hc=$('hdrCaret'); if(hc){ hc.hidden=false; hc.innerHTML=chev(ho?'u':'d'); hc.setAttribute('aria-expanded',ho); hc.setAttribute('aria-label',ho?'Hide the menu':'Show the menu'); hc.title=hc.getAttribute('aria-label'); } }
+/* hooks for code outside initUI, such as a special calendar (Dec 10): away entries like AWAY's, and Esc closers that return true when they took it */
+var HOOKS={away:[],esc:[]};
 function initUI(){ ensureHolidays(); histBase(); if(S.set.ghost===false)delete S.set.ghost;   /* its checkbox went with the Categories tab: Mute shows traces, Turn off doesn't (Dec 7) */
   (function(){ var hd=PF.root.querySelector('header'), hc=el('button','icon'); hc.id='hdrCaret'; hd.insertBefore(hc,hd.querySelector('.yr').nextSibling); var co=el('button','catsopener'); co.id='catsOpener'; co.innerHTML='Categories '+chev('d'); co.title='Show the categories'; co.setAttribute('aria-label','Show the categories'); co.onclick=catsToggle; hd.insertBefore(co,hc); hc.onclick=function(){ if(isMob())S.set.hdrOpen=!S.set.hdrOpen; else S.set.hdrShut=!S.set.hdrShut; save(); mobSync(); setHdr(); };
     mobSync(); if(window.matchMedia){ var mq=matchMedia('(max-width: 720px)'), on=function(){ mobSync(); renderCats(); }; if(mq.addEventListener)mq.addEventListener('change',on); else if(mq.addListener)mq.addListener(on); } })();
@@ -1327,19 +1393,19 @@ ON($('year'),'pointerleave',function(){hovDate=null;bands(null,null,'hov');});
 // hovering an item highlights every piece of it (a span cut by a month edge too)
 ON($('year'),'pointerover',function(e){ if(drag&&drag.moved)return; var cm=e.target.closest('.cellmark .mk'); if(cm){hoverItem(cm.dataset.id);return;} var it=e.target.closest('.seg,.sch'); hoverItem(it&&!it.classList.contains('ghost')?it.dataset.id:null); });
 ON($('year'),'pointerleave',function(){hoverItem(null);});
-ON($('year'),'dblclick',function(e){ var it=e.target.closest('.seg:not(.ghost),.sch:not(.ghost),.cellmark .mk'); if(!it)return; var n=find(it.dataset.id); if(!n)return; if(cpEl){cpEl.remove();cpEl=null;} if(popEl){popEl.remove();popEl=null;} openNote(n.id); });
+ON($('year'),'dblclick',function(e){ var it=e.target.closest('.seg:not(.ghost),.sch:not(.ghost),.cellmark .mk'); if(!it)return; var n=findOrMake(it.dataset.id); if(!n)return; if(cpEl){cpEl.remove();cpEl=null;} if(popEl){popEl.remove();popEl=null;} openNote(n.id); });
 ON($('year'),'pointerdown',function(ev){
   if(ev.button!==0)return;
   var t=ev.target;
   if(t.closest('.some.mini')&&!t.closest('.sch')){ ev.preventDefault(); S.set.someMin=false; save(); renderYear(); return; }
   var add=t.closest('.some .add'); if(add){ ev.preventDefault(); newNote({month:add.dataset.month}); return; }
   var rh=t.closest('.rh');
-  if(rh&&!ev.altKey){ ev.preventDefault(); var sgr=rh.closest('.seg'), nr=find(sgr.dataset.id); if(!nr)return;
+  if(rh&&!ev.altKey){ ev.preventDefault(); var sgr=rh.closest('.seg'), nr=findOrMake(sgr.dataset.id); if(!nr)return;
     drag={kind:'resize',lane0:(parseInt(sgr.style.gridRow,10)||2)-2,side:rh.classList.contains('rl')?'l':'r',id:nr.id,x:ev.clientX,y:ev.clientY,moved:false,el:sgr}; return; }
   var cmk=t.closest('.cellmark .mk')||t.closest('.cellmark');
   if(cmk){ var segFor=PF.root.querySelector('.seg[data-id="'+cmk.dataset.id+'"]'); if(segFor)t=segFor; }
   var sg=t.closest('.seg,.sch');
-  if(sg){ ev.preventDefault(); var n=find(sg.dataset.id); if(!n)return;
+  if(sg){ ev.preventDefault(); var n=findOrMake(sg.dataset.id); if(!n)return;
     if(ev.altKey){ var cp=JSON.parse(JSON.stringify(n)); cp.id=uid(); S.notes.push(cp); var dupOf=n.id; n=cp; }
     drag={kind:sg.classList.contains('sch')?'some':'move',lane0:(parseInt(sg.style.gridRow,10)||2)-2,id:n.id,dup:!!dupOf,x:ev.clientX,y:ev.clientY,from:dateAt(ev.clientX,ev.clientY),moved:false,el:sg,rep:sg.dataset.rep||null};
     return; }
@@ -1361,7 +1427,7 @@ ON(window,'pointermove',function(ev){
   if(drag.kind==='new'){ if(d){drag.b=d;paintRange(drag.a,drag.b);} return; }
   var n=find(drag.id); if(!n)return;
   if(!drag.orig){ drag.orig={start:n.start,end:n.end,month:n.month}; PF.root.classList.add(drag.kind==='resize'?'resizing':'moving');
-    drag.lanes={}; PF.root.querySelectorAll('.mrow').forEach(function(r){ drag.lanes[r.dataset.k]=(r.style.gridTemplateRows.match(/repeat\((\d+)/)||[0,1])[1]*1; }); }
+    drag.lanes={}; PF.root.querySelectorAll('.mrow').forEach(function(r){ drag.lanes[r.dataset.k]=(+r.dataset.lanes)||1; }); }
   var mo=drag.kind!=='resize'&&!d?someAt(ev.clientX,ev.clientY):null;
   var key=d||(mo?'S'+mo:'none'); if(key===drag.last)return; drag.last=key;
   var o=drag.orig;
@@ -1398,6 +1464,7 @@ ON(window,'pointerup',function(ev){
   var dmo=D.kind!=='resize'&&D.moved&&!dateAt(ev.clientX,ev.clientY)?someAt(ev.clientX,ev.clientY):null; markDrop(null);
   if(D.dup&&(!D.moved||(!dateAt(ev.clientX,ev.clientY)&&!dmo))){ S.notes=S.notes.filter(function(x){return x.id!==n.id}); renderYear(); return; }
   if(!D.moved&&$('panel').classList.contains('open')&&panelMode==='note'){ if(pickedId===n.id)closePanel(); else openNote(n.id); return; }
+  if(!D.moved&&!n.start&&typeof themePop==='function'){ themePop(n,D.el&&D.el.isConnected?D.el:PF.root.querySelector('.sch[data-id="'+n.id+'"]')); return; }   /* special calendars: a click on a monthly theme opens what to expect (Dec 10) */
   if(!D.moved){ var r0=(D.el&&D.el.isConnected?D.el:PF.root.querySelector('.seg[data-id="'+n.id+'"],.sch[data-id="'+n.id+'"]')); var rb=r0?r0.getBoundingClientRect():{left:ev.clientX,bottom:ev.clientY}; itemPop(n,Math.max(rb.left,ev.clientX-60),rb.bottom+8,false,r0?rb:null); return; }
   var d=dateAt(ev.clientX,ev.clientY);
   if(dmo&&D.orig){ delete n.start; delete n.end; n.month=dmo; if(D.dup)toast('Duplicated '+(n.title||'Untitled')); else if(D.kind==='move')toast((n.title||'Untitled')+' moved to Sometime in '+MNL[+dmo.slice(5)-1]); save(); renderYear(); if(pickedId===n.id)openNote(n.id); return; }
@@ -1426,7 +1493,7 @@ ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key
 ON(window,'keydown',function(e){ if(panelMode!=='glance'||!$('panel').classList.contains('open')||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.metaKey||e.ctrlKey||e.altKey)return; var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return; e.preventDefault(); openGlance(GY+(e.key==='ArrowLeft'?-1:1)); });
 ON(document,'contextmenu',function(e){
   var it=e.target.closest('#year .seg:not(.ghost),#year .sch:not(.ghost),.cellmark .mk');
-  if(it){ var ni=find(it.dataset.id); if(ni){ e.preventDefault(); itemPop(ni,e.clientX,e.clientY,false,it.getBoundingClientRect()); return; } }
+  if(it){ var ni=findOrMake(it.dataset.id); if(ni){ e.preventDefault(); itemPop(ni,e.clientX,e.clientY,false,it.getBoundingClientRect()); return; } }
   if(focusMode()&&e.target.closest('#year .mrow')&&!e.target.closest('.mname,.some')){ var fd=dateAt(e.clientX,e.clientY); if(fd){ e.preventDefault(); focusDayMenu(fd,e.clientX,e.clientY); return; } }
   var t=e.target.closest('[data-cat]'); if(!t)return;
   var c=cat(t.dataset.cat); if(!c)return;
@@ -1452,12 +1519,12 @@ var AWAY=[
   [function(){ var eo=S.set.effOpen||{}; return Object.keys(eo).some(function(k){ return eo[k]; }); }, '.effpop,.effcaret', function(){ S.set.effOpen={}; save(); afterClick(renderCats); }],   /* it used to redraw the bar on pointerdown, so the chip you clicked vanished before its click */
   [function(){ return $('setdd').classList.contains('open')&&!cpEl; }, '#setdd,.setbar,.pop,.veil', function(){ closeSettings(); }]
 ];
-ON(document,'pointerdown',function(e){ var t=e.target; if(!t||!t.closest)return; AWAY.forEach(function(a){ var o=a[0](); if(o&&!t.closest(a[1]))a[2](o); }); },true);
+ON(document,'pointerdown',function(e){ var t=e.target; if(!t||!t.closest)return; AWAY.concat(HOOKS.away).forEach(function(a){ var o=a[0](); if(o&&!t.closest(a[1]))a[2](o); }); },true);
 /* Escape belongs to the calendar while you're in it (Nov 30): it closes what's open and goes no further,
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
 
-function escKey(){ if(repClose){ repClose(); return; } if(drag&&drag.f){ drag.f.from=drag.fo.from; drag.f.to=drag.fo.to; drag=null; PF.root.classList.remove('moving'); PF.root.classList.remove('resizing'); renderYear(); return; } if(effSugClose){ effSugClose(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(thpop){ closeThemes(); $('thOrb').focus(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
+function escKey(){ for(var ei=0;ei<HOOKS.esc.length;ei++)if(HOOKS.esc[ei]())return; if(repClose){ repClose(); return; } if(drag&&drag.f){ drag.f.from=drag.fo.from; drag.f.to=drag.fo.to; drag=null; PF.root.classList.remove('moving'); PF.root.classList.remove('resizing'); renderYear(); return; } if(effSugClose){ effSugClose(); return; } var ppk=PF.root.querySelector('.ppick'); if(ppk){ ppk.remove(); return; } if(prv){ closePrint(); return; } if(ypick){ closeYearPick(); return; } if(thpop){ closeThemes(); $('thOrb').focus(); return; } var setOpen=$('setdd').classList.contains('open')&&!cpEl&&!popEl&&!(drag&&drag.orig);
   (function(){ if(drag&&drag.orig){ if(drag.dup){ var did=drag.id; S.notes=S.notes.filter(function(x){return x.id!==did}); } else revertDrag(drag); drag=null; PF.root.classList.remove('moving');PF.root.classList.remove('resizing'); paintRange(null,null); renderYear(); return; } if(cpEl){closeCat();return;} if(popEl){closePop();return;} if($('veil').classList.contains('open'))closeExport(); else closePanel(); })();
   if(setOpen)closeSettings(); }
 ON(window,'keydown',function(e){ if(e.key!=='Escape'||e.defaultPrevented)return;

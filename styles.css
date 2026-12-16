@@ -676,6 +676,28 @@
 .lytlc:not(#lytlc-x) .thpop .throw.on i{outline:2px solid var(--accent);outline-offset:2px}
 .lytlc:not(#lytlc-x) .reprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
 .lytlc:not(#lytlc-x) .reprow select,.lytlc:not(#lytlc-x) .reprow input{font:inherit;font-size:13px;padding:4px 6px;width:auto;flex:0 1 auto}
+.lytlc:not(#lytlc-x) .exviews{display:flex;gap:6px;align-items:center;margin-left:10px}
+.lytlc:not(#lytlc-x) .exview{height:24px;padding:0 9px;border-radius:6px;border:0;background:var(--exbg);color:var(--exfg);font:inherit;font-size:13px;font-weight:700;line-height:24px;white-space:nowrap;cursor:pointer}
+.lytlc:not(#lytlc-x) .exview.on{background:var(--exon);color:#fff}
+.lytlc:not(#lytlc-x) .exview:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:900px){.lytlc:not(#lytlc-x) .exviews{display:none}
+}.lytlc:not(#lytlc-x) .bookcard{position:fixed;z-index:60;width:min(340px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px;background:var(--bg,#fff);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.lytlc:not(#lytlc-x) .bookcard h2{margin:0;font-size:16px}
+.lytlc:not(#lytlc-x) .bookcard .hint{margin:0;font-size:13px;color:var(--muted)}
+.lytlc:not(#lytlc-x) .bookcard .bx{position:absolute;right:8px;top:6px;border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px;border-radius:8px}
+.lytlc:not(#lytlc-x) .bookcard .brow{display:flex;align-items:center;gap:10px;border:0;background:none;border-radius:8px;padding:9px 8px;text-align:left;margin:0 -8px;width:calc(100% + 16px);font:inherit;color:inherit;cursor:pointer}
+.lytlc:not(#lytlc-x) .bookcard .brow:hover,.lytlc:not(#lytlc-x) .bookcard .stores a:hover,.lytlc:not(#lytlc-x) .bookcard .back:hover{background:var(--band)}
+.lytlc:not(#lytlc-x) .bookcard .brow .bt{flex:1;min-width:0}
+.lytlc:not(#lytlc-x) .bookcard .brow .bn{display:block;font-weight:700}
+.lytlc:not(#lytlc-x) .bookcard .brow .bs{display:block;font-size:12px;color:var(--muted)}
+.lytlc:not(#lytlc-x) .bookcard .back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:4px 6px 4px 2px;margin-left:-4px;font:inherit;font-size:12px;font-weight:600;color:var(--muted);border-radius:8px;align-self:flex-start;cursor:pointer}
+.lytlc:not(#lytlc-x) .bookcard .stores{display:flex;flex-direction:column;gap:2px}
+.lytlc:not(#lytlc-x) .bookcard .stores a span{display:inline-flex;color:var(--muted)}
+.lytlc:not(#lytlc-x) .exframe{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:#fff;z-index:40}
+.lytlc:not(#lytlc-x).exblur #year .seg .lab,.lytlc:not(#lytlc-x).exblur #year .seg .olab,.lytlc:not(#lytlc-x).exblur #year .sch span:last-child,.lytlc:not(#lytlc-x).exblur #year .seg .livetag{filter:blur(4px);user-select:none}
+.lytlc:not(#lytlc-x).exblur #year .seg,.lytlc:not(#lytlc-x).exblur #year .sch{cursor:pointer}
+.lytlc:not(#lytlc-x).exblur #year .seg.shared .lab,.lytlc:not(#lytlc-x).exblur #year .seg.shared .olab,.lytlc:not(#lytlc-x).exblur #year .sch.shared span:last-child,.lytlc:not(#lytlc-x).exblur #year .seg.shared .livetag{filter:none;user-select:auto}
+.lytlc:not(#lytlc-x) #panel .gfocus{padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid rgba(127,127,127,.28)}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
