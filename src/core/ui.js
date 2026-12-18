@@ -87,20 +87,37 @@ function sliceLines(root){ var hex=function(h){ h=h.replace('#',''); if(h.length
     var at=function(t){ for(var i=1;i<st.length;i++)if(t<=st[i][1]||i===st.length-1){ var a=st[i-1],b=st[i],k=b[1]>a[1]?Math.min(1,Math.max(0,(t-a[1])/(b[1]-a[1]))):0; return 'rgb('+a[0].map(function(v,j){ return Math.round(v+(b[0][j]-v)*k); }).join(',')+')'; } };
     [].forEach.call(sg.querySelectorAll('.bar i'),function(ln){ var N=24, w=''; ln.style.setProperty('background','none','important'); ln.style.display='flex';
       for(var k=0;k<N;k++)w+='<b style="flex:1 1 0;height:100%;background:'+at((k+.5)/N)+'"></b>'; ln.innerHTML=w; }); }); }
-/* The same viewers draw a small gradient mark as its first color too (Nick, Dec 18: blue dots came out purple), so on paper an event's mark,
-   and its ring, take the color at the middle of their gradient: what the eye sees on screen at that size. */
-function solidMarks(root){ var defs=document.getElementById('lc-mkdefs'); if(!defs)return; var memo={};
-  var mid=function(stops){ var a=stops; if(!a.length)return null; var t=.5, i=1; while(i<a.length-1&&a[i][1]<t)i++; var A=a[i-1]||a[0], B=a[i]||A, k=B[1]>A[1]?(t-A[1])/(B[1]-A[1]):0; k=Math.max(0,Math.min(1,k));
-    var h=function(c){ c=c.replace('#',''); if(c.length===3)c=c.replace(/./g,'$&$&'); return [0,2,4].map(function(j){ return parseInt(c.substr(j,2),16); }); }, x=h(A[0]), y=h(B[0]);
-    return 'rgb('+x.map(function(v,j){ return Math.round(v+(y[j]-v)*k); }).join(',')+')'; };
-  var byId=function(id){ if(id in memo)return memo[id]; var g=defs.querySelector('[id="'+id+'"]'); memo[id]=g?mid([].map.call(g.querySelectorAll('stop'),function(st){ return [st.getAttribute('stop-color')||'#000',+(st.getAttribute('offset')||0)]; })):null; return memo[id]; };
-  [].forEach.call(root.querySelectorAll('.seg [fill^="url(#"], .sch [fill^="url(#"], .cellmark [fill^="url(#"]'),function(e){ var m=/url\(#([^)]+)\)/.exec(e.getAttribute('fill')), c=m&&byId(m[1]); if(c)e.setAttribute('fill',c); });
-  [].forEach.call(root.querySelectorAll('.seg[style*="--ring"]'),function(sg){ var g=sg.style.getPropertyValue('--ring')||'', st=[], re=/#([0-9a-f]{3,6})\b(?:\s+([\d.]+)%)?/gi, m; while((m=re.exec(g)))st.push(['#'+m[1],m[2]!=null?+m[2]/100:null]); if(st.length<2)return; st.forEach(function(x,i){ if(x[1]==null)x[1]=i/(st.length-1); }); var c=mid(st); if(c)sg.style.setProperty('--ring','linear-gradient('+c+','+c+')'); }); }
+/* The same viewers draw a small gradient mark as its first color too (Nick, Dec 18: blue dots came out purple). So on paper each event's mark,
+   and its ring, keep their gradient built from thin solid bands cut to the mark's shape: no gradient left for a viewer to misdraw. */
+var BANDS=10;
+function bandColor(st,t){ var h=function(c){ c=c.replace('#',''); if(c.length===3)c=c.replace(/./g,'$&$&'); return [0,2,4].map(function(j){ return parseInt(c.substr(j,2),16); }); };
+  t=Math.max(0,Math.min(1,t)); var i=1; while(i<st.length-1&&st[i][1]<t)i++; var A=st[i-1]||st[0], B=st[i]||A, k=B[1]>A[1]?Math.max(0,Math.min(1,(t-A[1])/(B[1]-A[1]))):0, x=h(A[0]), y=h(B[0]);
+  return 'rgb('+x.map(function(v,j){ return Math.round(v+(y[j]-v)*k); }).join(',')+')'; }
+/* bands along the axis p1→p2 (in a 100×100 box), padded past both ends with the end colors */
+function bandRects(st,x1,y1,x2,y2,NS){ var dx=x2-x1, dy=y2-y1, L=Math.sqrt(dx*dx+dy*dy)||1, a=Math.atan2(dy,dx)*180/Math.PI, out='<g transform="translate('+x1+' '+y1+') rotate('+a+')">';
+  out+='<rect x="-400" y="-400" width="400" height="800" fill="'+bandColor(st,0)+'"/><rect x="'+L+'" y="-400" width="400" height="800" fill="'+bandColor(st,1)+'"/>';
+  for(var k=0;k<BANDS;k++)out+='<rect x="'+(k*L/BANDS-1)+'" y="-400" width="'+(L/BANDS+2)+'" height="800" fill="'+bandColor(st,(k+.5)/BANDS)+'"/>';
+  return out+'</g>'; }
+var bandSeq=0;
+function bandMarks(root){ var defs=document.getElementById('lc-mkdefs'), NS='http://www.w3.org/2000/svg'; if(!defs)return;
+  [].forEach.call(root.querySelectorAll('.seg svg, .sch svg, .cellmark svg'),function(sv){ [].forEach.call(sv.querySelectorAll('[fill^="url(#"]'),function(e){
+    var m=/url\(#([^)]+)\)/.exec(e.getAttribute('fill')), g=m&&defs.querySelector('[id="'+m[1]+'"]'); if(!g)return;
+    var st=[].map.call(g.querySelectorAll('stop'),function(x){ return [x.getAttribute('stop-color')||'#000',+(x.getAttribute('offset')||0)]; }); if(!st.length)return;
+    var num=function(k,d){ var v=g.getAttribute(k); return v==null?d:parseFloat(v)*(/%/.test(v)?1:100); }, x1=num('x1',0), y1=num('y1',0), x2=num('x2',100), y2=num('y2',0);
+    var id='lcb'+(++bandSeq), cp=document.createElementNS(NS,'clipPath'); cp.setAttribute('id',id); cp.appendChild(e.cloneNode(false)); cp.firstChild.removeAttribute('fill'); cp.firstChild.removeAttribute('class');
+    var gg=document.createElementNS(NS,'g'); gg.setAttribute('clip-path','url(#'+id+')'); gg.innerHTML=bandRects(st,x1,y1,x2,y2);
+    var dd=sv.querySelector('defs')||sv.insertBefore(document.createElementNS(NS,'defs'),sv.firstChild); dd.appendChild(cp); e.parentNode.insertBefore(gg,e); e.setAttribute('fill','none'); }); });
+  /* rings (special calendars): the ring's gradient as banded artwork under the white center */
+  [].forEach.call(root.querySelectorAll('.seg[style*="--ring"]'),function(sg){ var g=sg.style.getPropertyValue('--ring')||'', st=[], re=/#([0-9a-f]{3,6})\b(?:\s+([\d.]+)%)?/gi, mm, an=/(-?[\d.]+)deg/.exec(g), A=an?+an[1]:180;
+    while((mm=re.exec(g)))st.push(['#'+mm[1],mm[2]!=null?+mm[2]/100:null]); if(st.length<2)return; st.forEach(function(x,i){ if(x[1]==null)x[1]=i/(st.length-1); });
+    var r=(A-90)*Math.PI/180, cx=50, cy=50, ux=Math.cos(r)*50, uy=Math.sin(r)*50;   /* CSS angles: 0deg points up, 90deg right */
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">'+bandRects(st,cx-ux,cy-uy,cx+ux,cy+uy)+'</svg>';
+    sg.style.setProperty('--ring','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'); }); }
 /* the sheet as a page of its own; o: {bw, blank, shapes, year, paper} */
 function printDoc(o){ var bw=!!o.bw;
   var keep={hid:S.hidden,ghost:S.set.ghost,some:S.set.someMin,sy:PF.sy(),y:Y,scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=o.year;
   S.set.scroll=false; S.set.half=false; S.set.places=false; S.set.view='year'; S.set.condensed=false; S.year=y; Y=y; if(o.someMin!=null)S.set.someMin=o.someMin; if(o.hidden){ S.hidden=o.hidden; S.set.ghost=false; }
-  var html; try{ PRINTSKIP={}; (o.skip||[]).forEach(function(id){ PRINTSKIP[id]=1; }); PRINTING=true; renderYear(); PRINTING=false; PRINTSKIP=null; var cl=$('year').cloneNode(true); sliceLines(cl); solidMarks(cl); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); var ts=o.ts||1; if(ts!==1&&!o.blank)[].forEach.call(cl.querySelectorAll('.mrow'),function(r,i){ var k=0; r.style.gridTemplateRows=(r.style.gridTemplateRows||'').replace(/([\d.]+)px/g,function(m,n){ var f=k++===0?1+(ts-1)*.5:ts; return Math.round(n*f)+'px'; }); });   /* rows grow with the text, so names never run into the day numbers */ html=cl.outerHTML; }
+  var html; try{ PRINTSKIP={}; (o.skip||[]).forEach(function(id){ PRINTSKIP[id]=1; }); PRINTING=true; renderYear(); PRINTING=false; PRINTSKIP=null; var cl=$('year').cloneNode(true); sliceLines(cl); bandMarks(cl); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); var ts=o.ts||1; if(ts!==1&&!o.blank)[].forEach.call(cl.querySelectorAll('.mrow'),function(r,i){ var k=0; r.style.gridTemplateRows=(r.style.gridTemplateRows||'').replace(/([\d.]+)px/g,function(m,n){ var f=k++===0?1+(ts-1)*.5:ts; return Math.round(n*f)+'px'; }); });   /* rows grow with the text, so names never run into the day numbers */ html=cl.outerHTML; }
   finally{ PRINTING=false; S.hidden=keep.hid; S.set.ghost=keep.ghost; S.set.someMin=keep.some; S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=keep.y; holdScroll=Date.now()+600; renderYear(); PF.scroller.scrollTo(0,keep.sy); }
   var A4=o.paper==='a4', W=A4?1050:990, H=A4?715:730, css=printCss();
   var defs=document.getElementById('lc-mkdefs'), root=PF.root, te=PF.themeEl;
