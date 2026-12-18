@@ -165,7 +165,8 @@ function catKey(n){ return n.category&&cat(n.category)?n.category:'__none'; }
 function goneCat(n){ return (S.set.gone||[]).indexOf(catKey(n))>=0; }
 /* the kinds of mark shown alone, whatever their category (Nick, Dec 6; Dec 7: Cmd-click several). An older single kind reads as a list of one */
 function kindSel(){ var k=S.set.kindOnly; return (!S.set.kindFilter||!k)?[]:[].concat(k).filter(function(x){ return KINDS[x]; }); }
-function visible(n){ var ks=kindSel(); if(ks.length)return ks.some(function(k){ return !!n[k]; });
+var PRINTSKIP=null;   /* events left off one print (Nick, Dec 18) */
+function visible(n){ if(PRINTING&&PRINTSKIP&&PRINTSKIP[n.id])return false; var ks=kindSel(); if(ks.length)return ks.some(function(k){ return !!n[k]; });
   if(S.hidden.indexOf(catKey(n))>=0)return false;
   var he=S.set.hiddenEff||[]; if(n.effort&&n.effort.length&&he.length&&n.effort.every(function(x){return he.indexOf(x)>=0}))return false;
   return true; }

@@ -87,11 +87,20 @@ function sliceLines(root){ var hex=function(h){ h=h.replace('#',''); if(h.length
     var at=function(t){ for(var i=1;i<st.length;i++)if(t<=st[i][1]||i===st.length-1){ var a=st[i-1],b=st[i],k=b[1]>a[1]?Math.min(1,Math.max(0,(t-a[1])/(b[1]-a[1]))):0; return 'rgb('+a[0].map(function(v,j){ return Math.round(v+(b[0][j]-v)*k); }).join(',')+')'; } };
     [].forEach.call(sg.querySelectorAll('.bar i'),function(ln){ var N=24, w=''; ln.style.setProperty('background','none','important'); ln.style.display='flex';
       for(var k=0;k<N;k++)w+='<b style="flex:1 1 0;height:100%;background:'+at((k+.5)/N)+'"></b>'; ln.innerHTML=w; }); }); }
+/* The same viewers draw a small gradient mark as its first color too (Nick, Dec 18: blue dots came out purple), so on paper an event's mark,
+   and its ring, take the color at the middle of their gradient: what the eye sees on screen at that size. */
+function solidMarks(root){ var defs=document.getElementById('lc-mkdefs'); if(!defs)return; var memo={};
+  var mid=function(stops){ var a=stops; if(!a.length)return null; var t=.5, i=1; while(i<a.length-1&&a[i][1]<t)i++; var A=a[i-1]||a[0], B=a[i]||A, k=B[1]>A[1]?(t-A[1])/(B[1]-A[1]):0; k=Math.max(0,Math.min(1,k));
+    var h=function(c){ c=c.replace('#',''); if(c.length===3)c=c.replace(/./g,'$&$&'); return [0,2,4].map(function(j){ return parseInt(c.substr(j,2),16); }); }, x=h(A[0]), y=h(B[0]);
+    return 'rgb('+x.map(function(v,j){ return Math.round(v+(y[j]-v)*k); }).join(',')+')'; };
+  var byId=function(id){ if(id in memo)return memo[id]; var g=defs.querySelector('[id="'+id+'"]'); memo[id]=g?mid([].map.call(g.querySelectorAll('stop'),function(st){ return [st.getAttribute('stop-color')||'#000',+(st.getAttribute('offset')||0)]; })):null; return memo[id]; };
+  [].forEach.call(root.querySelectorAll('.seg [fill^="url(#"], .sch [fill^="url(#"], .cellmark [fill^="url(#"]'),function(e){ var m=/url\(#([^)]+)\)/.exec(e.getAttribute('fill')), c=m&&byId(m[1]); if(c)e.setAttribute('fill',c); });
+  [].forEach.call(root.querySelectorAll('.seg[style*="--ring"]'),function(sg){ var g=sg.style.getPropertyValue('--ring')||'', st=[], re=/#([0-9a-f]{3,6})\b(?:\s+([\d.]+)%)?/gi, m; while((m=re.exec(g)))st.push(['#'+m[1],m[2]!=null?+m[2]/100:null]); if(st.length<2)return; st.forEach(function(x,i){ if(x[1]==null)x[1]=i/(st.length-1); }); var c=mid(st); if(c)sg.style.setProperty('--ring','linear-gradient('+c+','+c+')'); }); }
 /* the sheet as a page of its own; o: {bw, blank, shapes, year, paper} */
 function printDoc(o){ var bw=!!o.bw;
   var keep={hid:S.hidden,ghost:S.set.ghost,some:S.set.someMin,sy:PF.sy(),y:Y,scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=o.year;
   S.set.scroll=false; S.set.half=false; S.set.places=false; S.set.view='year'; S.set.condensed=false; S.year=y; Y=y; if(o.someMin!=null)S.set.someMin=o.someMin; if(o.hidden){ S.hidden=o.hidden; S.set.ghost=false; }
-  var html; try{ PRINTING=true; renderYear(); PRINTING=false; var cl=$('year').cloneNode(true); sliceLines(cl); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); var ts=o.ts||1; if(ts!==1&&!o.blank)[].forEach.call(cl.querySelectorAll('.mrow'),function(r,i){ var k=0; r.style.gridTemplateRows=(r.style.gridTemplateRows||'').replace(/([\d.]+)px/g,function(m,n){ var f=k++===0?1+(ts-1)*.5:ts; return Math.round(n*f)+'px'; }); });   /* rows grow with the text, so names never run into the day numbers */ html=cl.outerHTML; }
+  var html; try{ PRINTSKIP={}; (o.skip||[]).forEach(function(id){ PRINTSKIP[id]=1; }); PRINTING=true; renderYear(); PRINTING=false; PRINTSKIP=null; var cl=$('year').cloneNode(true); sliceLines(cl); solidMarks(cl); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); var ts=o.ts||1; if(ts!==1&&!o.blank)[].forEach.call(cl.querySelectorAll('.mrow'),function(r,i){ var k=0; r.style.gridTemplateRows=(r.style.gridTemplateRows||'').replace(/([\d.]+)px/g,function(m,n){ var f=k++===0?1+(ts-1)*.5:ts; return Math.round(n*f)+'px'; }); });   /* rows grow with the text, so names never run into the day numbers */ html=cl.outerHTML; }
   finally{ PRINTING=false; S.hidden=keep.hid; S.set.ghost=keep.ghost; S.set.someMin=keep.some; S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=keep.y; holdScroll=Date.now()+600; renderYear(); PF.scroller.scrollTo(0,keep.sy); }
   var A4=o.paper==='a4', W=A4?1050:990, H=A4?715:730, css=printCss();
   var defs=document.getElementById('lc-mkdefs'), root=PF.root, te=PF.themeEl;
@@ -108,7 +117,7 @@ function printDoc(o){ var bw=!!o.bw;
     '.pr-sheet .year,.pr-sheet .pr-body,.pr-sheet main{overflow:hidden!important;scrollbar-width:none}.pr-sheet ::-webkit-scrollbar{display:none}.pr-sheet .seg.old{opacity:1!important}.pr-sheet .day.today{background:transparent!important;font-weight:inherit}.pr-sheet .day.today .num{box-shadow:none!important;padding:0;margin:0}'+
     '.pr-sheet .day{font-size:calc(12px*(1 + (var(--ts,1) - 1)*.5))!important}.pr-sheet .mname{font-size:calc(15px*var(--ts,1))!important}.pr-sheet .seg .lab,.pr-sheet .sch span:last-child{font-size:calc(13px*var(--ts,1))!important}.pr-sheet .lab.route{font-size:calc(11px*var(--ts,1))!important}.pr-sheet .etag{font-size:calc(9.5px*var(--ts,1))!important}'+
     '.pr-sheet.blank .pr-body .year{height:100%;display:flex;flex-direction:column}.pr-sheet.blank .mrow{flex:1 1 0;min-height:0!important;grid-template-rows:20px 1fr!important}.pr-sheet .day.nil{background:#f1f1f1!important;background-image:none!important}.pr-sheet .seg,.pr-sheet .sch,.pr-sheet .cellmark{cursor:default}.pr-sheet .mrow{min-height:46px}'+
-    (bw?'.pr-sheet .mk .mkshape,.pr-sheet .mk .mkcap{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}.pr-sheet .seg .bar i,.pr-sheet .seg .bar i b{background:#1f1d1e!important}':'');   /* black and white reaches the span lines too (Nick, Dec 18) */
+    (o.thick?'.pr-sheet .seg .bar i{height:4px!important;border-radius:2px}':'')+(bw?'.pr-sheet .mk .mkshape,.pr-sheet .mk .mkcap{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}.pr-sheet .seg .bar i,.pr-sheet .seg .bar i b{background:#1f1d1e!important}':'');   /* black and white reaches the span lines too (Nick, Dec 18) */
   return {css:css,P:P,W:W,H:H,y:y,bw:bw,defs:defs?defs.outerHTML:'',body:'<div class="pr-sheet'+(bw?' bw':'')+(o.blank?' blank':'')+'" style="--ts:'+(o.ts||1)+'">'+(o.shapes===false?'':coverArt(bw,W,H))+'<div class="pr-head"><b>'+y+'</b><span>LYT Linear Calendar</span></div><div class="pr-body">'+html+'</div><div class="pr-foot">'+(o.shapes===false?'':'')+'<b>Linking Your Thinking</b>'+legend+'</div></div>'}; }
 /* In Obsidian (Nick, Dec 18): printing the app's own window put the window's color (a theme's colorful frame) in the page margins, and no CSS reaches that.
    So the finished preview is saved as a page of its own and opened in the web browser, which prints it on plain white. Falls back to the window if it can't. */
@@ -146,14 +155,17 @@ function printInWindow(O,f){ var D=printDoc(O), old=document.getElementById('lyt
   window.print(); }
 var prv=null;
 function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } if(printInWindow.done)printInWindow.done(); }   /* keeps the choices for next time */
-function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
+function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,thick:!!O.thick,skip:(O.skip||[]).slice(),blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
   var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=document.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
   stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
   v.onclick=function(e){ if(e.target===v)closePrint(); };
   function draw(){ try{ draw0(); }catch(e){ console.error(e); toast('Preview failed: '+(e&&e.message||e)); } }
   function draw0(){ var D=printDoc(O); f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
     var k=Math.min((stage.clientWidth-24)/D.W,(stage.clientHeight-24)/D.H); f.style.transform='scale('+k+')'; f.style.margin=((stage.clientHeight-D.H*k)/2)+'px 0 0 '+((stage.clientWidth-D.W*k)/2)+'px';
-    S.set.print={bw:O.bw,blank:O.blank,paper:O.paper,ts:O.ts,someMin:O.someMin}; tsShow(); }
+    S.set.print={bw:O.bw,blank:O.blank,paper:O.paper,ts:O.ts,someMin:O.someMin,thick:O.thick,skip:O.skip.slice()}; tsShow();
+    /* click an event in the preview to leave it off this print; it's listed beside, to bring back (Nick, Dec 18) */
+    var fd=f.contentDocument; if(fd){ fd.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('.seg[data-id],.sch[data-id]'); if(!t)return; e.preventDefault(); if(O.skip.indexOf(t.dataset.id)<0)O.skip.push(t.dataset.id); drawSkip(); draw(); });
+      var cs=fd.createElement('style'); cs.textContent='.pr-sheet .seg[data-id],.pr-sheet .sch[data-id]{cursor:pointer}.pr-sheet .seg[data-id]:hover{outline:1.5px dashed #b33;outline-offset:1px}'; fd.head.appendChild(cs); } }
   function group(label,opts,key){ var g=el('div','prvg'); g.appendChild(el('div','l',label)); var r=el('div','segrow');
     opts.forEach(function(x){ var b=el('button',O[key]===x[0]?'on':'',x[1]); b.onclick=function(){ O[key]=x[0]; [].forEach.call(r.children,function(c){ c.classList.remove('on'); }); b.classList.add('on'); draw(); }; r.appendChild(b); }); g.appendChild(r); side.appendChild(g); }
   var hd=el('div','prvhd'); hd.appendChild(el('h2','','Print')); var x=closeBtn(); x.setAttribute('aria-label','Close'); x.onclick=closePrint; hd.appendChild(x); side.appendChild(hd);
@@ -172,6 +184,14 @@ function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O=
   function drawCats(){ cw.textContent=''; S.cats.forEach(function(k){ var off=O.hidden.indexOf(k.id)>=0, b=el('button','chip'+(off?' off':'')); b.appendChild(mk(k.mark)); b.appendChild(document.createTextNode(k.name));
     b.onclick=function(){ var i=O.hidden.indexOf(k.id); if(i>=0)O.hidden.splice(i,1); else O.hidden.push(k.id); drawCats(); draw(); }; cw.appendChild(b); }); }
   drawCats();
+  var sk=el('div','prvg'); sk.appendChild(el('div','l','Left off this print')); var skw=el('div','prvcats'); sk.appendChild(skw); side.appendChild(sk);
+  function drawSkip(){ skw.textContent=''; O.skip=O.skip.filter(function(id){ return S.notes.some(function(n){ return n.id===id; }); });
+    if(!O.skip.length){ skw.appendChild(el('div','small','Click an event in the preview to leave it off the page.')); return; }
+    O.skip.forEach(function(id){ var n=S.notes.filter(function(x){ return x.id===id; })[0]; var b=el('button','chip'); b.textContent=(n.title||'Untitled')+' \u2715'; b.title='Put it back on the page';
+      b.onclick=function(){ O.skip.splice(O.skip.indexOf(id),1); drawSkip(); draw(); }; skw.appendChild(b); });
+    if(O.skip.length>1){ var all=el('button','linkish','Put them all back'); all.onclick=function(){ O.skip=[]; drawSkip(); draw(); }; skw.appendChild(all); } }
+  drawSkip();
+  group('Span lines',[[false,'Thin'],[true,'Thick']],'thick');
   group('Sometime column',[[false,'Shown'],[true,'Folded']],'someMin');
   group('Paper',[['letter','Letter'],['a4','A4']],'paper');
   var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ if(PF.root===document.body){ f.contentWindow.focus(); f.contentWindow.print(); } else if(!printInBrowser(f,O))printInWindow(O,f); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
