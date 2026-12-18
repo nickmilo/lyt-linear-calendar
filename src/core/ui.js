@@ -119,9 +119,9 @@ function fillFrame(f,D){ var d=f.contentDocument, root=PF.root, te=PF.themeEl;
 function printInWindow(O,f){ var D=printDoc(O), old=document.getElementById('lytlc-print'); if(old)old.remove();
   var yr=f.contentDocument&&f.contentDocument.querySelector('.pr-body .year'), tf=yr?yr.style.transform:'', wd=yr?yr.style.width:'';
   var box=document.createElement('div'); box.id='lytlc-print'; var host=document.createElement('div'); host.className=PF.root.className; if(PF.root.getAttribute('style'))host.setAttribute('style',PF.root.getAttribute('style'));
-  host.style.position='static'; host.style.overflow='visible'; host.style.height='auto'; host.insertAdjacentHTML('beforeend',D.body); box.appendChild(host);
+  host.style.position='static'; host.style.overflow='visible'; host.style.height='auto'; host.style.background='#fff'; host.insertAdjacentHTML('beforeend',D.body); box.appendChild(host);
   var py=host.querySelector('.pr-body .year'); if(py){ py.style.transform=tf; py.style.width=wd; }
-  var st=document.createElement('style'); st.id='lytlc-print-css'; st.textContent='#lytlc-print{display:none}@media print{body>*:not(#lytlc-print):not(#lc-mkdefs){display:none!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}#lytlc-print{display:block!important}'+D.P+'}';
+  var st=document.createElement('style'); st.id='lytlc-print-css'; st.textContent='#lytlc-print{display:none}@media print{body>*:not(#lytlc-print):not(#lc-mkdefs){display:none!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}#lytlc-print{display:block!important}#lytlc-print,#lytlc-print>div{background:#fff!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}'   /* no theme color around the sheet, whatever the theme (Nick, Dec 18) */+D.P+'}';
   document.head.appendChild(st); document.body.appendChild(box); var t0=document.title; document.title=D.y+' LYT Linear Calendar';
   /* Obsidian says printing is over before the PDF is made, so the sheet (hidden on screen) stays until the preview closes */
   printInWindow.done=function(){ document.title=t0; box.remove(); st.remove(); printInWindow.done=null; };

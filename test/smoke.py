@@ -261,6 +261,7 @@ with sync_playwright() as p:
   pg.click('.prvgo'); pg.wait_for_timeout(300)
   check('Print uses the window in Obsidian', pg.evaluate("window.__wp")==1 and pg.locator('#lytlc-print .pr-sheet .mrow').count()==12)
   pg.emulate_media(media='print'); pg.wait_for_timeout(300); pg.screenshot(path='/tmp/obs_print.png')
+  check('no theme color around the printed sheet', pg.evaluate("getComputedStyle(document.querySelector('#lytlc-print>div')).backgroundColor") in ('rgb(255, 255, 255)','rgba(0, 0, 0, 0)'))
   check('only the sheet shows in print', pg.locator('#lytlc-print').is_visible() and not pg.locator('.workspace-leaf-content').is_visible())
   pg.emulate_media(media='screen'); pg.evaluate("()=>window.dispatchEvent(new Event('afterprint'))"); pg.wait_for_timeout(100)
   check('the sheet stays (hidden) after printing is reported done', pg.locator('#lytlc-print').count()==1 and not pg.locator('#lytlc-print').is_visible())
