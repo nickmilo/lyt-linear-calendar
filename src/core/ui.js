@@ -59,14 +59,14 @@ function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', 
   function paint(c0,c1,x1,y1,x2,y2){ return bw?'fill="#fff" stroke="#1f1d1e" stroke-width="1.4"':'fill="'+grad(c0,c1,x1,y1,x2,y2)+'"'; }
   var L='fill="none" stroke="#1f1d1e" stroke-width=".7"';
   /* small, in the corners, so the calendar leads (Nick, Nov 30: the first pass said the shapes mattered more than the calendar) */
-  out+='<path d="M14,26 C22,22 24,14 24,0" '+L+'/>';
+  /* top left: the blue dot's curve now ends at the green dot, dot to dot; top right: one straight line, square and circle on it, ending at the triangle (Nick, Dec 18) */
+  out+='<path d="M14,26 C21,21 22,10 31,8" '+L+'/>';
   out+='<circle cx="9" cy="30" r="7" '+paint('#6c2f90','#13b6e3',1,0,0,1)+'/>';
-  out+='<path d="M'+(W-120)+',22 L'+(W-6)+',22" '+L+'/>';
+  out+='<circle cx="37" cy="8" r="5.5" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
+  out+='<path d="M'+(W-120)+',22 L'+(W-30)+',22" '+L+'/>';
   out+='<rect x="'+(W-120)+'" y="15" width="14" height="14" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
-  out+='<circle cx="'+(W-90)+'" cy="22" r="7" '+paint('#ed3982','#ffcf34',0,1,0,0)+'/>';
-  out+='<path d="M'+(W-52)+',8 C'+(W-36)+',8 '+(W-28)+',14 '+(W-28)+',26" '+L+'/>';
-  out+='<circle cx="'+(W-58)+'" cy="8" r="6" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
-  out+='<polygon points="'+(W-28)+',24 '+(W-21)+',36 '+(W-35)+',36" '+paint('#13b6e3','#6c2f90',0,0,0,1)+'/>';
+  out+='<circle cx="'+(W-80)+'" cy="22" r="7" '+paint('#ed3982','#ffcf34',0,1,0,0)+'/>';
+  out+='<polygon points="'+(W-31)+',15 '+(W-31)+',29 '+(W-18)+',22" '+paint('#13b6e3','#6c2f90',0,0,1,0)+'/>';
   var y=H-14; out+='<path d="M4,'+y+' L10,'+y+'" '+L+'/>';
   out+='<circle cx="16" cy="'+y+'" r="6" '+paint('#03ae4b','#7cd2f6',1,1,0,0)+'/>';
   out+='<circle cx="28" cy="'+y+'" r="6" '+paint('#ed3982','#ffcf34',1,0,0,1)+'/>';
@@ -125,7 +125,7 @@ function printDoc(o){ var bw=!!o.bw;
   var P='@page{size:'+(A4?'A4':'letter')+' landscape;margin:8mm}html,body{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}'+
     '.pr-sheet{position:relative;width:'+W+'px;height:'+H+'px;overflow:hidden;background:#fff;color:#1f1d1e;--bg:#fff!important;--ink:#1f1d1e!important;--title:#1f1d1e!important;--muted:#6b6b6b!important;--faint:#9a9a9a!important;--line:#dedede!important;--edge:#cfcfcf!important;--band:#f6f6f6!important;--weekend:'+(bw?'#f3f3f3':'#f6f5f8')+'!important;--sel:transparent!important}'+
     '.pr-cover{position:absolute;left:0;top:0;pointer-events:none}'+
-    '.pr-head{position:absolute;left:0;top:6px;height:40px;display:flex;align-items:baseline;gap:10px;padding-left:40px}'+
+    '.pr-head{position:absolute;left:0;top:6px;height:40px;display:flex;align-items:baseline;gap:10px;padding-left:58px}'+
     '.pr-head b{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1}.pr-head span{font-size:12px;font-weight:600;color:#666}'+
     '.pr-body{position:absolute;left:0;right:0;top:46px;bottom:30px}.pr-body .year{min-width:0!important;width:100%;transform-origin:0 0}'+
     '.pr-foot{position:absolute;left:42px;bottom:7px;display:flex;align-items:center;gap:14px;font-size:10px;color:#555}.pr-foot b{font-size:11px;font-weight:800;color:#1f1d1e;margin-right:4px}'+
