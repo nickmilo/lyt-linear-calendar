@@ -66,7 +66,7 @@ function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', 
   out+='<path d="M138.64,45.41s8.77,89.6-75.94,89.6" '+sw(k1)+'/>';
   out+='<circle cx="38.2" cy="135.01" r="25.35" '+paint('#6c2f90','#13b6e3',1,0,0,1)+'/>';
   out+='<rect x="112.69" y="13.8" width="52.42" height="52.42" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/></g>';
-  out+='<g transform="translate('+(W-46)+' 0) scale('+k2+')">';
+  out+='<g transform="translate('+(W-46)+' -1.5) scale('+k2+')">';
   out+='<path d="M41.6,37s115.11-25.02,107.39,114.61" '+sw(k2)+'/>';
   out+='<circle cx="35.47" cy="35.26" r="25.35" '+paint('#ed3982','#ffcf34',0,1,0,0)+'/>';
   out+='<polygon points="175.57 182.18 123.15 182.18 149.36 137.06 175.57 182.18" '+paint('#13b6e3','#6c2f90',0,0,0,1)+'/></g>';
@@ -130,14 +130,14 @@ function printDoc(o){ var bw=!!o.bw;
     '.pr-cover{position:absolute;left:0;top:0;pointer-events:none}'+
     '.pr-head{position:absolute;left:0;top:6px;height:40px;display:flex;align-items:baseline;gap:10px;padding-left:58px}'+
     '.pr-head b{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1}.pr-head span{font-size:12px;font-weight:600;color:#666}'+
-    '.pr-body{position:absolute;left:0;right:0;top:46px;bottom:30px}.pr-body .year{min-width:0!important;width:100%;transform-origin:0 0}'+
+    '.pr-body{position:absolute;left:0;right:0;top:44px;bottom:30px}.pr-body .year{min-width:0!important;width:100%;transform-origin:0 0}'+
     '.pr-foot{position:absolute;left:42px;bottom:7px;display:flex;align-items:center;gap:14px;font-size:10px;color:#555}.pr-foot b{font-size:11px;font-weight:800;color:#1f1d1e;margin-right:4px}'+
     '.pr-foot .pr-li{display:inline-flex;align-items:center;gap:5px}.pr-foot .mk{width:10px;height:10px}'+
     '.pr-sheet .some .add,.pr-sheet .sfold .sar,.pr-sheet .yfold,.pr-sheet .plegend{display:none!important}.pr-sheet .sfold{pointer-events:none}'+
     '.pr-sheet .year,.pr-sheet .pr-body,.pr-sheet main{overflow:hidden!important;scrollbar-width:none}.pr-sheet ::-webkit-scrollbar{display:none}.pr-sheet .seg.old{opacity:1!important}.pr-sheet .day.today{background:transparent!important;font-weight:inherit}.pr-sheet .day.today .num{box-shadow:none!important;padding:0;margin:0}'+
     '.pr-sheet .day{font-size:calc(12px*(1 + (var(--ts,1) - 1)*.5))!important}.pr-sheet .mname{font-size:calc(15px*var(--ts,1))!important}.pr-sheet .seg .lab,.pr-sheet .sch span:last-child{font-size:calc(13px*var(--ts,1))!important}.pr-sheet .lab.route{font-size:calc(11px*var(--ts,1))!important}.pr-sheet .etag{font-size:calc(9.5px*var(--ts,1))!important}'+
     '.pr-sheet.blank .pr-body .year{height:100%;display:flex;flex-direction:column}.pr-sheet.blank .mrow{flex:1 1 0;min-height:0!important;grid-template-rows:20px 1fr!important}.pr-sheet .day.nil{background:#f1f1f1!important;background-image:none!important}.pr-sheet .seg,.pr-sheet .sch,.pr-sheet .cellmark{cursor:default}.pr-sheet .mrow{min-height:46px}'+
-    (o.thick?'.pr-sheet .seg .bar i{height:4px!important;border-radius:2px}':'')+(bw?'.pr-sheet .mk .mkshape,.pr-sheet .mk .mkcap{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}.pr-sheet .seg .bar i,.pr-sheet .seg .bar i b{background:#1f1d1e!important}':'');   /* black and white reaches the span lines too (Nick, Dec 18) */
+    (o.thick?'.pr-sheet .seg .bar i{height:4px!important;border-radius:2px}':'')+(o.someMin!==false?'.pr-sheet .year>.heads{display:none!important}':'')+(bw?'.pr-sheet .mk .mkshape,.pr-sheet .mk .mkcap{fill:#fff!important;stroke:#1f1d1e!important;stroke-width:1.3px!important;vector-effect:non-scaling-stroke}.pr-sheet .mk .mkx,.pr-sheet .mk .mko{fill:none!important}.pr-sheet .etag{color:#1f1d1e!important;border-color:#1f1d1e!important;background:#fff!important}.pr-sheet *{text-shadow:none!important}.pr-sheet .seg .bar i,.pr-sheet .seg .bar i b{background:#1f1d1e!important}':'');   /* black and white reaches the span lines too (Nick, Dec 18) */
   return {css:css,P:P,W:W,H:H,y:y,bw:bw,defs:defs?defs.outerHTML:'',body:'<div class="pr-sheet'+(bw?' bw':'')+(o.blank?' blank':'')+'" style="--ts:'+(o.ts||1)+'">'+(o.shapes===false?'':coverArt(bw,W,H))+'<div class="pr-head"><b>'+y+'</b><span>LYT Linear Calendar</span></div><div class="pr-body">'+html+'</div><div class="pr-foot">'+(o.shapes===false?'':'')+'<b>Linking Your Thinking</b>'+legend+'</div></div>'}; }
 /* In Obsidian (Nick, Dec 18): printing the app's own window put the window's color (a theme's colorful frame) in the page margins, and no CSS reaches that.
    So the finished preview is saved as a page of its own and opened in the web browser, which prints it on plain white. Falls back to the window if it can't. */
