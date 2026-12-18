@@ -59,14 +59,17 @@ function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', 
   function paint(c0,c1,x1,y1,x2,y2){ return bw?'fill="#fff" stroke="#1f1d1e" stroke-width="1.4"':'fill="'+grad(c0,c1,x1,y1,x2,y2)+'"'; }
   var L='fill="none" stroke="#1f1d1e" stroke-width=".7"';
   /* small, in the corners, so the calendar leads (Nick, Nov 30: the first pass said the shapes mattered more than the calendar) */
-  /* top left: the blue dot's curve now ends at the green dot, dot to dot; top right: one straight line, square and circle on it, ending at the triangle (Nick, Dec 18) */
-  out+='<path d="M14,26 C21,21 22,10 31,8" '+L+'/>';
-  out+='<circle cx="9" cy="30" r="7" '+paint('#6c2f90','#13b6e3',1,0,0,1)+'/>';
-  out+='<circle cx="37" cy="8" r="5.5" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
-  out+='<path d="M'+(W-120)+',22 L'+(W-30)+',22" '+L+'/>';
-  out+='<rect x="'+(W-120)+'" y="15" width="14" height="14" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
-  out+='<circle cx="'+(W-80)+'" cy="22" r="7" '+paint('#ed3982','#ffcf34',0,1,0,0)+'/>';
-  out+='<polygon points="'+(W-31)+',15 '+(W-31)+',29 '+(W-18)+',22" '+paint('#13b6e3','#6c2f90',0,0,1,0)+'/>';
+  /* Maya's assembled pairs, as she drew them, scaled evenly (Graphics/Assembled): two shapes of one size on one line per corner (Nick, Dec 18).
+     Top left: Pair 2 (circle and square on her curve). Top right: Pair 4 (circle and triangle, pointing up, on her curve). */
+  var k1=.24, k2=.225, sw=function(k){ return 'fill="none" stroke="#1f1d1e" stroke-width="'+(.7/k).toFixed(2)+'"'; };
+  out+='<g transform="translate(2 2) scale('+k1+')">';
+  out+='<path d="M138.64,45.41s8.77,89.6-75.94,89.6" '+sw(k1)+'/>';
+  out+='<circle cx="38.2" cy="135.01" r="25.35" '+paint('#6c2f90','#13b6e3',1,0,0,1)+'/>';
+  out+='<rect x="112.69" y="13.8" width="52.42" height="52.42" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/></g>';
+  out+='<g transform="translate('+(W-46)+' 0) scale('+k2+')">';
+  out+='<path d="M41.6,37s115.11-25.02,107.39,114.61" '+sw(k2)+'/>';
+  out+='<circle cx="35.47" cy="35.26" r="25.35" '+paint('#ed3982','#ffcf34',0,1,0,0)+'/>';
+  out+='<polygon points="175.57 182.18 123.15 182.18 149.36 137.06 175.57 182.18" '+paint('#13b6e3','#6c2f90',0,0,0,1)+'/></g>';
   var y=H-14; out+='<path d="M4,'+y+' L10,'+y+'" '+L+'/>';
   out+='<circle cx="16" cy="'+y+'" r="6" '+paint('#03ae4b','#7cd2f6',1,1,0,0)+'/>';
   out+='<circle cx="28" cy="'+y+'" r="6" '+paint('#ed3982','#ffcf34',1,0,0,1)+'/>';
