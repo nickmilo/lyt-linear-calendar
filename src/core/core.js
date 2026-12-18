@@ -145,6 +145,7 @@ function whereDays(y){ var ev=whereEvents(), out=[], i=0, cur='', d=new Date(Dat
 /* the arrow in the name sets the leg: NYC > HLN points up (out), NYC < HLN points down (back) */
 function legMark(n,m){ var k=m.split(' '), c=cat(n.category), leg=rt(n)&&n.start&&(!n.end||n.end===n.start)&&(k[0]==='t'||(c&&/^travel$/i.test((c.name||'').trim())));
   if(!leg)return mk(m); var e=mk('t '+k[k.length-1],null,true); e.classList.add(rt(n)[2]==='l'?'ret':'out'); return e; }
+var PRINTING=false;   /* true while the print sheet is drawn */
 function named(n){ return !S.set.noNames&&n.hide!==true; }
 /* Private events (Nick, Dec 16): hide-name can be true (no name at all) or a stand-in, e.g. "Gathering", shown on the calendar in place of the title.
    "Show private names" in Advanced brings the titles back for you. */
@@ -226,7 +227,7 @@ function segsFor(y,m,d0,d1){
   function free(i,a,b,h){ for(var j=i;j<i+(h||1);j++){ if((occ[j]||[]).some(function(r){return a<=r[1]&&b>=r[0];}))return false; } return true; }
   if(held){ var hs=span_(held,held.side); while(occ.length<=drag.lane0)occ.push([]); occ[drag.lane0].push(hs); }
   /* names may run into the Sometime Sidebar, but not when it holds items of its own (Nick, Dec 2) */
-  var mk=y+'-'+pad(m+1), someFull=d1===len&&!S.set.someMin&&S.notes.some(function(n){ return !n.start&&n.month===mk&&(visible(n)||(S.set.ghost!==false&&!goneCat(n))); });
+  var mk=y+'-'+pad(m+1), someFull=d1===len&&(PRINTING||!S.set.someMin&&S.notes.some(function(n){ return !n.start&&n.month===mk&&(visible(n)||(S.set.ghost!==false&&!goneCat(n))); }));   /* on paper nothing runs past the month's last day: late-month names go left (Nick, Dec 18) */
   var grpTop={}, gapAfter={};
   out.forEach(function(s){
     var i=0, sp;
