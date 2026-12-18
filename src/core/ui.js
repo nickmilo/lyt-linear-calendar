@@ -123,8 +123,11 @@ function printInWindow(O,f){ var D=printDoc(O), old=document.getElementById('lyt
   var py=host.querySelector('.pr-body .year'); if(py){ py.style.transform=tf; py.style.width=wd; }
   var st=document.createElement('style'); st.id='lytlc-print-css'; st.textContent='#lytlc-print{display:none}@media print{body>*:not(#lytlc-print):not(#lc-mkdefs){display:none!important}html,body{height:auto!important;overflow:visible!important;background:#fff!important}#lytlc-print{display:block!important}#lytlc-print>div{background:#fff!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}'+'@page{margin:0}html:root,html:root>body,body.theme-light,body.theme-dark{background:#fff!important;background-image:none!important;border:0!important}html::before,html::after,body::before,body::after{display:none!important}#lytlc-print{position:relative;background:#fff!important;padding:8mm!important;box-sizing:border-box;height:100vh;overflow:hidden}'   /* no theme color around the sheet, whatever the theme (Nick, Dec 18) */+D.P+'}';
   document.head.appendChild(st); document.body.appendChild(box); var t0=document.title; document.title=D.y+' LYT Linear Calendar';
+  /* some themes color the body itself (Soft Paper's colorful frame, Dec 18); an inline !important beats any theme rule, then goes back */
+  var HB=[document.documentElement,document.body].map(function(e){ return [e,e.style.getPropertyValue('background'),e.style.getPropertyPriority('background')]; });
+  HB.forEach(function(x){ x[0].style.setProperty('background','#fff','important'); });
   /* Obsidian says printing is over before the PDF is made, so the sheet (hidden on screen) stays until the preview closes */
-  printInWindow.done=function(){ document.title=t0; box.remove(); st.remove(); printInWindow.done=null; };
+  printInWindow.done=function(){ document.title=t0; box.remove(); st.remove(); HB.forEach(function(x){ x[0].style.removeProperty('background'); if(x[1])x[0].style.setProperty('background',x[1],x[2]); }); printInWindow.done=null; };
   window.print(); }
 var prv=null;
 function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } if(printInWindow.done)printInWindow.done(); }   /* keeps the choices for next time */
