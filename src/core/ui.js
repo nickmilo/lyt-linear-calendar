@@ -204,7 +204,7 @@ function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O=
   var sk=el('div','prvg'); sk.appendChild(el('div','l','Left off this print')); var skw=el('div','prvcats'); sk.appendChild(skw); side.appendChild(sk);
   function drawSkip(){ skw.textContent=''; O.skip=O.skip.filter(function(id){ return S.notes.some(function(n){ return n.id===id; }); });
     if(!O.skip.length){ skw.appendChild(el('div','small','Click an event in the preview to leave it off the page.')); return; }
-    O.skip.forEach(function(id){ var n=S.notes.filter(function(x){ return x.id===id; })[0]; var b=el('button','chip'); b.textContent=(n.title||'Untitled')+' \u2715'; b.title='Put it back on the page';
+    O.skip.forEach(function(id){ var n=S.notes.filter(function(x){ return x.id===id; })[0]; var b=el('button','chip'); b.textContent=(n.hide===true?'Private event':ttl(n))+' \u2715';   /* private events stay private here too (Nick, Dec 18) */ b.title='Put it back on the page';
       b.onclick=function(){ O.skip.splice(O.skip.indexOf(id),1); drawSkip(); draw(); }; skw.appendChild(b); });
     if(O.skip.length>1){ var all=el('button','linkish','Put them all back'); all.onclick=function(){ O.skip=[]; drawSkip(); draw(); }; skw.appendChild(all); } }
   drawSkip();
