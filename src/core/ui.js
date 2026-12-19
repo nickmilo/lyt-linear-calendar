@@ -171,14 +171,14 @@ function printInWindow(O,f){ var D=printDoc(O), old=document.getElementById('lyt
   window.print(); }
 var prv=null;
 function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } if(printInWindow.done)printInWindow.done(); }   /* keeps the choices for next time */
-function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,thick:!!O.thick,skip:(O.skip||[]).slice(),blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
+function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,thick:O.tk2?!!O.thick:true,skip:(O.skip||[]).slice(),blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
   var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=document.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
   stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
   v.onclick=function(e){ if(e.target===v)closePrint(); };
   function draw(){ try{ draw0(); }catch(e){ console.error(e); toast('Preview failed: '+(e&&e.message||e)); } }
   function draw0(){ var D=printDoc(O); f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
     var k=Math.min((stage.clientWidth-24)/D.W,(stage.clientHeight-24)/D.H); f.style.transform='scale('+k+')'; f.style.margin=((stage.clientHeight-D.H*k)/2)+'px 0 0 '+((stage.clientWidth-D.W*k)/2)+'px';
-    S.set.print={bw:O.bw,blank:O.blank,paper:O.paper,ts:O.ts,someMin:O.someMin,thick:O.thick,skip:O.skip.slice()}; tsShow();
+    S.set.print={bw:O.bw,blank:O.blank,paper:O.paper,ts:O.ts,someMin:O.someMin,thick:O.thick,tk2:1,skip:O.skip.slice()}; tsShow();
     /* click an event in the preview to leave it off this print; it's listed beside, to bring back (Nick, Dec 18) */
     var fd=f.contentDocument; if(fd){ fd.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('.seg[data-id],.sch[data-id]'); if(!t)return; e.preventDefault(); if(O.skip.indexOf(t.dataset.id)<0)O.skip.push(t.dataset.id); drawSkip(); draw(); });
       var cs=fd.createElement('style'); cs.textContent='.pr-sheet .seg[data-id],.pr-sheet .sch[data-id]{cursor:pointer}.pr-sheet .seg[data-id]:hover{outline:1.5px dashed #b33;outline-offset:1px}'; fd.head.appendChild(cs); } }
@@ -207,8 +207,8 @@ function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O=
       b.onclick=function(){ O.skip.splice(O.skip.indexOf(id),1); drawSkip(); draw(); }; skw.appendChild(b); });
     if(O.skip.length>1){ var all=el('button','linkish','Put them all back'); all.onclick=function(){ O.skip=[]; drawSkip(); draw(); }; skw.appendChild(all); } }
   drawSkip();
-  group('Span lines',[[false,'Thin'],[true,'Thick']],'thick');
-  group('Sometime column',[[false,'Shown'],[true,'Folded']],'someMin');
+  group('Span lines',[[true,'Thick'],[false,'Thin']],'thick');   /* the defaults come first (Nick, Dec 18) */
+  group('Sometime column',[[true,'Folded'],[false,'Shown']],'someMin');
   group('Paper',[['letter','Letter'],['a4','A4']],'paper');
   var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ if(PF.root===document.body){ f.contentWindow.focus(); f.contentWindow.print(); } else if(!printInBrowser(f,O))printInWindow(O,f); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
   side.appendChild(el('div','small',PF.root===document.body||typeof require!=='function'?'Print opens your system\u2019s print window.':'Print opens the page in your web browser, ready to print or save as a PDF.'));
