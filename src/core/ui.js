@@ -59,14 +59,13 @@ function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', 
   function paint(c0,c1,x1,y1,x2,y2){ return bw?'fill="#fff" stroke="#1f1d1e" stroke-width="1.4"':'fill="'+grad(c0,c1,x1,y1,x2,y2)+'"'; }
   var L='fill="none" stroke="#1f1d1e" stroke-width=".7"';
   /* small, in the corners, so the calendar leads (Nick, Nov 30: the first pass said the shapes mattered more than the calendar) */
-  /* The header is an event span (Nick, Dec 18, K2 on the mockups canvas): each end bookended by two shapes of one size, 15px apart,
-     the line running from inside the inner shape to inside the inner shape, the year and title centred over it. */
+  /* The header is an event span (Nick, Dec 18, M4 on the mockups canvas): it starts on the app's own mark (blue circle, orange square),
+     with the name right after it like an event's label, the year centred on the line by itself, and the line ending in a green arrow. */
   var hy=22, e0=14, e1=W-14, gp=15, r=6;
-  out+='<path d="M'+(e0+gp)+','+hy+' L'+(e1-gp)+','+hy+'" '+L+'/>';
+  out+='<path d="M'+(e0+gp)+','+hy+' L'+(e1-r)+','+hy+'" '+L+'/>';
   out+='<circle cx="'+e0+'" cy="'+hy+'" r="'+r+'" '+paint('#6c2f90','#13b6e3',1,0,0,1)+'/>';
-  out+='<polygon points="'+(e0+gp)+','+(hy-r-1)+' '+(e0+gp+r+1)+','+(hy+r)+' '+(e0+gp-r-1)+','+(hy+r)+'" '+paint('#ed3982','#ffcf34',0,0,0,1)+'/>';
-  out+='<rect x="'+(e1-gp-r)+'" y="'+(hy-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" '+paint('#03ae4b','#7cd2f6',0,1,1,0)+'/>';
-  out+='<circle cx="'+e1+'" cy="'+hy+'" r="'+r+'" '+paint('#6c2f90','#13b6e3',1,0,0,1)+'/>';
+  out+='<rect x="'+(e0+gp-r)+'" y="'+(hy-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" '+paint('#ed3982','#ffcf34',0,1,1,0)+'/>';
+  out+='<polygon points="'+(e1+r+1)+','+hy+' '+(e1-r)+','+(hy-r-1)+' '+(e1-r)+','+(hy+r+1)+'" '+paint('#03ae4b','#7cd2f6',0,0,1,0)+'/>';
   var y=H-14; out+='<path d="M4,'+y+' L10,'+y+'" '+L+'/>';
   out+='<circle cx="16" cy="'+y+'" r="6" '+paint('#03ae4b','#7cd2f6',1,1,0,0)+'/>';
   out+='<circle cx="28" cy="'+y+'" r="6" '+paint('#ed3982','#ffcf34',1,0,0,1)+'/>';
@@ -125,8 +124,8 @@ function printDoc(o){ var bw=!!o.bw;
   var P='@page{size:'+(A4?'A4':'letter')+' landscape;margin:8mm}html,body{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}'+
     '.pr-sheet{position:relative;width:'+W+'px;height:'+H+'px;overflow:hidden;background:#fff;color:#1f1d1e;--bg:#fff!important;--ink:#1f1d1e!important;--title:#1f1d1e!important;--muted:#6b6b6b!important;--faint:#9a9a9a!important;--line:#dedede!important;--edge:#cfcfcf!important;--band:#f6f6f6!important;--weekend:'+(bw?'#f3f3f3':'#f6f5f8')+'!important;--sel:transparent!important}'+
     '.pr-cover{position:absolute;left:0;top:0;pointer-events:none}'+
-    '.pr-head{position:absolute;left:50%;top:22px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:0 10px;background:#fff;white-space:nowrap}'+
-    '.pr-head b{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1}.pr-head span{font-size:13px;font-weight:600;color:#666;line-height:1}'+
+    '.pr-head{position:absolute;left:0;right:0;top:0;height:44px;pointer-events:none}.pr-head>*{position:absolute;top:22px;background:#fff;line-height:1;white-space:nowrap}'+
+    '.pr-head b{left:50%;transform:translate(-50%,-50%);padding:0 10px;font-size:24px;font-weight:800;letter-spacing:-.01em}.pr-head span{left:35px;transform:translateY(-50%);padding:0 8px;font-size:13px;font-weight:700;color:#1f1d1e}'+
     '.pr-body{position:absolute;left:0;right:0;top:44px;bottom:30px}.pr-body .year{min-width:0!important;width:100%;transform-origin:0 0}'+
     '.pr-foot{position:absolute;left:42px;bottom:7px;display:flex;align-items:center;gap:14px;font-size:10px;color:#555}.pr-foot b{font-size:11px;font-weight:800;color:#1f1d1e;margin-right:4px}'+
     '.pr-foot .pr-li{display:inline-flex;align-items:center;gap:5px}.pr-foot .mk{width:10px;height:10px}'+
