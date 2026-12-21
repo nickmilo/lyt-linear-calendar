@@ -10,3 +10,11 @@
 .lytlc input[type=date]{position:static}
 .lytlc input[type=date]::-webkit-calendar-picker-indicator{position:static;inset:auto;width:auto;height:auto;margin:0 0 0 6px;padding:0;opacity:.6;cursor:pointer}
 .lytlc input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1}
+/* Some themes and snippets restyle every svg in a button (absolute position, margins, sizes) or show [hidden] elements;
+   on one Linux setup that threw the header's icons over the logo and pushed the right-hand tools off the pane (Dec 21). */
+.lytlc [hidden]{display:none}
+.lytlc button>svg{position:static;inset:auto;margin:0;max-width:none;max-height:none;flex:none;pointer-events:none}
+.lytlc button>svg[width="19"]{width:19px;height:19px}
+.lytlc button>svg[width="16"]{width:16px;height:16px}
+.lytlc header{min-width:0;max-width:100%;box-sizing:border-box}
+.lytlc .tools{min-width:0}
