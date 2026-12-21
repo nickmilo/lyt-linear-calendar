@@ -492,7 +492,7 @@ function renderYear0(){
       var ds=yy+'-'+pad(m+1)+'-'+pad(d), wd=new Date(yy,m,d).getDay();
       c.dataset.date=ds;c.title=nice(ds);
       if(S.set.weekends&&(wd===0||wd===6))c.classList.add('we');
-      if(ds===TODAY)c.classList.add('today');
+      if(ds===TODAY&&!PRINTING)c.classList.add('today');   /* paper never marks today (Nick, Dec 21) */
       var sp=el('span','num',d);c.appendChild(sp);
       row.appendChild(c);
     }
