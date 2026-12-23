@@ -735,3 +735,6 @@ body.hdrc:not(.mob) .catsopener:not([hidden]) ~ #hdrCaret{margin-left:0}
 .u-tr-none:not(#lc-u){transition:none}
 .u-tr-ease:not(#lc-u){transition:transform .16s ease}
 #lc-mkdefs.lc-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+.mpick .glowtog{display:block;grid-column:1/-1;width:auto;white-space:nowrap;text-align:left;margin:8px 0 0;padding:0;border:0;background:none;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}   /* the glows and red, tucked away (Dec 23) */
+.mpick .glowtog:hover{color:var(--ink)}

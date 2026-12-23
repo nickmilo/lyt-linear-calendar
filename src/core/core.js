@@ -46,7 +46,12 @@ function dayKind(n){ if(!n.start||(n.end&&n.end!==n.start))return null; for(var 
 function yearly(n,y){ if(!n.occasion||n.once||dayKind(n)!=='occasion'||+n.start.slice(0,4)>=y||(n.skip||[]).indexOf(y)>=0)return null; var md=n.start.slice(5); if(md==='02-29'&&new Date(y,1,29).getMonth()!==1)md='02-28'; return y+'-'+md; }
 /* Advanced → one color for every event (Nick, Dec 6): each keeps its shape, all wear the chosen palette (core orange to start); X's and O's stay black */
 function oneColor(m){ if(!S.set.oneColor)return m; var k=m.split(' '), col=mcol(k[k.length-1]); if(col==='xo')return m; var sh=k.length>1?k[0]:(k[0]==='none'?'c':'s'); return sh+' '+(S.set.oneCol||'m'); }
-function paletteKeys(){ var seen={}, out=[]; MARKS.concat(S.unlocked?BONUS.concat(HARDCOVER,READER,RADIALS,REDS):[]).forEach(function(m){ var k=mcol(m.split(' ').pop()); if(k!=='xo'&&!seen[k]){ seen[k]=1; out.push(k); } }); return out; }
+/* what the book has unlocked (Dec 23): the code unlocks everything (S.unlocked); a claim unlocks its own edition. The hardcover is an edition too, so it opens the any-edition colors as well */
+function bonusOn(){ return !!(S.unlocked||S.unlockAny||S.unlockHard); }
+function hardOn(){ return !!(S.unlocked||S.unlockHard); }
+/* the glows and red are tucked away (Dec 23): a small link at the end of the mark picker shows them, and a category already wearing one keeps it */
+function glowsOn(){ return !!(S.set&&S.set.glows); }
+function paletteKeys(){ var seen={}, out=[]; MARKS.concat(bonusOn()?BONUS:[],hardOn()?HARDCOVER:[],S.unlocked?READER:[],(S.unlocked||glowsOn())?RADIALS.concat(REDS):[]).forEach(function(m){ var k=mcol(m.split(' ').pop()); if(k!=='xo'&&!seen[k]){ seen[k]=1; out.push(k); } }); return out; }
 function markOf(n){var c=cat(n.category), m=oneColor(c?c.mark:'none'); var kd=dayKind(n); if(kd){ var k=mcol(m.split(' ').pop()); return KINDS[kd].shape+' '+(MKG[k]?k:'g'); } return m}   /* a landmark day draws as a peak in its category's gradient (Nov 30) */
 /* marks are inline SVG (Obsidian's lint rules out clip-path): shape from the first token, gradient from the last */
 var MKG={ma:[['#ed3982',0],['#ed3982',.22],['#f5805f',.61],['#ffcf34',1]],rd:[['#e3242b',0],['#e3242b',.6],['#f6c4c5',1]],v:[['#6c2f90',0],['#13b6e3',1]],m:[['#ed3982',0],['#ffcf34',1]],g:[['#03ae4b',0],['#7cd2f6',1]],p:[['#7a3a9e',0],['#a57be3',1]],y:[['#ffcf34',0],['#ffcf34',.45],['#9a5c73',1]],cy:[['#13b6e3',0],['#13b6e3',.45],['#c64e98',1]],pk:[['#ed3982',0],['#ed3982',.45],['#3a9ad3',1]],

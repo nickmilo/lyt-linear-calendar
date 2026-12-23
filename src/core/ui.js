@@ -803,22 +803,23 @@ function markGrid(c,onPick,noteKey){
     o.onclick=function(){ if(lock){ pickNote=noteKey; onPick(null); return; } c.mark=m;pickNote=null;save();renderCats();renderYear();onPick(m);};row.appendChild(o);}
   MARKS.forEach(function(m){opt(m,r1,false)});
   ALTS.forEach(function(m){ if(m===c.mark)opt(m,ra,false); });   /* Alt retired (Nick, Dec 23): only a category already wearing one still shows it */
-  BONUS.forEach(function(m,i){opt(m,i<6?r2:r3,!S.unlocked)});
-  HARDCOVER.forEach(function(m,i){opt(m,i<6?r4:r5,!S.unlocked)});
+  BONUS.forEach(function(m,i){opt(m,i<6?r2:r3,!bonusOn())});
+  HARDCOVER.forEach(function(m,i){opt(m,i<6?r4:r5,!hardOn())});
   READER.forEach(function(m,i){ if(m===c.mark)opt(m,i<6?r6:r7,false); });   /* Word of Mouth is saved for later (Nick, Dec 23): only a category already wearing one still shows it */
-  RADIALS.forEach(function(m){opt(m,r8,!S.unlocked)});
-  REDS.forEach(function(m){opt(m,r9,!S.unlocked)});
+  RADIALS.forEach(function(m){ if(glowsOn()||m===c.mark)opt(m,r8,!bonusOn()&&m!==c.mark); });
+  REDS.forEach(function(m){ if(glowsOn()||m===c.mark)opt(m,r9,!bonusOn()&&m!==c.mark); });
   function tag(s){ var x=el('div','tag',s); x.classList.add('u-margin-4px-0-0'); return x; }
   pk.appendChild(r1);if(ra.firstChild){ pk.appendChild(tag('Alt'));pk.appendChild(ra); }pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
-  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);if(r6.firstChild||r7.firstChild){ pk.appendChild(r6);pk.appendChild(r7); } pk.appendChild(tag('Glows and red'));pk.appendChild(r8);pk.appendChild(r9);
-  if(pickNote===noteKey&&!S.unlocked){
+  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);if(r6.firstChild||r7.firstChild){ pk.appendChild(r6);pk.appendChild(r7); } if(r8.firstChild||r9.firstChild){ pk.appendChild(tag('Glows and red'));pk.appendChild(r8);pk.appendChild(r9); }
+  var gl=el('button','glowtog',glowsOn()?'Hide the glows and red':'Show the glows and red'); gl.type='button'; gl.onclick=function(e){ e.stopPropagation(); S.set.glows=!glowsOn(); save(); onPick(null); }; pk.appendChild(gl);
+  if(pickNote===noteKey&&!(bonusOn()&&hardOn())){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
     var pl=el('a','','See the LYT BookPass →');pl.href='https://lytlinearcalendar.com/pricing/';pl.target='_blank';pl.rel='noopener';pl.classList.add('u-display-inline-block','u-margin-top-6px','u-font-weight-700');nt.appendChild(pl);
     var cr=el('div','row');cr.classList.add('u-margin-top-8px');
     var ci=el('input');ci.placeholder='Have a code?';ci.setAttribute('aria-label','Unlock code');ci.classList.add('u-flex-1');ci.classList.add('u-min-width-0');ci.classList.add('u-padding-6px-8px');ci.classList.add('u-font-size-13px');
     var cb=el('button','','Unlock');cb.classList.add('u-padding-6px-12px');cb.classList.add('u-font-size-13px');cb.classList.add('u-flex-none');cb.classList.add('u-white-space-nowrap');   /* the field never squeezes the button */
     var msg=el('div','small');
-    function tryCode(){ checkCode(ci.value).then(function(ok){ if(ok){ S.unlocked=true;pickNote=null;save();toast('Bonus marks unlocked');onPick(null); } else { msg.textContent='That code didn’t work.'; } }); }
+    function tryCode(){ checkCode(ci.value).then(function(ok){ if(ok){ S.unlocked=true;S.unlockVia='code';pickNote=null;save();toast('Bonus marks unlocked');onPick(null); } else { msg.textContent='That code didn’t work.'; } }); }
     cb.onclick=tryCode; ci.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();tryCode();}};
     cr.appendChild(ci);cr.appendChild(cb);nt.appendChild(cr);nt.appendChild(msg);pk.appendChild(nt);
   }
