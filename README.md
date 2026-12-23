@@ -6,6 +6,10 @@ By [Linking Your Thinking](https://www.linkingyourthinking.com). Also free on th
 
 ![A year of Knowledge Accelerator in the LYT Linear Calendar: twelve months in lines, with workshops, live sessions, sprints and monthly themes laid across them](docs/ka-2027.png)
 
+Made by Nick Milo, creator of Linking Your Thinking.
+
+![Nick Milo walking through the LYT Linear Calendar](docs/video-nick.png)
+
 ## Why a linear calendar
 
 Month grids chop your year into boxes, and week views hide everything past Sunday. A linear calendar puts the year in a line, so you can see how long things really are, where they overlap, and where the open space is. It helps you shift perspective, adjust your bandwidth, and keep your memories.
@@ -20,8 +24,25 @@ Month grids chop your year into boxes, and week views hide everything past Sunda
 - **Track Life Trends:** threads that run through the year, like energy, health or focus.
 - **See it at a glance:** where your attention went and where you were, month by month.
 - **Keep private events private.** Hide an event's name, or show a stand-in like "Gathering", on screen and on paper.
-- **Print a poster of your year** in color or black and white, with every event or just the ones you choose.
+- **Print a poster of your year,** with the most complete print options you'll find in any calendar app (more below).
 - **Pick a theme:** Play, Soft Paper or LYT Mode. It works on desktop, tablet and phone.
+
+## Printing, done properly
+
+Most apps hand you the same unwelcome system print dialog and hope for the best. The LYT Linear Calendar opens a live preview of your year on paper, with every choice beside it, so what you see is exactly what prints. Once you've used it, you'll wonder why more apps don't do this.
+
+![The print preview: the year on a page, with the print choices beside it](docs/print-preview.png)
+
+- **Toggle categories on and off** for this print, without touching your calendar.
+- **Remove individual events:** click any event in the preview to leave it off the page. They're listed, so you can bring them back.
+- **Your calendar, or a blank one to write on,** for any year.
+- **US Letter or A4,** landscape, fitted to the page.
+- **Color, or black and white** that still reads clearly, spans and marks included.
+- **Text size** you can tune, with the actual point sizes shown.
+- **Thick or thin span lines,** and the Sometime column folded away or shown.
+- **Private events stay private:** hidden names stay hidden on paper.
+- **True colors in every PDF viewer:** gradients are printed as solid color bands, so blues stay blue even in Preview.
+- **Plain white paper,** whatever your Obsidian theme. On desktop the finished page opens in your browser to print or save as a PDF.
 
 ## Your notes are the calendar
 
@@ -42,6 +63,22 @@ Linear/
 ```
 
 Properties: `start`, `end` (spans only), `month` (Sometime only), `category` (a list; a plain text value still reads), `hide-name`. A calendar made in the web app exports to exactly these notes.
+
+## Example calendars
+
+The web app comes with example years to explore. Here are a few.
+
+**Work + Life:** a year of projects, training, trips and family, in three categories.
+
+![Work + Life example](docs/example-work-life.png)
+
+**LOTR Timeline:** the journey of the Fellowship, with battles, places and turning points.
+
+![The Lord of the Rings timeline example](docs/example-lotr.png)
+
+**Nick's 2026:** the real shape of Nick's year, names blurred, from the year that went into the *Linking Your Thinking* book.
+
+![Nick's 2026 example, with event names blurred](docs/example-nick-2026.png)
 
 ## Good to know
 
