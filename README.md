@@ -1,25 +1,35 @@
 # LYT Linear Calendar
 
-A linear calendar for Obsidian, by [Linking Your Thinking](https://www.linkingyourthinking.com). See your whole year at a glance, built on plain Markdown notes.
+**Your life is bigger than a week.** See your whole year on one screen: twelve months, each a single line of days, with your trips, projects, launches and rest laid across them. Then plan it, live it and look back on it, all in plain Markdown notes in your vault.
 
-**Status:** in development (0.2.159). The calendar works the way the web app does: drag across days to add, drag to move, pop-ups to edit, repeats (weekly, every other week, monthly), categories, Life Trends and three themes. Your notes are the data.
+By [Linking Your Thinking](https://www.linkingyourthinking.com). Also free on the web at [lytlinearcalendar.com](https://lytlinearcalendar.com).
 
-## What it writes
+## Why a linear calendar
+
+Month grids chop your year into boxes, and week views hide everything past Sunday. A linear calendar puts the year in a line, so you can see how long things really are, where they overlap, and where the open space is. It helps you shift perspective, adjust your bandwidth, and keep your memories.
+
+## What you can do
+
+- **Drag across days to add an event.** Drag to move it, drag an edge to change its length.
+- **Plan in categories.** Each gets its own color and mark, and you can show, mute or hide any of them.
+- **Keep a Sometime list** for plans that have a month but no day yet.
+- **Repeat things:** weekly, every other week, or monthly.
+- **Write a Plan and a Reflection** for any event, and Intentions and a Reflection for the whole year.
+- **Track Life Trends:** threads that run through the year, like energy, health or focus.
+- **See it at a glance:** where your attention went and where you were, month by month.
+- **Keep private events private.** Hide an event's name, or show a stand-in like "Gathering", on screen and on paper.
+- **Print a poster of your year** in color or black and white, with every event or just the ones you choose.
+- **Pick a theme:** Play, Soft Paper or LYT Mode. It works on desktop, tablet and phone.
+
+## Your notes are the calendar
+
+Every event is a note. Nothing hides in a database, so your year stays yours: searchable, linkable and readable by any app.
 
 - Every note with a `start` date (or a `month`, for Sometime plans) shows, wherever it lives. Notes with no dates are never read or changed.
-- A new item becomes a note in the `Calendar/Linear` folder (change it in the plugin's settings), named and laid out as set in the calendar's Export card.
-- Moving or editing an item changes only its dates, category and `hide-name` properties and its `## Plan` and `## Reflection` sections. Other properties and sections stay as they are.
-- A file follows its item's name and dates only while it still has the name the calendar gave it. Names you chose stay.
-- Deleting an item moves its note to the trash, as set in Obsidian (Files and links → Deleted files).
-- The year note (`2027 Linear.md`) and Life Trends threads (`Linear/Trends/…`) are written when you change them in the calendar.
-
-## Network use
-
-The calendar's font, Recursive, loads from Google Fonts. Without a connection it uses your system font. Nothing else leaves your vault.
-
-## The notes
-
-The plugin reads the same notes the free web app at lytlinearcalendar.com exports:
+- A new event becomes a note in the `Calendar/Linear` folder. You can change the folder in the plugin's settings.
+- Moving or editing an event changes only its dates, category and `hide-name` properties and its `## Plan` and `## Reflection` sections. Your other properties and sections stay as they are.
+- A file follows its event's name and dates only while it still has the name the calendar gave it. Names you chose stay.
+- Deleting an event moves its note to the trash, as set in Obsidian (Files and links → Deleted files).
 
 ```
 Linear/
@@ -29,7 +39,13 @@ Linear/
   Sometime/2027-04 Title.md     ← month (no day yet)
 ```
 
-Properties: `start`, `end` (spans only), `month` (Sometime only), `category` (a list; a plain text value still reads), `hide-name`. Notes can live anywhere in the vault.
+Properties: `start`, `end` (spans only), `month` (Sometime only), `category` (a list; a plain text value still reads), `hide-name`. A calendar made in the web app exports to exactly these notes.
+
+## Good to know
+
+- **Bonus marks.** Extra mark designs unlock with a code that comes with the *Linking Your Thinking* book. Everything else is free.
+- **Network use.** The calendar's font, Recursive, loads from Google Fonts. Without a connection it uses your system font. The "See the LYT BookPass" link opens lytlinearcalendar.com in your browser. Nothing else leaves your vault.
+- **Printing (desktop).** To print on plain white, the calendar saves a temporary page in your system's temp folder and opens it in your browser.
 
 ## Building
 
