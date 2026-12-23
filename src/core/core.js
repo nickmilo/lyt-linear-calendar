@@ -29,10 +29,10 @@ var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function nice(s){var d=parse(s);return WD[d.getDay()]+', '+MN[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()}
 
 /* ---------- helpers ---------- */
-function $(id){return document.getElementById(id)}
-function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function $(id){return activeDocument.getElementById(id)}
+function el(tag,cls,txt){var e=activeDocument.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 /* our own SVG markup (icons, chevrons, print bands) as elements: parsed as SVG, never inserted as HTML (Dec 23) */
-function svgEl(m){ if(!/^<svg[^>]*xmlns=/.test(m))m=m.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'); return document.importNode(new DOMParser().parseFromString(m,'image/svg+xml').documentElement,true); }
+function svgEl(m){ if(!/^<svg[^>]*xmlns=/.test(m))m=m.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'); return activeDocument.importNode(new DOMParser().parseFromString(m,'image/svg+xml').documentElement,true); }
 function svgKids(t,m){ var s=svgEl('<svg>'+m+'</svg>'); while(s.firstChild)t.appendChild(s.firstChild); return t; }
 function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function cat(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return S.cats[i];return null}
@@ -55,50 +55,50 @@ var MKG={ma:[['#ed3982',0],['#ed3982',.22],['#f5805f',.61],['#ffcf34',1]],rd:[['
   vs:[['#fff27a',0.0],['#f2b632',0.27],['#7a3fd0',0.53],['#3a1670',1]],ff:[['#fff27a',0.0],['#e8b322',0.27],['#3a2a08',0.53],['#101010',1]],em:[['#fff0a8',0.0],['#ff7a2f',0.4],['#4a1222',1]],rf:[['#e9ff70',0.0],['#2fbf5f',0.4],['#0c3a3a',1]],lg:[['#c8fff4',0.0],['#22b8c8',0.4],['#0a2a4a',1]],nb:[['#fff36b',0.0],['#ff4fd8',0.4],['#3b1d8f',1]]};   /* Dec 6 (Nick): the radials, circles only, in Word of Mouth */
 /* these draw as a glow from the middle instead of a corner-to-corner blend */
 var MKRAD={vs:1,ff:1,em:1,rf:1,lg:1,nb:1};   /* Poison dart frog (pe) is hard bands, no blend; it replaced Peacock eye, which glowed from the middle */
-function mkDefs(){ if(document.getElementById('lc-mkdefs'))return; var NS='http://www.w3.org/2000/svg', sv=document.createElementNS(NS,'svg'); sv.id='lc-mkdefs'; sv.setAttribute('aria-hidden','true'); sv.setAttribute('width','0'); sv.setAttribute('height','0'); sv.classList.add('u-position-absolute');
-  var d=document.createElementNS(NS,'defs'); Object.keys(MKG).forEach(function(k){ var g; if(MKRAD[k]){ g=document.createElementNS(NS,'radialGradient'); g.setAttribute('cx','.5');g.setAttribute('cy','.5');g.setAttribute('r','.65'); } else { g=document.createElementNS(NS,'linearGradient'); g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','1');g.setAttribute('y2','1'); } g.id='lc-g-'+k;
-    MKG[k].forEach(function(st){ var o=document.createElementNS(NS,'stop'); o.setAttribute('offset',st[1]); o.setAttribute('stop-color',st[0]); g.appendChild(o); }); d.appendChild(g);
-    var gv=document.createElementNS(NS,'linearGradient'); gv.id='lc-gv-'+k; gv.setAttribute('x1','0');gv.setAttribute('y1','1');gv.setAttribute('x2','0');gv.setAttribute('y2','0');   /* rising: the first color at the base */
-    MKG[k].forEach(function(st){ var o=document.createElementNS(NS,'stop'); o.setAttribute('offset',st[1]); o.setAttribute('stop-color',st[0]); gv.appendChild(o); }); d.appendChild(gv); }); sv.appendChild(d); document.body.prepend(sv); }
+function mkDefs(){ if(activeDocument.getElementById('lc-mkdefs'))return; var NS='http://www.w3.org/2000/svg', sv=activeDocument.createElementNS(NS,'svg'); sv.id='lc-mkdefs'; sv.setAttribute('aria-hidden','true'); sv.setAttribute('width','0'); sv.setAttribute('height','0'); sv.classList.add('u-position-absolute');
+  var d=activeDocument.createElementNS(NS,'defs'); Object.keys(MKG).forEach(function(k){ var g; if(MKRAD[k]){ g=activeDocument.createElementNS(NS,'radialGradient'); g.setAttribute('cx','.5');g.setAttribute('cy','.5');g.setAttribute('r','.65'); } else { g=activeDocument.createElementNS(NS,'linearGradient'); g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','1');g.setAttribute('y2','1'); } g.id='lc-g-'+k;
+    MKG[k].forEach(function(st){ var o=activeDocument.createElementNS(NS,'stop'); o.setAttribute('offset',st[1]); o.setAttribute('stop-color',st[0]); g.appendChild(o); }); d.appendChild(g);
+    var gv=activeDocument.createElementNS(NS,'linearGradient'); gv.id='lc-gv-'+k; gv.setAttribute('x1','0');gv.setAttribute('y1','1');gv.setAttribute('x2','0');gv.setAttribute('y2','0');   /* rising: the first color at the base */
+    MKG[k].forEach(function(st){ var o=activeDocument.createElementNS(NS,'stop'); o.setAttribute('offset',st[1]); o.setAttribute('stop-color',st[0]); gv.appendChild(o); }); d.appendChild(gv); }); sv.appendChild(d); activeDocument.body.prepend(sv); }
 function mk(m,extra,leg){ var NS='http://www.w3.org/2000/svg', k=(m||'none').split(' '), shape=k.length>1?k[0]:(k[0]==='none'?'c':'s'), col=mcol(k[k.length-1]);
-  var sv=document.createElementNS(NS,'svg'); sv.setAttribute('class','mk '+m+(extra?' '+extra:'')); sv.setAttribute('viewBox','0 0 100 100'); sv.setAttribute('preserveAspectRatio','none'); sv.setAttribute('aria-hidden','true');
+  var sv=activeDocument.createElementNS(NS,'svg'); sv.setAttribute('class','mk '+m+(extra?' '+extra:'')); sv.setAttribute('viewBox','0 0 100 100'); sv.setAttribute('preserveAspectRatio','none'); sv.setAttribute('aria-hidden','true');
   if(shape==='gift'){   /* occasion (Nov 30): a gift box with a white ribbon and a bow, for birthdays and anniversaries */
-    var fillv=MKG[col]?'url(#lc-gv-'+col+')':'currentColor', gg=document.createElementNS(NS,'g'); gg.setAttribute('transform','translate(54 48) scale(1.12) translate(-50 -54)'); sv.appendChild(gg); sv.classList.add('u-overflow-visible');   /* measured (Dec 8): the box filled out and centred like the circle */
-    [['rect',{x:12,y:44,width:76,height:54}],['rect',{x:6,y:30,width:88,height:18}],['path',{d:'M50 30C40 6 18 12 28 28C34 34 50 30 50 30ZM50 30C60 6 82 12 72 28C66 34 50 30 50 30Z'}]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkshape'); e.setAttribute('fill',fillv); gg.appendChild(e); });
-    [['rect',{x:44,y:30,width:12,height:68}],['rect',{x:12,y:48,width:76,height:6}]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkcap'); e.setAttribute('fill','#fff'); gg.appendChild(e); });
+    var fillv=MKG[col]?'url(#lc-gv-'+col+')':'currentColor', gg=activeDocument.createElementNS(NS,'g'); gg.setAttribute('transform','translate(54 48) scale(1.12) translate(-50 -54)'); sv.appendChild(gg); sv.classList.add('u-overflow-visible');   /* measured (Dec 8): the box filled out and centred like the circle */
+    [['rect',{x:12,y:44,width:76,height:54}],['rect',{x:6,y:30,width:88,height:18}],['path',{d:'M50 30C40 6 18 12 28 28C34 34 50 30 50 30ZM50 30C60 6 82 12 72 28C66 34 50 30 50 30Z'}]].forEach(function(d){ var e=activeDocument.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkshape'); e.setAttribute('fill',fillv); gg.appendChild(e); });
+    [['rect',{x:44,y:30,width:12,height:68}],['rect',{x:12,y:48,width:76,height:6}]].forEach(function(d){ var e=activeDocument.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkcap'); e.setAttribute('fill','#fff'); gg.appendChild(e); });
     return sv; }
   if(shape==='flag'||shape==='spark'){   /* milestone (Nick, Nov 30: the sparkle): a four-point star; old flag marks draw as it too */
-    var sp=document.createElementNS(NS,'path'); sp.setAttribute('d','M50 -6C57 30 70 43 106 50C70 57 57 70 50 106C43 70 30 57 -6 50C30 43 43 30 50 -6Z'); sv.classList.add('u-overflow-visible');   /* fuller and a touch larger, to match the other marks */ sp.setAttribute('class','mkshape'); if(MKG[col])sp.setAttribute('fill','url(#lc-g-'+col+')'); sv.appendChild(sp); return sv; }
+    var sp=activeDocument.createElementNS(NS,'path'); sp.setAttribute('d','M50 -6C57 30 70 43 106 50C70 57 57 70 50 106C43 70 30 57 -6 50C30 43 43 30 50 -6Z'); sv.classList.add('u-overflow-visible');   /* fuller and a touch larger, to match the other marks */ sp.setAttribute('class','mkshape'); if(MKG[col])sp.setAttribute('fill','url(#lc-g-'+col+')'); sv.appendChild(sp); return sv; }
   if(shape==='summit'){   /* milestone: a mountain, its pole and a pennant at the top */
-    var fs=MKG[col]?'url(#lc-gv-'+col+')':'currentColor', mo=document.createElementNS(NS,'polygon'); mo.setAttribute('points','50,34 100,100 0,100'); mo.setAttribute('class','mkshape'); mo.setAttribute('fill',fs); sv.appendChild(mo);
-    var po=document.createElementNS(NS,'rect'); po.setAttribute('x','46'); po.setAttribute('y','0'); po.setAttribute('width','8'); po.setAttribute('height','40'); po.setAttribute('class','mkshape'); po.setAttribute('fill',fs); sv.appendChild(po);
-    var pn=document.createElementNS(NS,'polygon'); pn.setAttribute('points','54,0 92,11 54,23'); pn.setAttribute('class','mkshape'); pn.setAttribute('fill',MKG[col]?'url(#lc-g-'+col+')':'currentColor'); sv.appendChild(pn); return sv; }
+    var fs=MKG[col]?'url(#lc-gv-'+col+')':'currentColor', mo=activeDocument.createElementNS(NS,'polygon'); mo.setAttribute('points','50,34 100,100 0,100'); mo.setAttribute('class','mkshape'); mo.setAttribute('fill',fs); sv.appendChild(mo);
+    var po=activeDocument.createElementNS(NS,'rect'); po.setAttribute('x','46'); po.setAttribute('y','0'); po.setAttribute('width','8'); po.setAttribute('height','40'); po.setAttribute('class','mkshape'); po.setAttribute('fill',fs); sv.appendChild(po);
+    var pn=activeDocument.createElementNS(NS,'polygon'); pn.setAttribute('points','54,0 92,11 54,23'); pn.setAttribute('class','mkshape'); pn.setAttribute('fill',MKG[col]?'url(#lc-g-'+col+')':'currentColor'); sv.appendChild(pn); return sv; }
   if(shape==='star'){   /* spark (Dec 6, Nick: a heart with a star, like 💖): a heart in the category's gradient with two white sparkles */
     var hg=sv;   /* Dec 6 (Nick): the heart stays the size of the other marks; only its sparkles grow */
-    var ht=document.createElementNS(NS,'path'); ht.setAttribute('d','M50 96C18 72 2 54 2 32C2 15 15 4 29 4C39 4 46 10 50 18C54 10 61 4 71 4C85 4 98 15 98 32C98 54 82 72 50 96Z'); sv.classList.add('u-overflow-visible');
+    var ht=activeDocument.createElementNS(NS,'path'); ht.setAttribute('d','M50 96C18 72 2 54 2 32C2 15 15 4 29 4C39 4 46 10 50 18C54 10 61 4 71 4C85 4 98 15 98 32C98 54 82 72 50 96Z'); sv.classList.add('u-overflow-visible');
     ht.setAttribute('class','mkshape'); if(MKG[col])ht.setAttribute('fill','url(#lc-g-'+col+')'); hg.appendChild(ht);
-    [['M70 18C72 28 74 30 84 32C74 34 72 36 70 46C68 36 66 34 56 32C66 30 68 28 70 18Z','70 32'],['M34 46C35 51 36 52 41 53C36 54 35 55 34 60C33 55 32 54 27 53C32 52 33 51 34 46Z','34 53']].forEach(function(d){ var s2=document.createElementNS(NS,'path'); s2.setAttribute('d',d[0]); s2.setAttribute('transform','translate('+d[1]+') scale(1.3) translate('+d[1].replace(/(\S+) (\S+)/,'-$1 -$2')+')'); s2.setAttribute('class','mkcap'); s2.setAttribute('fill','#fff'); hg.appendChild(s2); });
+    [['M70 18C72 28 74 30 84 32C74 34 72 36 70 46C68 36 66 34 56 32C66 30 68 28 70 18Z','70 32'],['M34 46C35 51 36 52 41 53C36 54 35 55 34 60C33 55 32 54 27 53C32 52 33 51 34 46Z','34 53']].forEach(function(d){ var s2=activeDocument.createElementNS(NS,'path'); s2.setAttribute('d',d[0]); s2.setAttribute('transform','translate('+d[1]+') scale(1.3) translate('+d[1].replace(/(\S+) (\S+)/,'-$1 -$2')+')'); s2.setAttribute('class','mkcap'); s2.setAttribute('fill','#fff'); hg.appendChild(s2); });
     return sv; }
   if(shape==='rocket'){   /* launch (Nick, Dec 8: off the diagonal 🚀): a rocket tilted up and to the right, white window, a flame behind */
-    var rg=document.createElementNS(NS,'g'); rg.setAttribute('transform','translate(2.3 -3.4) rotate(45 50 50) translate(50 52) scale(1.34) translate(-50 -52)');   /* measured (Dec 8): as wide and as centred as the circle */ sv.appendChild(rg); var rf=MKG[col]?'url(#lc-g-'+col+')':'currentColor';
-    [['path',{d:'M50 2C67 16 71 40 66 70H34C29 40 33 16 50 2Z'}],['path',{d:'M34 48L16 74L34 70Z'}],['path',{d:'M66 48L84 74L66 70Z'}],['path',{d:'M41 76H59L50 98Z'}]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); e.setAttribute('d',d[1].d); e.setAttribute('class','mkshape'); e.setAttribute('fill',rf); rg.appendChild(e); });
-    var wn=document.createElementNS(NS,'circle'); wn.setAttribute('cx','50'); wn.setAttribute('cy','34'); wn.setAttribute('r','9'); wn.setAttribute('class','mkcap'); wn.setAttribute('fill','#fff'); rg.appendChild(wn); sv.classList.add('u-overflow-visible');
+    var rg=activeDocument.createElementNS(NS,'g'); rg.setAttribute('transform','translate(2.3 -3.4) rotate(45 50 50) translate(50 52) scale(1.34) translate(-50 -52)');   /* measured (Dec 8): as wide and as centred as the circle */ sv.appendChild(rg); var rf=MKG[col]?'url(#lc-g-'+col+')':'currentColor';
+    [['path',{d:'M50 2C67 16 71 40 66 70H34C29 40 33 16 50 2Z'}],['path',{d:'M34 48L16 74L34 70Z'}],['path',{d:'M66 48L84 74L66 70Z'}],['path',{d:'M41 76H59L50 98Z'}]].forEach(function(d){ var e=activeDocument.createElementNS(NS,d[0]); e.setAttribute('d',d[1].d); e.setAttribute('class','mkshape'); e.setAttribute('fill',rf); rg.appendChild(e); });
+    var wn=activeDocument.createElementNS(NS,'circle'); wn.setAttribute('cx','50'); wn.setAttribute('cy','34'); wn.setAttribute('r','9'); wn.setAttribute('class','mkcap'); wn.setAttribute('fill','#fff'); rg.appendChild(wn); sv.classList.add('u-overflow-visible');
     return sv; }
   if(shape==='ticket'){   /* show (Nick, Dec 6: fashioned off a movie ticket): notched sides, a white tear line and a white star */
-    var tk=document.createElementNS(NS,'path'); tk.setAttribute('d','M2 16H98V39A11 11 0 0 0 98 61V84H2V61A11 11 0 0 0 2 39Z'); tk.setAttribute('class','mkshape'); tk.setAttribute('fill',MKG[col]?'url(#lc-g-'+col+')':'currentColor'); sv.appendChild(tk);
-    [24,36,48,60,72].forEach(function(y){ var d=document.createElementNS(NS,'rect'); d.setAttribute('x','69'); d.setAttribute('y',String(y)); d.setAttribute('width','5'); d.setAttribute('height','6'); d.setAttribute('class','mkcap'); d.setAttribute('fill','#fff'); sv.appendChild(d); });
-    var st=document.createElementNS(NS,'polygon'); st.setAttribute('points','36,30 41,44 56,44 44,53 48,68 36,59 24,68 28,53 16,44 31,44'); st.setAttribute('class','mkcap'); st.setAttribute('fill','#fff'); sv.appendChild(st);
+    var tk=activeDocument.createElementNS(NS,'path'); tk.setAttribute('d','M2 16H98V39A11 11 0 0 0 98 61V84H2V61A11 11 0 0 0 2 39Z'); tk.setAttribute('class','mkshape'); tk.setAttribute('fill',MKG[col]?'url(#lc-g-'+col+')':'currentColor'); sv.appendChild(tk);
+    [24,36,48,60,72].forEach(function(y){ var d=activeDocument.createElementNS(NS,'rect'); d.setAttribute('x','69'); d.setAttribute('y',String(y)); d.setAttribute('width','5'); d.setAttribute('height','6'); d.setAttribute('class','mkcap'); d.setAttribute('fill','#fff'); sv.appendChild(d); });
+    var st=activeDocument.createElementNS(NS,'polygon'); st.setAttribute('points','36,30 41,44 56,44 44,53 48,68 36,59 24,68 28,53 16,44 31,44'); st.setAttribute('class','mkcap'); st.setAttribute('fill','#fff'); sv.appendChild(st);
     return sv; }
   if(shape==='tent'){   /* live event (Nick, Dec 6: fashioned off 🎪): a big top in the category's gradient, white stripes and door, a pennant on top */
     var ft=MKG[col]?'url(#lc-gv-'+col+')':'currentColor', fg=MKG[col]?'url(#lc-g-'+col+')':'currentColor';
-    [['polygon',{points:'50,14 98,54 2,54'},fg],['rect',{x:12,y:52,width:76,height:46},ft],['rect',{x:47,y:0,width:6,height:16},fg],['polygon',{points:'53,0 76,6 53,12'},fg]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkshape'); e.setAttribute('fill',d[2]); sv.appendChild(e); });
-    [['polygon',{points:'50,20 40,52 46,52'}],['polygon',{points:'50,20 60,52 54,52'}],['polygon',{points:'50,64 36,98 64,98'}]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkcap'); e.setAttribute('fill','#fff'); sv.appendChild(e); });
+    [['polygon',{points:'50,14 98,54 2,54'},fg],['rect',{x:12,y:52,width:76,height:46},ft],['rect',{x:47,y:0,width:6,height:16},fg],['polygon',{points:'53,0 76,6 53,12'},fg]].forEach(function(d){ var e=activeDocument.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkshape'); e.setAttribute('fill',d[2]); sv.appendChild(e); });
+    [['polygon',{points:'50,20 40,52 46,52'}],['polygon',{points:'50,20 60,52 54,52'}],['polygon',{points:'50,64 36,98 64,98'}]].forEach(function(d){ var e=activeDocument.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkcap'); e.setAttribute('fill','#fff'); sv.appendChild(e); });
     return sv; }
-  if(shape==='peak'){ var mt=document.createElementNS(NS,'polygon'); mt.setAttribute('points','50,2 98,98 2,98'); mt.setAttribute('class','mkshape'); if(MKG[col])mt.setAttribute('fill','url(#lc-gv-'+col+')'); sv.appendChild(mt);
-    var cap=document.createElementNS(NS,'polygon'); cap.setAttribute('points','50,26 67,61 59,55 50,64 41,54 33,61');   /* inside the peak, so a rim of the gradient outlines the white on a white page */ cap.setAttribute('class','mkcap'); cap.setAttribute('fill','#fff'); sv.appendChild(cap); return sv; }
-  var sh=shape==='c'?document.createElementNS(NS,'circle'):(shape==='t'||shape==='tr')?document.createElementNS(NS,'polygon'):document.createElementNS(NS,'rect');
+  if(shape==='peak'){ var mt=activeDocument.createElementNS(NS,'polygon'); mt.setAttribute('points','50,2 98,98 2,98'); mt.setAttribute('class','mkshape'); if(MKG[col])mt.setAttribute('fill','url(#lc-gv-'+col+')'); sv.appendChild(mt);
+    var cap=activeDocument.createElementNS(NS,'polygon'); cap.setAttribute('points','50,26 67,61 59,55 50,64 41,54 33,61');   /* inside the peak, so a rim of the gradient outlines the white on a white page */ cap.setAttribute('class','mkcap'); cap.setAttribute('fill','#fff'); sv.appendChild(cap); return sv; }
+  var sh=shape==='c'?activeDocument.createElementNS(NS,'circle'):(shape==='t'||shape==='tr')?activeDocument.createElementNS(NS,'polygon'):activeDocument.createElementNS(NS,'rect');
   if(shape==='c'){ sh.setAttribute('cx','50');sh.setAttribute('cy','50');sh.setAttribute('r',col==='none'?'46':'50'); } else if(shape==='t'){ sh.setAttribute('points',leg?'50,0 76,75 24,75':'50,0 100,100 0,100'); } else if(shape==='tr'){ sh.setAttribute('points','0,0 100,50 0,100'); } else { sh.setAttribute('width','100');sh.setAttribute('height','100'); }
-  if(col==='xo'){ if(shape==='s'){ sh=document.createElementNS(NS,'path'); sh.setAttribute('d','M14 14L86 86M86 14L14 86'); sh.setAttribute('class','mkshape mkx'); }
+  if(col==='xo'){ if(shape==='s'){ sh=activeDocument.createElementNS(NS,'path'); sh.setAttribute('d','M14 14L86 86M86 14L14 86'); sh.setAttribute('class','mkshape mkx'); }
     else { if(shape==='c')sh.setAttribute('r','44'); else sh.setAttribute('points',leg?'50,6 72,72 28,72':'50,8 94,94 6,94'); sh.setAttribute('class','mkshape mko'); }
     sv.appendChild(sh); return sv; }
   sh.setAttribute('class','mkshape'); if(MKG[col])sh.setAttribute('fill','url(#lc-g-'+col+')');
@@ -158,10 +158,10 @@ function ETAGS(n){ var a=[]; if(n.liveTag)a.push(['live','LIVE']); if(n.launchTa
 function TAGW(n){ return ETAGS(n).reduce(function(w,x){ return w+(w?7:0)+12+TW(x[1])*.72; },0); }
 var ROCKET='<svg viewBox="0 0 100 100" width="9" height="9" aria-hidden="true"><g transform="rotate(45 50 50)" fill="currentColor"><path d="M50 2C67 16 71 40 66 70H34C29 40 33 16 50 2Z"/><path d="M34 48L16 74L34 70Z"/><path d="M66 48L84 74L66 70Z"/><path d="M41 76H59L50 98Z"/><circle cx="50" cy="34" r="9" fill="#fff"/></g></svg>';
 /* text width in the one-day title font, measured on a canvas (Dec 10): Smart wrap lays out by real widths, not letter counts */
-var TWc=null, TWf=null; function TW(t){ if(typeof document==='undefined')return t.length*5.8; if(!TWf){ var g=document.createElement('div'); g.className='seg one'; g.classList.add('u-position-absolute','u-visibility-hidden','u-left-9999px','u-top-0'); var l=document.createElement('span'); l.className='lab'; g.appendChild(l); (document.getElementById('year')||document.body).appendChild(g); var cs=getComputedStyle(l); TWf=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily; g.parentNode.removeChild(g); TWc=document.createElement('canvas').getContext('2d'); } TWc.font=TWf; return TWc.measureText(t).width; }
-function labEl(n){ if(!named(n))return el('span','lab hid'); var r=ttl(n)===n.title?rt(n):null, l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ l.appendChild(airAttr(el('span','',c),c)); }); l.setAttribute('aria-label',n.title); } else if(ETAGS(n).length){ l.classList.add('haslive'); l.appendChild(el('span','lt',ttl(n))); l.appendChild(document.createTextNode(' ')); var tg=el('span','livetag'); ETAGS(n).forEach(function(x){ var e2=el('span','tg tg-'+x[0]); if(x[0]==='launch')e2.appendChild(svgEl(ROCKET)); e2.appendChild(document.createTextNode(x[1])); tg.appendChild(e2); }); l.appendChild(tg); } else l.textContent=ttl(n); return l; }
+var TWc=null, TWf=null; function TW(t){ if(typeof activeDocument==='undefined')return t.length*5.8; if(!TWf){ var g=activeDocument.createElement('div'); g.className='seg one'; g.classList.add('u-position-absolute','u-visibility-hidden','u-left-9999px','u-top-0'); var l=activeDocument.createElement('span'); l.className='lab'; g.appendChild(l); (activeDocument.getElementById('year')||activeDocument.body).appendChild(g); var cs=getComputedStyle(l); TWf=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily; g.parentNode.removeChild(g); TWc=activeDocument.createElement('canvas').getContext('2d'); } TWc.font=TWf; return TWc.measureText(t).width; }
+function labEl(n){ if(!named(n))return el('span','lab hid'); var r=ttl(n)===n.title?rt(n):null, l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ l.appendChild(airAttr(el('span','',c),c)); }); l.setAttribute('aria-label',n.title); } else if(ETAGS(n).length){ l.classList.add('haslive'); l.appendChild(el('span','lt',ttl(n))); l.appendChild(activeDocument.createTextNode(' ')); var tg=el('span','livetag'); ETAGS(n).forEach(function(x){ var e2=el('span','tg tg-'+x[0]); if(x[0]==='launch')e2.appendChild(svgEl(ROCKET)); e2.appendChild(activeDocument.createTextNode(x[1])); tg.appendChild(e2); }); l.appendChild(tg); } else l.textContent=ttl(n); return l; }
 function closeBtn(){var b=el('button','ghost icon close');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
-function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('show')},2600)}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');window.clearTimeout(toast.h);toast.h=window.setTimeout(function(){e.classList.remove('show')},2600)}
 /* a hidden category's second click (Nov 30): even its faint traces go */
 /* items with no category (or one that's gone) form their own group, '__none', so filters reach them too (Nick, Nov 30) */
 function catKey(n){ return n.category&&cat(n.category)?n.category:'__none'; }
@@ -398,7 +398,7 @@ function focusPaint(){ var keys=focusKeys(), tint=S.set.placeTint||45, col=funct
 function focusLegend(bar,old){ var keys=focusKeys(), seen={}; $('year').querySelectorAll('.day.focused').forEach(function(c){ focusAt(c.dataset.date).forEach(function(x){ seen[x.f.eff]=1; }); });
   var list=focusOrder().filter(function(e){ return seen[e]; }), k='F|'+list.map(function(e){ return e+'='+keys[e]; }).join('|');
   if(old&&placeLegend.k===k)return; placeLegend.k=k;
-  var lg=el('div','plegend'); list.forEach(function(e){ var it=el('button','pli'); it.dataset.place=e; it.title='Click or right-click to choose a color for '+e; var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[e]); it.appendChild(sw); it.appendChild(document.createTextNode(e));
+  var lg=el('div','plegend'); list.forEach(function(e){ var it=el('button','pli'); it.dataset.place=e; it.title='Click or right-click to choose a color for '+e; var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[e]); it.appendChild(sw); it.appendChild(activeDocument.createTextNode(e));
     var pick=function(ev){ ev.preventDefault(); ev.stopPropagation(); if(ev.type==='click'&&(ev.metaKey||ev.ctrlKey)){ spotSet(e); return; } placePick(it,e,keys[e],'focusColor'); }; it.onclick=pick; it.oncontextmenu=pick; if(S.set.spot===e)it.classList.add('lit');
     /* drag a name left or right to reorder; the order also stacks shared days and the summary (Nick, Nov 30) */
     it.draggable=true; it.ondragstart=function(ev){ ev.dataTransfer.setData('text/plain',e); ev.dataTransfer.effectAllowed='move'; it.classList.add('lifting'); }; it.ondragend=function(){ it.classList.remove('lifting'); };
@@ -415,7 +415,7 @@ function focusLegend(bar,old){ var keys=focusKeys(), seen={}; $('year').querySel
 function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.contains('places'), old=bar.querySelector('.plegend');
   /* in Where you've lived the same legend stays, and the link in the same spot leads back (Nick, Nov 30: back and forth without moving the mouse) */
   if(S.set.view==='lived'&&PF.advanced){ var L=placeLegend.last||[], ks=placeKeys(), lg0=el('div','plegend');
-    L.forEach(function(p){ var it=airAttr(el('span','pli'),p), sw=el('span','psw'); sw.style.backgroundImage=placeBg(ks[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p)); lg0.appendChild(it); });
+    L.forEach(function(p){ var it=airAttr(el('span','pli'),p), sw=el('span','psw'); sw.style.backgroundImage=placeBg(ks[p]); it.appendChild(sw); it.appendChild(activeDocument.createTextNode(p)); lg0.appendChild(it); });
     var bk=el('button','plopen','\u2190 Back to the calendar'); bk.onclick=function(e){ e.stopPropagation(); setView('year'); }; lg0.appendChild(bk);
     if(old)old.replaceWith(lg0); else bar.appendChild(lg0); placeLegend.k=null; return; }
   if(root.classList.contains('focusing')){ focusLegend(bar,old); return; }
@@ -426,7 +426,7 @@ function placeLegend(){ var bar=$('cats'), root=$('year'), on=root.classList.con
   var order=placeOrder(), keys=placeKeys(order), list=order.filter(function(p){ return seen[p]; }), k=list.map(function(p){ return p+'='+keys[p]; }).join('|'); placeLegend.last=list;
   if(old&&placeLegend.k===k&&!old.querySelector('.ppick'))return; if(old&&old.querySelector('.ppick')&&placeLegend.k===k)return; placeLegend.k=k;
   var lg=el('div','plegend'); list.forEach(function(p){ var it=airAttr(el('button','pli'),p); it.dataset.place=p; it.setAttribute('aria-description','Click or right-click to choose a color for '+p);
-    var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(document.createTextNode(p));
+    var sw=el('span','psw'); sw.style.backgroundImage=placeBg(keys[p]); it.appendChild(sw); it.appendChild(activeDocument.createTextNode(p));
     it.onclick=it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); if(e.type==='click'&&(e.metaKey||e.ctrlKey)){ spotSet(p); return; } placePick(it,p,keys[p]); }; if(S.set.spot===p)it.classList.add('lit'); lg.appendChild(it); });
   spotChip(lg);
   var ay=el('button','plopen','Across the years \u2192'); ay.onclick=function(e){ e.stopPropagation(); openPlacesLife(); }; lg.appendChild(ay);
@@ -449,7 +449,7 @@ function effortMarks(){ if(!PF.advanced||S.set.view==='life'||S.set.view==='live
     PF.root.querySelectorAll('#year [data-id="'+n.id+'"]').forEach(function(x){ x.classList.add('eff'); if(solo&&n.effort.indexOf(solo)>=0)x.classList.add('effon');
       if(S.set.effTagsOff||S.set.noNames)return; var lab=x.querySelector('.lab'); if(!lab||lab.querySelector('.etag'))return;
       var t=n.effort[0], txt=Array.from(t.trim().split(/\s+/).map(function(w){return Array.from(w)[0]||''}).join('')).slice(0,3).join('');   /* initials everywhere, spans too (Nick, Nov 30); by characters, so an emoji stays whole */
-      var tg=document.createElement('span'); tg.className='etag'; tg.textContent=txt; tg.title='Effort: '+n.effort.join(', '); lab.insertBefore(tg,lab.firstChild); }); }); }
+      var tg=activeDocument.createElement('span'); tg.className='etag'; tg.textContent=txt; tg.title='Effort: '+n.effort.join(', '); lab.insertBefore(tg,lab.firstChild); }); }); }
 function renderYear0(){
   if(S.set.view==='life'){ renderLife(); return; }
   if(S.set.view==='lived'&&PF.advanced){ renderLived(); return; }
@@ -466,7 +466,7 @@ function renderYear0(){
   var h=el('div','heads');h.style.gridTemplateColumns=COLS;h.appendChild(el('div'));
   for(var i=1;i<=NC;i++)h.appendChild(el('div'));
   function someFold(lab){   /* the Sometime column folds to a sliver: a quiet ‹ to fold, › to open */
-    var b=el('button','sfold'); var sar=el('span','sar'); sar.setAttribute('aria-hidden','true'); sar.appendChild(svgEl(chev(S.set.someMin?'r':'l',14))); b.replaceChildren.apply(b,(lab&&!S.set.someMin?[document.createTextNode(((typeof SP!=='undefined'&&SP&&SP.someLabel)||'Sometime')+' ')]:[]).concat([sar]));
+    var b=el('button','sfold'); var sar=el('span','sar'); sar.setAttribute('aria-hidden','true'); sar.appendChild(svgEl(chev(S.set.someMin?'r':'l',14))); b.replaceChildren.apply(b,(lab&&!S.set.someMin?[activeDocument.createTextNode(((typeof SP!=='undefined'&&SP&&SP.someLabel)||'Sometime')+' ')]:[]).concat([sar]));
     b.title=S.set.someMin?'Show the Sometime column':'Fold the Sometime column'; b.setAttribute('aria-expanded',!S.set.someMin); b.setAttribute('aria-label',b.title);
     b.onclick=function(e){ e.stopPropagation(); S.set.someMin=!S.set.someMin; save(); renderYear(); }; return b; }
   var sl=el('div','sl'), sb=someFold(true);
@@ -586,11 +586,11 @@ function renderLife(){
   var root=$('year');root.textContent='';root.classList.add('life');
   var cats=S.cats.filter(function(c){return S.hidden.indexOf(c.id)<0});
   var top=el('div','lhead');
-  var bl=el('label','lborn');bl.appendChild(document.createTextNode('Born'));var bi=el('input');bi.className='num';bi.inputMode='numeric';bi.placeholder='year';bi.value=S.born||'';bi.setAttribute('aria-label','Year you were born');
+  var bl=el('label','lborn');bl.appendChild(activeDocument.createTextNode('Born'));var bi=el('input');bi.className='num';bi.inputMode='numeric';bi.placeholder='year';bi.value=S.born||'';bi.setAttribute('aria-label','Year you were born');
   bi.onchange=function(){ var v=parseInt(bi.value,10); S.born=(v>1900&&v<=new Date().getFullYear())?v:null; save(); renderYear(); };bl.appendChild(bi);top.appendChild(bl);
   var lg=el('div','llegend');
   cats.forEach(function(c){ var g=el('div','lg');var h=el('b','',c.name);h.prepend(mk(c.mark));g.appendChild(h);
-    strandsOf(c.id).forEach(function(t){ var s=el('button','lst');s.title='Rename '+t.name+' or change its colour';var sw=el('i');sw.style.background=strandColor(t);s.appendChild(sw);s.appendChild(document.createTextNode(t.name));s.onclick=function(e){ e.stopPropagation(); var r=s.getBoundingClientRect(); strandColorPop(t,r.left,r.bottom); };g.appendChild(s); });
+    strandsOf(c.id).forEach(function(t){ var s=el('button','lst');s.title='Rename '+t.name+' or change its colour';var sw=el('i');sw.style.background=strandColor(t);s.appendChild(sw);s.appendChild(activeDocument.createTextNode(t.name));s.onclick=function(e){ e.stopPropagation(); var r=s.getBoundingClientRect(); strandColorPop(t,r.left,r.bottom); };g.appendChild(s); });
     lg.appendChild(g); });
   top.appendChild(lg);
   top.appendChild(el('div','small lhint','Drag across months in a band to add a stretch. Click a stretch to change it.'));

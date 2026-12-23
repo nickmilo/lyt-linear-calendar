@@ -28,15 +28,15 @@ var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.P
     var have = rows.map(function (r) { return r.k; });
     Object.keys(extra).forEach(function (k) { if (k === 'position' || have.indexOf(k) >= 0) return; var v = extra[k]; rows.push({ k: k, v: v == null ? [] : Array.isArray(v) ? v.map(String) : [String(v)] }); });
     rows.forEach(function (r) {
-      var k = document.createElement('div'); k.className = 'pk'; k.textContent = r.k; box.appendChild(k);
-      var v = document.createElement('div'); v.className = 'pv';
-      if (!r.v.length) { var e = document.createElement('span'); e.className = 'empty'; e.textContent = 'Empty'; v.appendChild(e); }
-      r.v.forEach(function (x) { var wl = String(x).match(/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/), t = document.createElement('span');
+      var k = activeDocument.createElement('div'); k.className = 'pk'; k.textContent = r.k; box.appendChild(k);
+      var v = activeDocument.createElement('div'); v.className = 'pv';
+      if (!r.v.length) { var e = activeDocument.createElement('span'); e.className = 'empty'; e.textContent = 'Empty'; v.appendChild(e); }
+      r.v.forEach(function (x) { var wl = String(x).match(/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/), t = activeDocument.createElement('span');
         if (wl) { t.className = 'plink'; t.textContent = wl[2] || wl[1]; t.title = 'Open ' + wl[1]; t.onclick = function () { PLUGIN.app.workspace.openLinkText(wl[1], path || '', 'tab'); }; }
         else { t.className = r.v.length > 1 || /^(category|collections|tags)$/i.test(r.k) ? 'tag' : ''; t.textContent = x; }
         v.appendChild(t); });
       box.appendChild(v); });
-    if (f) { var o = document.createElement('button'); o.className = 'popen'; o.textContent = 'Open the full note'; o.title = path; o.onclick = function () { PLUGIN.app.workspace.getLeaf('tab').openFile(f); }; box.appendChild(o); }
+    if (f) { var o = activeDocument.createElement('button'); o.className = 'popen'; o.textContent = 'Open the full note'; o.title = path; o.onclick = function () { PLUGIN.app.workspace.getLeaf('tab').openFile(f); }; box.appendChild(o); }
     function unq(x) { x = x.trim(); if (/^".*"$/.test(x)) { try { return JSON.parse(x); } catch (e) {} } return x; }
   },
   /* Plan, Reflection and the year note's fields show rendered, by Obsidian's own Markdown renderer */
@@ -59,11 +59,11 @@ var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.P
   openPath: function (path) { var f = PLUGIN && PLUGIN.app.vault.getAbstractFileByPath(path); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); else if (PLUGIN) new obsidian.Notice('Can\u2019t find ' + path); },
   openFile: function (id) { var f = FILE[id] && PLUGIN.app.vault.getAbstractFileByPath(FILE[id]); if (f) PLUGIN.app.workspace.getLeaf('tab').openFile(f); },
   /* Auto: Play when Obsidian is light, LYT Mode when it is dark */
-  themeName: function (t) { if (t === 'play' || t === 'paper' || t === 'dark') return t; return document.body.classList.contains('theme-dark') ? 'dark' : 'play'; } };
-function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  themeName: function (t) { if (t === 'play' || t === 'paper' || t === 'dark') return t; return activeDocument.body.classList.contains('theme-dark') ? 'dark' : 'play'; } };
+function download(blob, name) { var a = activeDocument.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; activeDocument.body.appendChild(a); a.click(); window.setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 var ED = null, NAMES = null;   /* NAMES: the vault's note names for effort suggestions */
-function edClose() { if (!ED) return; cancelAnimationFrame(ED.raf); try { ED.leaf.detach(); } catch (e) {} ED.host.remove(); ED = null; }
+function edClose() { if (!ED) return; window.cancelAnimationFrame(ED.raf); try { ED.leaf.detach(); } catch (e) {} ED.host.remove(); ED = null; }
 function edShow(n, slot) {
   var app = PLUGIN && PLUGIN.app, path = FILE[n.id], f = path && app && app.vault.getAbstractFileByPath(path);
   var W = app && app.workspace;
@@ -73,7 +73,7 @@ function edShow(n, slot) {
     try {
       var Split = W.rootSplit.constructor, split = new Split(W, 'vertical');
       split.getRoot = function () { return W.rootSplit; }; split.getContainer = function () { return W.rootSplit; };
-      var host = document.body.appendChild(document.createElement('div')); host.className = 'lytlc-ed'; host.appendChild(split.containerEl);
+      var host = activeDocument.body.appendChild(activeDocument.createElement('div')); host.className = 'lytlc-ed'; host.appendChild(split.containerEl);
       var leaf = W.createLeafInParent(split, 0);
       ED = { id: n.id, path: path, split: split, leaf: leaf, host: host, slot: slot, raf: 0 };
       leaf.openFile(f, { state: { mode: 'source', source: false }, active: false });
@@ -83,10 +83,10 @@ function edShow(n, slot) {
 }
 /* keep the editor over its slot while the panel scrolls, moves or rebuilds; close it once the slot is gone or the panel shuts */
 function edTick() {
-  if (!ED) return; cancelAnimationFrame(ED.raf);
+  if (!ED) return; window.cancelAnimationFrame(ED.raf);
   var s = ED.slot, aside = s && s.isConnected && s.closest('aside'), panel = aside && aside.classList.contains('open') ? aside : null;
   /* a panel that is still opening (or rebuilding) gets a moment before the editor lets go */
-  if (!panel) { ED.host.classList.add('is-off'); if (!aside || (ED.off = ED.off || Date.now(), Date.now() - ED.off > 400)) { edClose(); return; } ED.raf = requestAnimationFrame(edTick); return; }
+  if (!panel) { ED.host.classList.add('is-off'); if (!aside || (ED.off = ED.off || Date.now(), Date.now() - ED.off > 400)) { edClose(); return; } ED.raf = window.requestAnimationFrame(edTick); return; }
   ED.off = 0;
   var r = s.getBoundingClientRect(), pr = panel.getBoundingClientRect(), top = Math.max(r.top, pr.top), bot = Math.min(r.bottom, pr.bottom), h = ED.host;
   if (bot - top < 4) h.classList.add('is-off'); else {
@@ -94,14 +94,14 @@ function edTick() {
     h.style.setProperty('--ed-x', r.left + 'px'); h.style.setProperty('--ed-y', top + 'px'); h.style.setProperty('--ed-w', r.width + 'px');
     h.style.setProperty('--ed-h', (bot - top) + 'px'); h.style.setProperty('--ed-full', r.height + 'px'); h.style.setProperty('--ed-shift', (r.top - top) + 'px');
   }
-  ED.raf = requestAnimationFrame(edTick);
+  ED.raf = window.requestAnimationFrame(edTick);
 }
 
 /* settings live in the plugin's data; the notes live in the vault */
 var saveTimer = null;
 function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(function () { if (PLUGIN) PLUGIN.saveData({ year: S.year, cats: S.cats, hidden: S.hidden, set: S.set, folder: FOLDER }); }, 300);
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(function () { if (PLUGIN) PLUGIN.saveData({ year: S.year, cats: S.cats, hidden: S.hidden, set: S.set, folder: FOLDER }); }, 300);
   SYNC.later();
 }
 
@@ -206,11 +206,11 @@ function putSection(text, head, val) {
 function freePath(p) { var vault = PLUGIN.app.vault, base = p.replace(/\.md$/, ''), i = 2; while (vault.getAbstractFileByPath(p)) { p = base + ' ' + i + '.md'; i++; } return p; }
 async function ensureFolder(p) { var dir = p.split('/').slice(0, -1).join('/'), vault = PLUGIN.app.vault, acc = '';
   for (var part of dir.split('/')) { acc = acc ? acc + '/' + part : part; if (!vault.getAbstractFileByPath(acc)) { try { await vault.createFolder(acc); } catch (e) {} } } }
-function typing() { var a = document.activeElement; return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && ((PF.layer && PF.layer.contains(a)) || (PF.root && PF.root.contains(a)))); }
+function typing() { var a = activeDocument.activeElement; return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && ((PF.layer && PF.layer.contains(a)) || (PF.root && PF.root.contains(a)))); }
 
 var SYNC = {
   timer: null, busy: false, again: false,
-  later: function () { clearTimeout(SYNC.timer); SYNC.timer = setTimeout(SYNC.run, 700); },
+  later: function () { window.clearTimeout(SYNC.timer); SYNC.timer = window.setTimeout(SYNC.run, 700); },
   run: async function () {
     if (!PLUGIN || !SYNC.ready) return;
     if (SYNC.busy) { SYNC.again = true; return; }
@@ -326,7 +326,7 @@ function untip(box, labels) {
   box.querySelectorAll('[aria-label]').forEach(function (x) {
     var s = x.getAttribute('aria-label'); x.removeAttribute('aria-label');
     if (x.getAttribute('title')) return;
-    var id = TIPS[s]; if (!id || !document.getElementById(id)) { id = TIPS[s] = 'lytlc-lbl-' + (++tipN); var sp = labels.appendChild(document.createElement('span')); sp.id = id; sp.className = 'sr'; sp.textContent = s; }
+    var id = TIPS[s]; if (!id || !activeDocument.getElementById(id)) { id = TIPS[s] = 'lytlc-lbl-' + (++tipN); var sp = labels.appendChild(activeDocument.createElement('span')); sp.id = id; sp.className = 'sr'; sp.textContent = s; }
     x.setAttribute('aria-labelledby', id); });
 }
 function refresh() { if (!VIEW) return; histBase(); renderCats(); renderYear(); if (typeof shapeSync === 'function') shapeSync(); }
@@ -367,12 +367,12 @@ class LinearCalendarView extends obsidian.ItemView {
     /* the calendar's fixed skeleton (src/core/app.html, built in, no user text), parsed and added as elements (Dec 23) */
     c.prepend.apply(c, Array.from(new DOMParser().parseFromString(APP_HTML, 'text/html').body.childNodes));
     /* pop-ups and cards float over the whole window, so they live outside the pane */
-    var layer = document.body.appendChild(document.createElement('div')); layer.className = 'lytlc lytlc-layer';
+    var layer = activeDocument.body.appendChild(activeDocument.createElement('div')); layer.className = 'lytlc lytlc-layer';
     FLOATING.forEach(function (id) { var x = c.querySelector('#' + id); if (x) layer.appendChild(x); });
     this.layer = layer;
     var mirror = function () { ['data-lc-theme', 'data-font'].forEach(function (a) { var v = c.getAttribute(a); if (v) layer.setAttribute(a, v); }); layer.style.cssText = c.style.cssText; };
     this.mo = new MutationObserver(mirror); this.mo.observe(c, { attributes: true, attributeFilter: ['data-lc-theme', 'data-font', 'style'] });
-    var labels = layer.appendChild(document.createElement('div')); labels.hidden = true;
+    var labels = layer.appendChild(activeDocument.createElement('div')); labels.hidden = true;
     var tidy = function () { untip(c, labels); untip(layer, labels); };
     this.tips = new MutationObserver(tidy); [c, layer].forEach(function (x) { self.tips.observe(x, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label'] }); });
     /* renaming a focus effort: a note the calendar made in Efforts/ is renamed with it (links follow); any other note keeps its name and the focus moves to the new name's note */
@@ -400,8 +400,8 @@ class LinearCalendarView extends obsidian.ItemView {
       Object.keys(n).forEach(function (k) { delete n[k]; }); Object.assign(n, r); SNAP[id] = ns;
       if (!onlyText) { histBase(); renderYear(); } return true; };
     var pend = {};
-    var later = function (f, data, cache) { if (f && ours(f.path)) return; if (!matters(f, data, cache)) return; if (f && f.path) pend[f.path] = f; else pend['*'] = 1; clearTimeout(self.timer); self.timer = setTimeout(async function again() {
-      if (drag || typing() || SYNC.busy) { self.timer = setTimeout(again, 800); return; }
+    var later = function (f, data, cache) { if (f && ours(f.path)) return; if (!matters(f, data, cache)) return; if (f && f.path) pend[f.path] = f; else pend['*'] = 1; window.clearTimeout(self.timer); self.timer = window.setTimeout(async function again() {
+      if (drag || typing() || SYNC.busy) { self.timer = window.setTimeout(again, 800); return; }
       var ps = Object.keys(pend), fs = ps.map(function (k) { return pend[k]; }); pend = {};
       if (ps.length && ps.length <= 3 && ps.indexOf('*') < 0) { var all = true; for (var i = 0; i < fs.length; i++) { if (!(await quick(fs[i]))) { all = false; break; } } if (all) return; }
       readVault(self.app).then(refresh); }, 900); };
@@ -420,7 +420,7 @@ class LinearCalendarView extends obsidian.ItemView {
   onResize() { if (VIEW === this && typeof relayout === 'function') relayout(); }
   async onClose() {
     if (VIEW !== this) return;
-    clearTimeout(this.timer); clearTimeout(SYNC.timer); await SYNC.run();
+    window.clearTimeout(this.timer); window.clearTimeout(SYNC.timer); await SYNC.run();
     if (this.ac) this.ac.abort(); if (this.mo) this.mo.disconnect(); if (this.tips) this.tips.disconnect(); if (this.layer) this.layer.remove();
     edClose(); VIEW = null; SYNC.ready = false; PF.signal = null;
   }
@@ -439,7 +439,7 @@ class LinearCalendarPlugin extends obsidian.Plugin {
     this.addCommand({ id: 'open', name: 'Open linear calendar', callback: function () { self.open(); } });
     this.addSettingTab(new LinearCalendarSettings(this.app, this));
   }
-  onunload() { ['lc-mkdefs'].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); }); }
+  onunload() { ['lc-mkdefs'].forEach(function (id) { var x = activeDocument.getElementById(id); if (x) x.remove(); }); }
   async open() {
     var ws = this.app.workspace, leaf = ws.getLeavesOfType(VIEW_TYPE)[0];
     if (!leaf) { leaf = ws.getLeaf(true); await leaf.setViewState({ type: VIEW_TYPE, active: true }); }

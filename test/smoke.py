@@ -57,7 +57,7 @@ with sync_playwright() as p:
   pg=b.new_page(viewport={'width':1300,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.set_content('<!doctype html><html><head><style>button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 12px;height:30px;font-weight:500;background:#eee;border:0;border-radius:8px;box-shadow:0 2px 3px rgba(0,0,0,.3);white-space:nowrap} button:not(.clickable-icon):hover{background:#ddd;box-shadow:0 2px 3px rgba(0,0,0,.5)} input[type=text],input:not([type]),textarea{height:30px;border-radius:5px;padding:4px 8px;background:#f3f3f3;border:1px solid #ccc;font-size:13px} input:focus{box-shadow:0 0 0 2px #88f} .workspace-leaf-content{position:absolute;left:220px;top:40px;right:0;bottom:0;display:flex;flex-direction:column} .view-content{flex:1;min-height:0}</style><style>'+CSS+'</style></head><body class="theme-light"><div class="workspace-leaf-content"></div></body></html>')
   pg.add_script_tag(content='window.__files='+json.dumps(FILES)+';'+STUB)
-  pg.evaluate("src=>{ var module={exports:null}; new Function('require','module',src)(function(m){ return m==='obsidian'||!window.__node?window.__obs:window.__node(m); },module); window.__P=module.exports; }",MAIN)
+  pg.evaluate("src=>{ window.activeDocument=document; var module={exports:null}; new Function('require','module',src)(function(m){ return m==='obsidian'||!window.__node?window.__obs:window.__node(m); },module); window.__P=module.exports; }",MAIN)
   pg.evaluate("async()=>{ var pl=new window.__P(window.__app); await pl.onload(); var v=window.__view({app:window.__app}); window.__v=v; await v.onOpen(); }")
   pg.wait_for_timeout(300)
   text=lambda p_: pg.evaluate("p=>window.__F[p]&&window.__F[p].text",p_)

@@ -16,7 +16,7 @@ function livedBody(box,mode){ var ev=whereEvents(), off=S.set.livedOff||[];   /*
   var tally={}; years.forEach(function(Y0){ Y0.t={}; Y0.off=0; Y0.days.forEach(function(d){ if(d.place){ tally[d.place]=(tally[d.place]||0)+1; if(off.indexOf(d.place)>=0){ Y0.off++; return; } Y0.t[d.place]=(Y0.t[d.place]||0)+1; } }); });
   order=order.slice().sort(function(a,b){ return (tally[b]||0)-(tally[a]||0)||a.localeCompare(b); });   /* by days spent, most first (Nick, Nov 30: the old order by flights 'breaks apart') */
   if(mode==='days'){
-    var LW=44, avail=Math.max(600,(box.clientWidth||1000)-LW-12), CW=avail/366, RH=18,   /* the same row height in both modes (Nov 30) */ cv=document.createElement('canvas'), W=LW+Math.ceil(366*CW)+8, H=22+years.length*RH, dpr=window.devicePixelRatio||1;
+    var LW=44, avail=Math.max(600,(box.clientWidth||1000)-LW-12), CW=avail/366, RH=18,   /* the same row height in both modes (Nov 30) */ cv=activeDocument.createElement('canvas'), W=LW+Math.ceil(366*CW)+8, H=22+years.length*RH, dpr=window.devicePixelRatio||1;
     cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px'; var c=cv.getContext('2d'); c.scale(dpr,dpr);
     var cs=getComputedStyle(box); c.font='600 11px '+cs.fontFamily; c.fillStyle=cs.color;
     MN.forEach(function(m,i){ var d=Math.round((Date.UTC(2001,i,1)-Date.UTC(2001,0,1))/864e5); c.fillText(m,LW+d*CW,12); });
@@ -36,7 +36,7 @@ function livedBody(box,mode){ var ev=whereEvents(), off=S.set.livedOff||[];   /*
       if(!known)bar.classList.add('none'); row.appendChild(bar); body.appendChild(row); });
   }
   /* every place here is right-clickable (and clickable) for its color, as in the calendar's legend (Nov 30) */
-  var lg=el('div','plleg'), items={}; order.filter(function(p){ return tally[p]; }).forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; var s2=el('span','psw'); s2.style.background=col(p); it.appendChild(s2); it.appendChild(document.createTextNode(p+' · '+tally[p]+' d'));
+  var lg=el('div','plleg'), items={}; order.filter(function(p){ return tally[p]; }).forEach(function(p){ var it=el('button','pli'); it.dataset.place=p; var s2=el('span','psw'); s2.style.background=col(p); it.appendChild(s2); it.appendChild(activeDocument.createTextNode(p+' · '+tally[p]+' d'));
     if(off.indexOf(p)>=0)it.classList.add('off'); it.dataset.air=p+(airportName(p)?' \u00b7 '+airportName(p):'')+' \u00b7 '+tally[p]+' days in all'; it.setAttribute('aria-description','Click to leave out or bring back; right-click for its color');
     it.onclick=function(e){ e.stopPropagation(); var L=S.set.livedOff=S.set.livedOff||[], i=L.indexOf(p); if(i>=0)L.splice(i,1); else L.push(p); save(); renderYear(); };
     it.oncontextmenu=function(e){ e.preventDefault(); e.stopPropagation(); placePick(it,p,keys[p]); }; items[p]=it; lg.appendChild(it); });
@@ -73,8 +73,8 @@ function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', 
   out+='<polygon points="'+(W-20)+','+(y-9)+' '+(W-20)+','+(y+5)+' '+(W-32)+','+(y-2)+'" '+paint('#13b6e3','#6c2f90',1,0,0,0)+'/>';
   return '<svg class="pr-cover" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+'</defs>'+out+'</svg>'; }
 /* the calendar's own styles for the print frame. In Obsidian only ours and our fonts: the app's own styles, copied into a bare page, left the preview blank (Nov 30) */
-function printCss(){ var all=[].slice.call(document.querySelectorAll('style,link[rel="stylesheet"]'));
-  if(PF.root===document.body)return all.map(function(x){ return x.outerHTML; }).join('');
+function printCss(){ var all=[].slice.call(activeDocument.querySelectorAll('style,link[rel="stylesheet"]'));
+  if(PF.root===activeDocument.body)return all.map(function(x){ return x.outerHTML; }).join('');
   var ours=all.filter(function(x){ return x.id==='lytlc-fonts'||(x.tagName==='STYLE'&&x.textContent.indexOf('lytlc')>=0)||(x.tagName==='LINK'&&/lyt-linear-calendar/.test(x.href||'')); });
   return (ours.length>1?ours:all).map(function(x){ return x.outerHTML; }).join(''); }
 /* PDF viewers (macOS Preview and Quick Look) draw a thin gradient line as its first color only (Nick, Dec 18: blue spans came out purple).
@@ -98,14 +98,14 @@ function bandRects(st,x1,y1,x2,y2,NS){ var dx=x2-x1, dy=y2-y1, L=Math.sqrt(dx*dx
   for(var k=0;k<BANDS;k++)out+='<rect x="'+(k*L/BANDS-1)+'" y="-400" width="'+(L/BANDS+2)+'" height="800" fill="'+bandColor(st,(k+.5)/BANDS)+'"/>';
   return out+'</g>'; }
 var bandSeq=0;
-function bandMarks(root){ var defs=document.getElementById('lc-mkdefs'), NS='http://www.w3.org/2000/svg'; if(!defs)return;
+function bandMarks(root){ var defs=activeDocument.getElementById('lc-mkdefs'), NS='http://www.w3.org/2000/svg'; if(!defs)return;
   [].forEach.call(root.querySelectorAll('.seg svg, .sch svg, .cellmark svg'),function(sv){ [].forEach.call(sv.querySelectorAll('[fill^="url(#"]'),function(e){
     var m=/url\(#([^)]+)\)/.exec(e.getAttribute('fill')), g=m&&defs.querySelector('[id="'+m[1]+'"]'); if(!g)return;
     var st=[].map.call(g.querySelectorAll('stop'),function(x){ return [x.getAttribute('stop-color')||'#000',+(x.getAttribute('offset')||0)]; }); if(!st.length)return;
     var num=function(k,d){ var v=g.getAttribute(k); return v==null?d:parseFloat(v)*(/%/.test(v)?1:100); }, x1=num('x1',0), y1=num('y1',0), x2=num('x2',100), y2=num('y2',0);
-    var id='lcb'+(++bandSeq), cp=document.createElementNS(NS,'clipPath'); cp.setAttribute('id',id); cp.appendChild(e.cloneNode(false)); cp.firstChild.removeAttribute('fill'); cp.firstChild.removeAttribute('class');
-    var gg=document.createElementNS(NS,'g'); gg.setAttribute('clip-path','url(#'+id+')'); svgKids(gg,bandRects(st,x1,y1,x2,y2));
-    var dd=sv.querySelector('defs')||sv.insertBefore(document.createElementNS(NS,'defs'),sv.firstChild); dd.appendChild(cp); e.parentNode.insertBefore(gg,e); e.setAttribute('fill','none'); }); });
+    var id='lcb'+(++bandSeq), cp=activeDocument.createElementNS(NS,'clipPath'); cp.setAttribute('id',id); cp.appendChild(e.cloneNode(false)); cp.firstChild.removeAttribute('fill'); cp.firstChild.removeAttribute('class');
+    var gg=activeDocument.createElementNS(NS,'g'); gg.setAttribute('clip-path','url(#'+id+')'); svgKids(gg,bandRects(st,x1,y1,x2,y2));
+    var dd=sv.querySelector('defs')||sv.insertBefore(activeDocument.createElementNS(NS,'defs'),sv.firstChild); dd.appendChild(cp); e.parentNode.insertBefore(gg,e); e.setAttribute('fill','none'); }); });
   /* rings (special calendars): the ring's gradient as banded artwork under the white center */
   [].forEach.call(root.querySelectorAll('.seg[style*="--ring"]'),function(sg){ var g=sg.style.getPropertyValue('--ring')||'', st=[], re=/#([0-9a-f]{3,6})\b(?:\s+([\d.]+)%)?/gi, mm, an=/(-?[\d.]+)deg/.exec(g), A=an?+an[1]:180;
     while((mm=re.exec(g)))st.push(['#'+mm[1],mm[2]!=null?+mm[2]/100:null]); if(st.length<2)return; st.forEach(function(x,i){ if(x[1]==null)x[1]=i/(st.length-1); });
@@ -119,7 +119,7 @@ function printDoc(o){ var bw=!!o.bw;
   var html; try{ PRINTSKIP={}; (o.skip||[]).forEach(function(id){ PRINTSKIP[id]=1; }); PRINTING=true; renderYear(); PRINTING=false; PRINTSKIP=null; var cl=$('year').cloneNode(true); sliceLines(cl); bandMarks(cl); if(o.blank)[].forEach.call(cl.querySelectorAll('.seg,.cellmark,.sch,.trace,.ghost,.smore'),function(x){ x.remove(); }); var ts=o.ts||1; if(ts!==1&&!o.blank)[].forEach.call(cl.querySelectorAll('.mrow'),function(r,i){ var k=0; r.style.gridTemplateRows=(r.style.gridTemplateRows||'').replace(/([\d.]+)px/g,function(m,n){ var f=k++===0?1+(ts-1)*.5:ts; return Math.round(n*f)+'px'; }); });   /* rows grow with the text, so names never run into the day numbers */ html=cl.outerHTML; }
   finally{ PRINTING=false; S.hidden=keep.hid; S.set.ghost=keep.ghost; S.set.someMin=keep.some; S.set.scroll=keep.scroll; S.set.half=keep.half; S.set.places=keep.places; S.set.view=keep.view; S.set.condensed=keep.cond; S.year=keep.year; Y=keep.y; holdScroll=Date.now()+600; renderYear(); PF.scroller.scrollTo(0,keep.sy); }
   var A4=o.paper==='a4', W=A4?1050:990, H=A4?715:730, css=printCss();
-  var defs=document.getElementById('lc-mkdefs'), root=PF.root, te=PF.themeEl;
+  var defs=activeDocument.getElementById('lc-mkdefs'), root=PF.root, te=PF.themeEl;
   var hid=o.hidden||S.hidden, legend=o.blank?'':S.cats.filter(function(c){ return hid.indexOf(c.id)<0&&!c.more; }).map(function(c){ return '<span class="pr-li">'+mk(c.mark).outerHTML+esc(c.name)+'</span>'; }).join('');
   var P='@page{size:'+(A4?'A4':'letter')+' landscape;margin:8mm}.bar i.lc-sliced{background:none!important;display:flex}.bar i.lc-sliced>b{flex:1 1 0;height:100%}html,body{margin:0;padding:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}'+
     '.pr-sheet{position:relative;width:'+W+'px;height:'+H+'px;overflow:hidden;background:#fff;color:#1f1d1e;--bg:#fff!important;--ink:#1f1d1e!important;--title:#1f1d1e!important;--muted:#6b6b6b!important;--faint:#9a9a9a!important;--line:#dedede!important;--edge:#cfcfcf!important;--band:#f6f6f6!important;--weekend:'+(bw?'#f3f3f3':'#f6f5f8')+'!important;--sel:transparent!important}'+
@@ -139,17 +139,17 @@ function printDoc(o){ var bw=!!o.bw;
    So the finished preview is saved as a page of its own and opened in the web browser, which prints it on plain white. Falls back to the window if it can't. */
 function printInBrowser(f,O){ try{ if(typeof require!=='function'||PF.desktop===false)return false;   /* the desktop app only (PF.desktop from the plugin); phones fall back to printing in a window */ var fs=require('fs'), os=require('os'), path=require('path'), sh=require('electron').shell; if(!fs||!sh||!sh.openPath)return false;
   var d=f.contentDocument; if(!d)return false; var y=O.year||Y, fp=path.join(os.tmpdir(),y+' LYT Linear Calendar.html');
-  var html='<!doctype html>'+d.documentElement.outerHTML.replace('</body>','<style>html,body{background:#fff!important}</style><script>window.addEventListener("load",function(){ setTimeout(function(){ window.print(); },500); });<\/script></body>');
+  var html='<!doctype html>'+d.documentElement.outerHTML.replace('</body>','<style>html,body{background:#fff!important}</style><script>window.addEventListener("load",function(){ window.setTimeout(function(){ window.print(); },500); });<\/script></body>');
   fs.writeFileSync(fp,html,'utf8'); sh.openPath(fp); toast('Opening it in your browser to print'); return true; }catch(e){ return false; } }
 /* fill a frame with the sheet, in the page's own styles and theme */
 function escA(v){ return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
-function fillFrame(f,D){ var d=f.contentDocument, root=PF.root, te=PF.themeEl, inner=root!==document.body;
+function fillFrame(f,D){ var d=f.contentDocument, root=PF.root, te=PF.themeEl, inner=root!==activeDocument.body;
   /* the whole sheet goes in with the page itself (Dec 23: no HTML inserted into an element afterwards, per Obsidian's review) */
   var hs=inner?'<div class="'+escA(root.className)+' lc-prhost" style="'+escA(root.getAttribute('style')||'')+'">':'', he=inner?'</div>':'';
-  d.open(); d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+D.y+' LYT Linear Calendar</title>'+D.css+'<style>'+D.P+'.lc-prhost{overflow:visible!important;height:auto!important}</style></head><body class="'+escA(document.body.className)+'">'+(D.defs||'')+hs+D.body+he+'</body></html>'); d.close();
-  [].forEach.call(document.documentElement.attributes,function(a){ if(a.name!=='style')d.documentElement.setAttribute(a.name,a.value); });
-  if(te&&te!==document.documentElement&&te!==root&&te.getAttribute('style'))d.documentElement.setAttribute('style',te.getAttribute('style'));
-  if(document.documentElement.getAttribute('style'))d.documentElement.setAttribute('style',document.documentElement.getAttribute('style'));
+  d.open(); d.write('<!doctype html><html><head><meta charset="utf-8"><title>'+D.y+' LYT Linear Calendar</title>'+D.css+'<style>'+D.P+'.lc-prhost{overflow:visible!important;height:auto!important}</style></head><body class="'+escA(activeDocument.body.className)+'">'+(D.defs||'')+hs+D.body+he+'</body></html>'); d.close();
+  [].forEach.call(activeDocument.documentElement.attributes,function(a){ if(a.name!=='style')d.documentElement.setAttribute(a.name,a.value); });
+  if(te&&te!==activeDocument.documentElement&&te!==root&&te.getAttribute('style'))d.documentElement.setAttribute('style',te.getAttribute('style'));
+  if(activeDocument.documentElement.getAttribute('style'))d.documentElement.setAttribute('style',activeDocument.documentElement.getAttribute('style'));
   var fit=function(){ var yr=d.querySelector('.pr-body .year'), pb=d.querySelector('.pr-body'); if(yr&&pb){ yr.style.transform=''; yr.style.width=''; var k=Math.min(1,pb.clientHeight/yr.scrollHeight,pb.clientWidth/yr.scrollWidth); if(k<1){ yr.style.transform='scale('+k+')'; yr.style.width=(100/k)+'%'; } } };
   d.addEventListener('keydown',function(e){ if(e.key==='Escape')closePrint(); });
   fit(); if(d.fonts&&d.fonts.ready)d.fonts.ready.then(fit); return d; }
@@ -158,7 +158,7 @@ function fillFrame(f,D){ var d=f.contentDocument, root=PF.root, te=PF.themeEl, i
 var prv=null;
 function closePrint(){ if(prv){ prv.remove(); prv=null; save(); } }   /* keeps the choices for next time */
 function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O={hidden:S.hidden.slice(),ts:O.ts||1,someMin:O.someMin!=null?!!O.someMin:true,bw:!!O.bw,thick:O.tk2?!!O.thick:true,skip:(O.skip||[]).slice(),blank:!!O.blank,shapes:true,paper:O.paper||'letter',year:Y||S.year};
-  var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=document.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
+  var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=activeDocument.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
   stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
   v.onclick=function(e){ if(e.target===v)closePrint(); };
   function draw(){ try{ draw0(); }catch(e){ console.error(e); toast('Preview failed: '+(e&&e.message||e)); } }
@@ -176,14 +176,14 @@ function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O=
   group('Ink',[[false,'Color'],[true,'Black and white']],'bw');
   group('On the page',[[false,'My calendar'],[true,'Blank, to write on']],'blank');
   /* text size: 1x in the middle; the point sizes are what lands on paper, after the page is fitted */
-  var tg=el('div','prvg'); tg.appendChild(el('div','l','Text size')); var tr=el('div','prvts'), rg=document.createElement('input'); rg.type='range'; rg.min='0.5'; rg.max='2'; rg.step='0.25'; rg.value=String(O.ts); rg.setAttribute('aria-label','Text size');
+  var tg=el('div','prvg'); tg.appendChild(el('div','l','Text size')); var tr=el('div','prvts'), rg=activeDocument.createElement('input'); rg.type='range'; rg.min='0.5'; rg.max='2'; rg.step='0.25'; rg.value=String(O.ts); rg.setAttribute('aria-label','Text size');
   var tv=el('span','prvtv'), tpt=el('div','small prvpt'); rg.oninput=function(){ O.ts=+rg.value; draw(); }; tr.appendChild(rg); tr.appendChild(tv); tg.appendChild(tr); tg.appendChild(tpt); side.appendChild(tg);
   function tsShow(){ tv.textContent=O.ts+'\u00d7'; var d=f.contentDocument; if(!d)return; var yr=d.querySelector('.pr-body .year'), m=(yr&&yr.style.transform.match(/scale\(([\d.]+)\)/)), k=m?+m[1]:1;
     var pt=function(sel){ var e=d.querySelector(sel); return e?Math.round(parseFloat(getComputedStyle(e).fontSize)*k*0.75*2)/2:null; }, a=pt('.pr-sheet .seg .lab:not(.route)')||pt('.pr-sheet .sch span:last-child'), b=pt('.pr-sheet .day');
     tpt.textContent=(a?'Names '+a+' pt \u00b7 ':'')+(b?'day numbers '+b+' pt':''); }
   /* the categories on the page: they start as the calendar shows them; fewer means roomier rows and larger text (Nov 30) */
   var cg=el('div','prvg'); cg.appendChild(el('div','l','Categories')); var cw=el('div','prvcats'); cg.appendChild(cw); side.appendChild(cg);
-  function drawCats(){ cw.textContent=''; S.cats.forEach(function(k){ var off=O.hidden.indexOf(k.id)>=0, b=el('button','chip'+(off?' off':'')); b.appendChild(mk(k.mark)); b.appendChild(document.createTextNode(k.name));
+  function drawCats(){ cw.textContent=''; S.cats.forEach(function(k){ var off=O.hidden.indexOf(k.id)>=0, b=el('button','chip'+(off?' off':'')); b.appendChild(mk(k.mark)); b.appendChild(activeDocument.createTextNode(k.name));
     b.onclick=function(){ var i=O.hidden.indexOf(k.id); if(i>=0)O.hidden.splice(i,1); else O.hidden.push(k.id); drawCats(); draw(); }; cw.appendChild(b); }); }
   drawCats();
   var sk=el('div','prvg'); sk.appendChild(el('div','l','Left off this print')); var skw=el('div','prvcats'); sk.appendChild(skw); side.appendChild(sk);
@@ -196,9 +196,9 @@ function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O=
   group('Span lines',[[true,'Thick'],[false,'Thin']],'thick');   /* the defaults come first (Nick, Dec 18) */
   group('Sometime column',[[true,'Folded'],[false,'Shown']],'someMin');
   group('Paper',[['letter','Letter'],['a4','A4']],'paper');
-  var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ if(PF.root===document.body){ f.contentWindow.focus(); f.contentWindow.print(); } else if(!printInBrowser(f,O))toast('Printing works in the desktop app'); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
-  side.appendChild(el('div','small',PF.root===document.body||typeof require!=='function'?'Print opens your system\u2019s print window.':'Print opens the page in your web browser, ready to print or save as a PDF.'));
-  requestAnimationFrame(draw); }
+  var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ if(PF.root===activeDocument.body){ f.contentWindow.focus(); f.contentWindow.print(); } else if(!printInBrowser(f,O))toast('Printing works in the desktop app'); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
+  side.appendChild(el('div','small',PF.root===activeDocument.body||typeof require!=='function'?'Print opens your system\u2019s print window.':'Print opens the page in your web browser, ready to print or save as a PDF.'));
+  window.requestAnimationFrame(draw); }
 
 /* ---------- undo and redo (Nov 30): every save is a step; quick runs of saves (typing a title) count as one.
    Changes that come from outside (the vault) become the new starting point, so undo never takes back what you did elsewhere ---------- */
@@ -226,7 +226,7 @@ function histGo(dir){ if(popEl)closePop(); histTrack(); var from=dir<0?HIST.u:HI
 /* LYT Linear Calendar: the shared interface (header, categories, pop-ups, cards, dragging, settings, Life Trends editing).
    GPL-3.0. Runs in the web app and in the Obsidian plugin. Each platform defines, before calling initUI():
    S (state), save(), EX (export options) and PF:
-     PF.root     element holding the app (web: document.body)       PF.layer   where pop-ups and cards go
+     PF.root     element holding the app (web: activeDocument.body)       PF.layer   where pop-ups and cards go
      PF.themeEl  element carrying the theme attributes and --hdr    PF.scroller / PF.scrollEl  what scrolls, and what fires 'scroll'
      PF.sy()     how far it has scrolled                             PF.signal  AbortSignal that removes every listener
      PF.active() whether keystrokes belong to the app                PF.canExport  whether "Export to Obsidian" shows
@@ -240,7 +240,7 @@ function seeRow(box){
   var see=S.set.see==null?22:S.set.see;
   var sl=el('label','chk small');sl.classList.add('u-margin-top-10px');sl.htmlFor='f-see';
   var sv=el('span','num',see+'%');
-  sl.appendChild(document.createTextNode('Pop-up menu see-through'));
+  sl.appendChild(activeDocument.createTextNode('Pop-up menu see-through'));
   var rg=el('input');rg.type='range';rg.min=0;rg.max=100;rg.step=2;rg.value=see;rg.id='f-see';rg.classList.add('u-flex-1','u-padding-0','u-border-0','u-accent-color-var-accent');
   rg.style.setProperty('--v',see+'%');rg.oninput=function(){S.set.see=+rg.value;rg.style.setProperty('--v',rg.value+'%');sv.textContent=rg.value+'%';applySet();save();};
   sl.appendChild(rg);sl.appendChild(sv);box.appendChild(sl); }
@@ -310,15 +310,15 @@ function catsOverflow(box,chips,keep){
   rest.sort(function(a,b){ return chips.indexOf(a)-chips.indexOf(b); });
   var more=el('button','chip more','More…'); more.setAttribute('aria-haspopup','true'); more.setAttribute('aria-expanded','false');
   var pop=el('div','morecats'); pop.hidden=true; pop.setAttribute('role','group'); pop.setAttribute('aria-label','More categories');
-  var spot=document.createComment(''); chips[0].before(spot);   /* where the row starts, in case every chip is tucked away (Dec 6 audit: that threw) */
+  var spot=activeDocument.createComment(''); chips[0].before(spot);   /* where the row starts, in case every chip is tucked away (Dec 6 audit: that threw) */
   rest.forEach(function(c){ pop.appendChild(c); });
   (vis.length?vis[vis.length-1]:spot).after(more); more.after(pop); spot.remove();
   var bar=box.id==='cats';   /* in the bar, More… stays open while you toggle what's in it, until you click away (Nov 30) */
   function close(){ pop.hidden=true; more.setAttribute('aria-expanded','false'); if(bar)moreOpen=false; }
   function place(){ var br=box.getBoundingClientRect(), mr=more.getBoundingClientRect(); pop.style.left=Math.max(0,Math.min(mr.left-br.left,br.width-220))+'px'; pop.style.top=(mr.bottom-br.top+4)+'px'; }
   more.onclick=function(e){ e.stopPropagation(); pop.hidden=!pop.hidden; more.setAttribute('aria-expanded',String(!pop.hidden)); if(bar)moreOpen=!pop.hidden; if(!pop.hidden)place(); };
-  if(bar&&moreOpen){ pop.hidden=false; more.setAttribute('aria-expanded','true'); requestAnimationFrame(place); }
-  if(!bar)pop.addEventListener('click',function(){ setTimeout(close,0); });
+  if(bar&&moreOpen){ pop.hidden=false; more.setAttribute('aria-expanded','true'); window.requestAnimationFrame(place); }
+  if(!bar)pop.addEventListener('click',function(){ window.setTimeout(close,0); });
 }
 /* ---------- categories bar ---------- */
 function topLine(){ var h=PF.root.querySelector('header'), c=$('cats'), b=0; [h,c].forEach(function(x){ if(x&&x.offsetParent!==null)b=Math.max(b,x.getBoundingClientRect().bottom); }); return b; }   /* measured now, not from --hdr, which follows a step behind */
@@ -345,8 +345,8 @@ function renderCats0(){
   var pickCls=function(id){ return cs?(cs.indexOf(id)>=0?' picked':' unpicked'):''; };
   S.cats.forEach(function(k){
     var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(cs?pickCls(k.id):(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':'')));b.dataset.cat=k.id;
-    b.appendChild(mk(k.mark));b.appendChild(document.createTextNode(k.name));
-    b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · '+(!!PF.mac?'⌘':'Ctrl')+'-click to show only '+k.name+' (\u2318-click more to add them)'+' · drag to reorder · right-click to edit';
+    b.appendChild(mk(k.mark));b.appendChild(activeDocument.createTextNode(k.name));
+    b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · '+(PF.mac?'⌘':'Ctrl')+'-click to show only '+k.name+' (\u2318-click more to add them)'+' · drag to reorder · right-click to edit';
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
     b.onclick=function(e){if(chipDrag.just){chipDrag.just=false;return;} if(e&&e.target.closest&&e.target.closest('.effcaret'))return;
       catClick(k.id,e); };
@@ -359,11 +359,11 @@ function renderCats0(){
       cr.onclick=tog; cr.onkeydown=function(e){ if(e.key==='Enter'||e.key===' ')tog(e); }; cr.onpointerdown=function(e){ e.stopPropagation(); }; b.appendChild(cr);
       /* the efforts open as a drop-down under their category, like More…, instead of along the bar (Nick, Nov 30) */
       var ep=el('div','morecats effpop'); ep.setAttribute('role','group'); ep.setAttribute('aria-label','Efforts in '+k.name); ep.hidden=!open;
-      if(open)requestAnimationFrame(function(){ var br=c.getBoundingClientRect(), r=b.getBoundingClientRect(); ep.style.left=Math.max(0,r.left-br.left)+'px'; ep.style.top=(r.bottom-br.top+4)+'px'; });
+      if(open)window.requestAnimationFrame(function(){ var br=c.getBoundingClientRect(), r=b.getBoundingClientRect(); ep.style.left=Math.max(0,r.left-br.left)+'px'; ep.style.top=(r.bottom-br.top+4)+'px'; });
       c.appendChild(ep);
       if(open) efs.forEach(function(x){ var he=S.set.hiddenEff||[], solo=S.set.effSolo;
         var eb=el('button','chip effchip'+(he.indexOf(x)>=0?' off':'')+(solo===x?' solo':''),'↳ '+x); eb.dataset.eff=x;
-        eb.title=x+' · click to show or hide · '+(!!PF.mac?'⌘':'Ctrl')+'-click to show it alone';
+        eb.title=x+' · click to show or hide · '+(PF.mac?'⌘':'Ctrl')+'-click to show it alone';
         eb.onclick=function(e){ if(e.metaKey||e.ctrlKey){ S.set.effSolo=S.set.effSolo===x?null:x; }
           else { var h=S.set.hiddenEff=S.set.hiddenEff||[], i=h.indexOf(x); if(i>=0)h.splice(i,1); else h.push(x); }
           save(); renderCats(); renderYear(); };
@@ -371,14 +371,14 @@ function renderCats0(){
   });
   catsOverflow(c,[].slice.call(c.querySelectorAll('.chip[data-cat]')),function(x){ var solo=S.hidden.indexOf(x.dataset.cat)<0&&S.cats.every(function(k){return k.id===x.dataset.cat||S.hidden.indexOf(k.id)>=0}); return solo&&S.hidden.length>0; });
   /* None (Nick, Dec 6): the items with no category get a chip of their own, once there are any */
-  if(S.notes.some(function(n){ return catKey(n)==='__none'; })){ var nOff=S.hidden.indexOf('__none')>=0, nGone=nOff&&(S.set.gone||[]).indexOf('__none')>=0, nb=el('button','chip nonecat'+(cs?pickCls('__none'):(nOff?' off':'')+(nGone?' gone':''))); nb.appendChild(mk('none')); nb.appendChild(document.createTextNode('None'));
+  if(S.notes.some(function(n){ return catKey(n)==='__none'; })){ var nOff=S.hidden.indexOf('__none')>=0, nGone=nOff&&(S.set.gone||[]).indexOf('__none')>=0, nb=el('button','chip nonecat'+(cs?pickCls('__none'):(nOff?' off':'')+(nGone?' gone':''))); nb.appendChild(mk('none')); nb.appendChild(activeDocument.createTextNode('None'));
     nb.title=nOff?'Click to show the items with no category':'Click to hide the items with no category'; nb.setAttribute('aria-pressed',!nOff);
-    nb.title+=' · '+(!!PF.mac?'\u2318':'Ctrl')+'-click to show only None';
+    nb.title+=' · '+(PF.mac?'\u2318':'Ctrl')+'-click to show only None';
     nb.onclick=function(e){ catClick('__none',e); }; c.appendChild(nb); }
   var add=el('button','chip addcat','+');add.title='Add a category';add.setAttribute('aria-label','Add a category');add.classList.add('u-border-style-dashed');add.onclick=function(){ var used=S.cats.map(function(k){ return k.mark; }), nc={id:uid(),name:'New category',mark:MARKS.filter(function(x){ return used.indexOf(x)<0; })[0]||MARKS[0]};   /* a new category opens its own card, name selected (Dec 7) */
     S.cats.push(nc); save(); renderCats(); var ch=$('cats').querySelector('.chip[data-cat="'+nc.id+'"]'), r=ch?ch.getBoundingClientRect():add.getBoundingClientRect(); catPop(nc,r.left,r.bottom+4); };c.appendChild(add);
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
-  if(S.set.kindFilter){ var kf=el('span','kindf'); kindsShown().forEach(function(k){ var sel=kindSel(), on=sel.indexOf(k)>=0, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=(on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category')+' \u00b7 '+(!!PF.mac?'\u2318':'Ctrl')+'-click to '+(on?'drop it':'add it'); b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
+  if(S.set.kindFilter){ var kf=el('span','kindf'); kindsShown().forEach(function(k){ var sel=kindSel(), on=sel.indexOf(k)>=0, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=(on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category')+' \u00b7 '+(PF.mac?'\u2318':'Ctrl')+'-click to '+(on?'drop it':'add it'); b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
     b.onclick=function(e){ e.stopPropagation(); var set=(e.metaKey||e.ctrlKey)?(on?sel.filter(function(x){ return x!==k; }):sel.concat([k])):(on&&sel.length===1?[]:[k]); S.set.kindOnly=set.length?set:null; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf); }   /* Advanced → Filter by kind, off to start (Nick, Dec 6) */
   /* after the marks, so nothing moves when a filter starts (Nick, Dec 7) */
   if(ends.length){ var sa=el('button','showall','\u2715 Show all again'); sa.title='Undo the filter and bring back what you had'; sa.onclick=function(){ var dc=!!cs; ends.forEach(function(f){ f(); }); if(!dc){ save(); renderCats(); renderYear(); } }; c.appendChild(sa); }
@@ -431,14 +431,14 @@ function lifePop(x,y,o){
   var p=el('div','pop lpop');p.setAttribute('role','dialog');p.setAttribute('aria-label',editing?'Edit stretch':'New stretch');
   var hd=el('div','row');var dt=el('div','l num when');
   var f1=el('input','lym num');f1.value=st.from;f1.setAttribute('aria-label','From (year-month)');var f2=el('input','lym num');f2.value=st.to;f2.setAttribute('aria-label','To (year-month)');
-  dt.appendChild(f1);dt.appendChild(document.createTextNode(' – '));dt.appendChild(f2);hd.appendChild(dt);
-  var cn=el('span','small');cn.classList.add('u-margin-left-auto');cn.appendChild(mk(c?c.mark:'none'));cn.appendChild(document.createTextNode(' '+(c?c.name:'')));hd.appendChild(cn);
+  dt.appendChild(f1);dt.appendChild(activeDocument.createTextNode(' – '));dt.appendChild(f2);hd.appendChild(dt);
+  var cn=el('span','small');cn.classList.add('u-margin-left-auto');cn.appendChild(mk(c?c.mark:'none'));cn.appendChild(activeDocument.createTextNode(' '+(c?c.name:'')));hd.appendChild(cn);
   var cb=closeBtn();cb.classList.add('u-width-30px');cb.classList.add('u-height-30px');cb.onclick=closeLifePop;hd.appendChild(cb);p.appendChild(hd);
   var nm=el('input');nm.placeholder='Thread, like LYT or Montana';nm.value=editing?o.t.name:'';nm.setAttribute('aria-label','Thread');
   if(editing){ var tt=el('div','ltitle');var tsw=el('i');tsw.style.background=strandColor(o.t);tt.appendChild(tsw);tt.appendChild(el('b','',o.t.name));p.appendChild(tt); } else p.appendChild(nm);
-  var ex=strandsOf(o.cat); if(ex.length&&!editing){ var cp=el('div','catpick'); ex.forEach(function(t){ var b=el('button','chip'+(editing&&t===o.t?' on':''));var sw=el('i');sw.style.cssText='width:10px;height:10px;display:inline-block;background:'+strandColor(t);b.appendChild(sw);b.appendChild(document.createTextNode(t.name));b.onclick=function(){nm.value=t.name;cp.querySelectorAll('.chip').forEach(function(z){z.classList.toggle('on',z===b)});};cp.appendChild(b); }); p.appendChild(cp); }
+  var ex=strandsOf(o.cat); if(ex.length&&!editing){ var cp=el('div','catpick'); ex.forEach(function(t){ var b=el('button','chip'+(editing&&t===o.t?' on':''));var sw=el('i');sw.style.cssText='width:10px;height:10px;display:inline-block;background:'+strandColor(t);b.appendChild(sw);b.appendChild(activeDocument.createTextNode(t.name));b.onclick=function(){nm.value=t.name;cp.querySelectorAll('.chip').forEach(function(z){z.classList.toggle('on',z===b)});};cp.appendChild(b); }); p.appendChild(cp); }
   if(editing){ var cl=el('div','l small','Colour');cl.classList.add('u-margin-top-2px');p.appendChild(cl); var crow=null; var redo=function(){ renderYear(); var nr=colorRow(o.t,redo); crow.replaceWith(nr); crow=nr; }; crow=colorRow(o.t,redo); p.appendChild(crow); }
-  var sh=el('label','chk');sh.classList.add('u-margin-top-2px');sh.appendChild(document.createTextNode('Share'));var si=el('input','num');si.type='number';si.min=0;si.max=100;si.placeholder='even';si.classList.add('u-width-70px');si.value=st.share==null?'':st.share;sh.appendChild(si);sh.appendChild(el('span','small','% of the month (blank splits evenly)'));p.appendChild(sh);
+  var sh=el('label','chk');sh.classList.add('u-margin-top-2px');sh.appendChild(activeDocument.createTextNode('Share'));var si=el('input','num');si.type='number';si.min=0;si.max=100;si.placeholder='even';si.classList.add('u-width-70px');si.value=st.share==null?'':st.share;sh.appendChild(si);sh.appendChild(el('span','small','% of the month (blank splits evenly)'));p.appendChild(sh);
   var acts=el('div','row acts');var ok=el('button','primary',editing?'Done':'Add');
   function apply(){ var name=(nm.value||'').trim(); if(!name){nm.focus();return;} var a=f1.value.trim(), b=f2.value.trim(); if(!/^\d{4}-\d{2}$/.test(a)||!/^\d{4}-\d{2}$/.test(b))return toast('Dates are year-month, like 2016-01'); if(a>b){var z=a;a=b;b=z;}
     var share=si.value===''?null:Math.max(0,Math.min(100,+si.value));
@@ -475,7 +475,7 @@ function setShape(half){
   S.set.half=half; save(); shapeSync(); renderYear();
   if(S.set.scroll)holdScroll=Date.now()+700;
   if(anchor){ var ar=PF.root.querySelector('.mrow[data-k="'+anchor+'-0"]'); if(ar)PF.scroller.scrollBy(0,ar.getBoundingClientRect().top-at); }
-  if(still||!document.body.animate)return;
+  if(still||!activeDocument.body.animate)return;
   var k1=keyed();
   Object.keys(k1).forEach(function(k){ var a=before[k]; if(!a)return; var e=k1[k], b=e.getBoundingClientRect();
     var dx=a.left-b.left, dy=a.top-b.top; if(!dx&&!dy)return;
@@ -486,8 +486,8 @@ function setShape(half){
 /* ---------- pointer: create, move, drop ---------- */
 var drag=null, pickedId=null;
 function dateAt(x,y){
-  var e=document.elementFromPoint(x,y);
-  while(e&&e!==document.body){ if(e.dataset&&e.dataset.date)return e.dataset.date;
+  var e=activeDocument.elementFromPoint(x,y);
+  while(e&&e!==activeDocument.body){ if(e.dataset&&e.dataset.date)return e.dataset.date;
     if(e.classList&&e.classList.contains('seg')){ /* look through segment to the day column */ var r=e.parentNode; return dayFromRow(r,x); }
     if(e.classList&&e.classList.contains('mrow'))return dayFromRow(e,x);
     e=e.parentNode; }
@@ -516,13 +516,13 @@ function hoverItem(id){ if(id===hovId)return; PF.root.querySelectorAll('.seg.hov
   PF.root.querySelectorAll('.cellmark .mk').forEach(function(m){ m.style.transform=(id&&m.dataset.id===id)?'scale(1.25)':''; }); }
 var ghost=null;
 /* the Sometime column under the pointer: its month as YYYY-MM */
-function someAt(x,y){ var e=document.elementFromPoint(x,y), so=e&&e.closest&&e.closest('.some'); return so&&so.dataset.ym?so.dataset.ym:null; }
+function someAt(x,y){ var e=activeDocument.elementFromPoint(x,y), so=e&&e.closest&&e.closest('.some'); return so&&so.dataset.ym?so.dataset.ym:null; }
 function markDrop(mo){ PF.root.querySelectorAll('.some.drop').forEach(function(x){x.classList.remove('drop')}); if(mo){ var so=PF.root.querySelector('.mrow:not(.h2) .some[data-ym="'+mo+'"]'); if(so)so.classList.add('drop'); } }
 function liftSeg(id){ PF.root.querySelectorAll('.seg[data-id="'+id+'"],.sch[data-id="'+id+'"]').forEach(function(x){x.classList.add('lifted')}); }
 /* a small floating card: one at a time; Esc, a click away or a choice closes it */
 function floatCard(cls,x,y){ if(repClose)repClose(); var p=el('div',cls); PF.layer.appendChild(p);
-  var away=function(e){ if(!p.contains(e.target))done(); }, done=function(){ p.remove(); if(repClose===done)repClose=null; document.removeEventListener('pointerdown',away,true); };
-  repClose=done; setTimeout(function(){ document.addEventListener('pointerdown',away,true); },0);
+  var away=function(e){ if(!p.contains(e.target))done(); }, done=function(){ p.remove(); if(repClose===done)repClose=null; activeDocument.removeEventListener('pointerdown',away,true); };
+  repClose=done; window.setTimeout(function(){ activeDocument.addEventListener('pointerdown',away,true); },0);
   p.place=function(){ p.style.left=Math.max(8,Math.min(x,innerWidth-p.offsetWidth-8))+'px'; p.style.top=Math.max(8,Math.min(y,innerHeight-p.offsetHeight-8))+'px'; }; p.done=done; return p; }
 function shortRange(a,b){ var A=parse(a), B=parse(b||a), m=function(d){ return MNL[d.getMonth()].slice(0,3)+' '+d.getDate(); }; return a===(b||a)?m(A):m(A)+' – '+(A.getMonth()===B.getMonth()?B.getDate():m(B)); }
 function focusMode(){ return $('year').classList.contains('focusing'); }
@@ -532,12 +532,12 @@ function focusPick(a,b,x,y){ var p=floatCard('fpop',x-20,y+14); p.appendChild(el
     L.filter(function(o){ return o.eff===eff&&o.from<=addDays(b,1)&&addDays(o.to||o.from,1)>=a; }).forEach(function(o){ f.from=o.from<f.from?o.from:f.from; f.to=(o.to||o.from)>f.to?(o.to||o.from):f.to; if(o.share)f.share=o.share; L.splice(L.indexOf(o),1); });
     L.push(f); save(); p.done(); renderYear(); toast('Focus: '+eff); };
   var names={}; focusOrder().concat(effortsAll().map(function(e){ return e.name; })).forEach(function(n){ names[n]=1; });
-  var keys=focusKeys(), ch=el('div','fch'); Object.keys(names).forEach(function(n){ var bt=el('button'); if(keys[n]){ var sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[n]); bt.appendChild(sw); } bt.appendChild(document.createTextNode(n)); bt.onclick=function(){ add(n); }; ch.appendChild(bt); });
+  var keys=focusKeys(), ch=el('div','fch'); Object.keys(names).forEach(function(n){ var bt=el('button'); if(keys[n]){ var sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[n]); bt.appendChild(sw); } bt.appendChild(activeDocument.createTextNode(n)); bt.onclick=function(){ add(n); }; ch.appendChild(bt); });
   if(ch.children.length)p.appendChild(ch);
   var inp=el('input'); inp.placeholder='or type an effort, then Enter'; inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); add(inp.value); } }; p.appendChild(inp); p.place(); inp.focus(); }
 /* right-click a focused day: the efforts on it, their shares when they overlap, and remove */
 function focusDayMenu(ds,x,y){ var w=focusAt(ds); if(!w.length){ focusPick(ds,ds,x,y); return; } var keys=focusKeys(), p=floatCard('fpop',x,y); p.appendChild(el('div','rph',nice(ds)));
-  w.forEach(function(o){ var f=o.f, r=el('div','frow'), nm=el('span','fn'), sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[f.eff]); nm.appendChild(sw); nm.appendChild(document.createTextNode(f.eff+' · '+shortRange(f.from,f.to))); r.appendChild(nm);
+  w.forEach(function(o){ var f=o.f, r=el('div','frow'), nm=el('span','fn'), sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[f.eff]); nm.appendChild(sw); nm.appendChild(activeDocument.createTextNode(f.eff+' · '+shortRange(f.from,f.to))); r.appendChild(nm);
     var rm=el('button','','Remove'); rm.title='Remove this stretch of focus'; rm.onclick=function(){ focusList().splice(focusList().indexOf(f),1); save(); p.done(); renderYear(); }; r.appendChild(rm); p.appendChild(r);
     if(w.length>1){ var sr=el('div','frow'); sr.appendChild(el('span','fn sm','Share of the days it overlaps'));
       [25,50,75].forEach(function(v){ var b=el('button',f.share===v?'on':'',v+'%'); b.onclick=function(){ f.share=f.share===v?undefined:v; if(!f.share)delete f.share; save(); p.done(); renderYear(); }; sr.appendChild(b); }); p.appendChild(sr); } });
@@ -545,14 +545,14 @@ function focusDayMenu(ds,x,y){ var w=focusAt(ds); if(!w.length){ focusPick(ds,ds
 var repClose=null;   /* Esc closes the repeat question (escKey runs first) */
 function repAsk(n,rd,k,to,x,y){ var old=PF.root.querySelector('.reppop'); if(old)old.remove();
   var p=el('div','reppop'), yr=+rd.slice(0,4); p.setAttribute('role','dialog'); p.appendChild(el('div','rph','Move a repeating occasion'));
-  var row=el('div','rpb'), done=function(){ p.remove(); repClose=null; document.removeEventListener('pointerdown',away,true); };
+  var row=el('div','rpb'), done=function(){ p.remove(); repClose=null; activeDocument.removeEventListener('pointerdown',away,true); };
   var b1=el('button','','Only '+yr); b1.onclick=function(){ var cp=JSON.parse(JSON.stringify(n)); cp.id=uid(); cp.start=addDays(rd,k); delete cp.end; delete cp.skip; cp.once=true; S.notes.push(cp); n.skip=(n.skip||[]).concat([yr]).sort(); save(); renderYear(); done(); toast((n.title||'Untitled')+' moved in '+yr+' only'); };
   var b2=el('button','primary','Every year'); b2.onclick=function(){ n.start=to; save(); renderYear(); done(); toast((n.title||'Untitled')+' moved every year'); };
   var b3=el('button','','Cancel'); b3.onclick=done;
   row.appendChild(b1); row.appendChild(b2); row.appendChild(b3); p.appendChild(row); PF.layer.appendChild(p);
   p.style.left=Math.max(8,Math.min(x-40,innerWidth-p.offsetWidth-8))+'px'; p.style.top=Math.max(8,Math.min(y+14,innerHeight-p.offsetHeight-8))+'px'; b2.focus();
   function away(e){ if(!p.contains(e.target))done(); }
-  repClose=done; setTimeout(function(){ document.addEventListener('pointerdown',away,true); },0); }
+  repClose=done; window.setTimeout(function(){ activeDocument.addEventListener('pointerdown',away,true); },0); }
 function revertDrag(D){ var n=find(D.id); if(!n||!D.orig)return; ['start','end','month'].forEach(function(k){ if(D.orig[k]!=null)n[k]=D.orig[k]; else delete n[k]; }); }
 /* ---------- notes ---------- */
 function find(id){for(var i=0;i<S.notes.length;i++)if(S.notes[i].id===id)return S.notes[i];return null}
@@ -651,7 +651,7 @@ function openNote(id,fresh){ setHdr();
 
   var fc=el('div','fld');fc.appendChild(el('div','l','Category'));var cp=el('div','catpick');
   var none=el('button','chip'+(!n.category?' on':''),'None');none.onclick=function(){n.category='';save();renderYear();openNote(n.id)};cp.appendChild(none);
-  S.cats.forEach(function(c){var b=el('button','chip'+(n.category===c.id?' on':''));b.dataset.cat=c.id;b.title='Right-click to edit';b.appendChild(mk(c.mark));b.appendChild(document.createTextNode(c.name));
+  S.cats.forEach(function(c){var b=el('button','chip'+(n.category===c.id?' on':''));b.dataset.cat=c.id;b.title='Right-click to edit';b.appendChild(mk(c.mark));b.appendChild(activeDocument.createTextNode(c.name));
     b.onclick=function(){n.category=c.id;S.lastCat=c.id;save();renderYear();openNote(n.id)};cp.appendChild(b);});
   var addc=el('button','chip','+');addc.classList.add('u-border-style-dashed');addc.classList.add('u-min-width-36px');addc.classList.add('u-justify-content-center');addc.title='New category';addc.setAttribute('aria-label','New category');
   addc.onclick=function(){ var used=S.cats.map(function(k){return k.mark}); var nc={id:uid(),name:'New category',mark:MARKS.filter(function(x){return used.indexOf(x)<0})[0]||MARKS[0]};
@@ -683,10 +683,10 @@ function openNote(id,fresh){ setHdr();
   hw.appendChild(el('span','small','Show it on the calendar as')); hw.appendChild(hi); hw.hidden=!n.hide;
   hc.onchange=function(){ if(hc.checked){ n.hide=hi.value.trim()||true; hw.hidden=false; hi.focus(); } else { delete n.hide; hw.hidden=true; } save(); renderYear(); pv(); };
   hi.oninput=function(){ if(!hc.checked)return; n.hide=hi.value.trim()||true; save(); renderYear(); pv(); };
-  hn.appendChild(hc);hn.appendChild(document.createTextNode('Keep it private on the calendar'));p.appendChild(hn);p.appendChild(hw);
+  hn.appendChild(hc);hn.appendChild(activeDocument.createTextNode('Keep it private on the calendar'));p.appendChild(hn);p.appendChild(hw);
 
   var ft=el('div','pfoot');
-  var ok=el('button','primary');ok.appendChild(document.createTextNode(fresh||p.dataset.fresh===n.id?'Create':'Done'));ok.appendChild(el('span','kbd',KEYS()));
+  var ok=el('button','primary');ok.appendChild(activeDocument.createTextNode(fresh||p.dataset.fresh===n.id?'Create':'Done'));ok.appendChild(el('span','kbd',KEYS()));
   if(fresh)p.dataset.fresh=n.id;
   ok.onclick=closePanel;
   var del=el('button','danger','Delete');
@@ -707,7 +707,7 @@ function openYear(){
   var hd=el('div','ph');hd.appendChild(el('h2','',yearNote(Y)));var x=closeBtn();x.setAttribute('aria-label','Close');x.onclick=closePanel;hd.appendChild(x);p.appendChild(hd);
   p.appendChild(el('div','small','The note for the whole year. It exports as '+yearNote(Y)+'.md, so it never clashes with a '+Y+' note you already have.'));
   if(PF.pickNote){ var rv=(S.set.review||{})[Y], rr=el('div','small yrev');   /* the review note, here now that the year note has no menu (Dec 7) */
-    if(rv){ var rl=el('a','',rv.replace(/^.*\//,'').replace(/\.md$/,'')); rl.href='#'; rl.onclick=function(e){ e.preventDefault(); PF.openPath(rv); }; rr.appendChild(document.createTextNode('Review note: ')); rr.appendChild(rl); rr.appendChild(document.createTextNode(' \u00b7 ')); }
+    if(rv){ var rl=el('a','',rv.replace(/^.*\//,'').replace(/\.md$/,'')); rl.href='#'; rl.onclick=function(e){ e.preventDefault(); PF.openPath(rv); }; rr.appendChild(activeDocument.createTextNode('Review note: ')); rr.appendChild(rl); rr.appendChild(activeDocument.createTextNode(' \u00b7 ')); }
     var ch=el('a','',rv?'change':'Choose a review note for '+Y+'\u2026'); ch.href='#'; ch.onclick=function(e){ e.preventDefault(); pickReview(); }; rr.appendChild(ch); p.appendChild(rr); }
   [['intentions','Intentions','Themes, hopes and anchors for '+Y],['reflection','Reflection','Looking back on '+Y]].forEach(function(q){
     var ff=el('div','fld');var lb=el('label','',q[1]);var ta=el('textarea');ta.id='y-'+q[0];lb.htmlFor=ta.id;ta.placeholder=q[2];ta.value=yn[q[0]]||'';ta.classList.add('u-min-height-160px');
@@ -727,7 +727,7 @@ function focusGlance(y){ var tot={}, mon=[], any=0, ndays=0, keys=focusKeys(), d
   var f=el('div','fld gfocus gbox'), l=el('div','l','Focus '), HELP='Days you marked as focus on an effort. A day shared between efforts counts by its shares, so the percentages are of all your focus days.';
   var qb=el('button','qhelp','?'), qt=el('div','small qtext',HELP); qb.title=HELP; qb.setAttribute('aria-label','How this is worked out'); qt.hidden=true; qb.onclick=function(){ qt.hidden=!qt.hidden; }; l.appendChild(qb); f.appendChild(l); f.appendChild(qt);
   f.appendChild(el('div','small num',any+' of '+ndays+' days had a focus ('+Math.round(any/ndays*100)+'%)'));
-  order.forEach(function(k){ var r=el('div','gbar'), nm=el('span','gname'), sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[k]); nm.appendChild(sw); nm.appendChild(document.createTextNode(' '+k)); r.appendChild(nm);
+  order.forEach(function(k){ var r=el('div','gbar'), nm=el('span','gname'), sw=el('span','fsw'); sw.style.backgroundImage=placeBg(keys[k]); nm.appendChild(sw); nm.appendChild(activeDocument.createTextNode(' '+k)); r.appendChild(nm);
     var t=el('span','gtrack'), fl=el('span','gfill'); fl.style.width=(tot[k]/sum*100).toFixed(1)+'%'; fl.style.backgroundImage=placeBar(keys[k]); t.appendChild(fl); r.appendChild(t);
     var dd=Math.round(tot[k]*10)/10; r.appendChild(el('span','gnum num',dd+' d · '+Math.round(tot[k]/sum*100)+'%')); f.appendChild(r); });
   /* day by day (Nick, Dec 16): twelve thin rows like Where you were, each day colored by its effort; a day shared between efforts splits by its shares */
@@ -761,7 +761,7 @@ function openGlance(y){ GY=y||Y; setHdr();
   var rows=Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; });
   if(unknown) rows.push('');
   rows.forEach(function(k){ var c=k?tally[k]:unknown, r=el('div','gbar'+(k?'':' unknown'));
-    var gnm=el('span','gname'+(k?' gpl':''),k?'':'Not known'); if(k){ var psw=el('span','fsw'); psw.style.backgroundImage=placeBg(pk0[k]||'dk'); gnm.appendChild(psw); gnm.appendChild(document.createTextNode(' '+k)); airAttr(gnm,k); } r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; if(k)f.style.backgroundImage=placeBar(pk0[k]||'dk'); t.appendChild(f); r.appendChild(t);   /* colored like every other bar here (Nick, Dec 16) */
+    var gnm=el('span','gname'+(k?' gpl':''),k?'':'Not known'); if(k){ var psw=el('span','fsw'); psw.style.backgroundImage=placeBg(pk0[k]||'dk'); gnm.appendChild(psw); gnm.appendChild(activeDocument.createTextNode(' '+k)); airAttr(gnm,k); } r.appendChild(gnm); var t=el('span','gtrack'); var f=el('span','gfill'); f.style.width=(c/n*100).toFixed(1)+'%'; if(k)f.style.backgroundImage=placeBar(pk0[k]||'dk'); t.appendChild(f); r.appendChild(t);   /* colored like every other bar here (Nick, Dec 16) */
     r.appendChild(el('span','gnum num',c+' d · '+Math.round(c/n*100)+'%')); w.appendChild(r); });
   var wbox=el('div','gbox'); wbox.appendChild(w); p.appendChild(wbox);   /* Focus and Where you were each sit in a soft box (Nick, Dec 16) */
   /* stretches (Nick, Nov 30): the whole year as one thin colored strip, a run per stretch; hover names it */
@@ -890,7 +890,7 @@ function catPop(c,x,y){
   var others=S.cats.filter(function(k){ return k.id!==c.id; });
   if(others.length){ var mg=el('button','ghost','Merge with\u2026'); mg.classList.add('u-align-self-flex-start'); mg.classList.add('u-margin-top-8px'); var mrow=el('div','catpick'); mrow.hidden=true; var mnote=el('div','small');
     mg.onclick=function(){ mrow.hidden=!mrow.hidden; mnote.textContent=mrow.hidden?'':(used?'Pick the category its '+used+(used===1?' item moves':' items move')+' to.':'Nothing uses it yet; pick one to fold it into.'); };
-    others.forEach(function(k){ var b=el('button','chip'); b.appendChild(mk(k.mark)); b.appendChild(document.createTextNode(k.name));
+    others.forEach(function(k){ var b=el('button','chip'); b.appendChild(mk(k.mark)); b.appendChild(activeDocument.createTextNode(k.name));
       b.onclick=function(){ if(!b.dataset.sure){ [].forEach.call(mrow.children,function(x){ delete x.dataset.sure; x.classList.remove('on'); }); b.dataset.sure=1; b.classList.add('on'); mnote.textContent='Click '+k.name+' again to merge '+(c.name||'this category')+' into it'+(used?' ('+used+(used===1?' item).':' items).'):'.'); return; }
         S.notes.forEach(function(n){ if(n.category===c.id)n.category=k.id; });
         S.cats=S.cats.filter(function(x){ return x.id!==c.id; }); S.hidden=S.hidden.filter(function(h){ return h!==c.id; }); S.set.gone=(S.set.gone||[]).filter(function(h){ return h!==c.id; });
@@ -943,40 +943,40 @@ function itemPop(n,x,y,fresh,ar){
     b.onclick=function(e){ e.stopPropagation(); var open=p.querySelector('.mcal'); if(open){ var same=open._key===key; open.remove(); if(same)return; }
       miniCal(p,b,n[key]||n.start,key,n.start,n.end||n.start,function(v){ setDate(key,v); }); };
     return b; }
-  if(n.start){ wh.appendChild(dbtn('start')); if(n.end&&n.end!==n.start){ wh.appendChild(document.createTextNode(' – ')); wh.appendChild(dbtn('end')); } }
+  if(n.start){ wh.appendChild(dbtn('start')); if(n.end&&n.end!==n.start){ wh.appendChild(activeDocument.createTextNode(' – ')); wh.appendChild(dbtn('end')); } }
   else wh.textContent=when;
   hd.appendChild(wh);var cb=closeBtn();cb.classList.add('u-margin-left-auto');cb.classList.add('u-width-32px');cb.classList.add('u-height-32px');cb.onclick=closePop;hd.appendChild(cb);p.appendChild(hd);
   var nm=el('input');nm.value=n.title||'';nm.placeholder='Name it';nm.setAttribute('aria-label','Title');
   /* typing stays instant (Nov 30: a full redraw per keystroke cost ~150 ms): the item's own labels change now, the save and redraw wait for a pause */
   nm.oninput=function(){ n.title=nm.value; PF.root.querySelectorAll('#year [data-id="'+n.id+'"] .lab:not(.route)').forEach(function(l){ var tg=l.querySelector('.etag'); l.textContent=n.title; if(tg)l.insertBefore(tg,l.firstChild); });
-    clearTimeout(nm.__t); nm.__t=setTimeout(function(){ nm.__t=0; save(); renderYear(); },300); };
-  p.__flush=function(){ if(nm.__t){ clearTimeout(nm.__t); nm.__t=0; save(); renderYear(); } };
+    window.clearTimeout(nm.__t); nm.__t=window.setTimeout(function(){ nm.__t=0; save(); renderYear(); },300); };
+  p.__flush=function(){ if(nm.__t){ window.clearTimeout(nm.__t); nm.__t=0; save(); renderYear(); } };
   nm.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();closePop();}};
   p.appendChild(nm);
   var cp=el('div','catpick');   /* the category sits right under the name: you name a thing, say what kind it is, then act on it */
-  S.cats.forEach(function(c){var b=el('button','chip'+(n.category===c.id?' on':''));b.dataset.cat=c.id;b.appendChild(mk(c.mark));b.appendChild(document.createTextNode(c.name));
+  S.cats.forEach(function(c){var b=el('button','chip'+(n.category===c.id?' on':''));b.dataset.cat=c.id;b.appendChild(mk(c.mark));b.appendChild(activeDocument.createTextNode(c.name));
     b.onclick=function(){n.category=n.category===c.id?'':c.id;if(n.category)S.lastCat=c.id;save();renderYear();cp.querySelectorAll('.chip[data-cat]').forEach(function(x){x.classList.toggle('on',x.dataset.cat===n.category);}); if(p.__kinds)p.__kinds();};cp.appendChild(b);});
   catsOverflow(cp,[].slice.call(cp.querySelectorAll('.chip[data-cat]')),function(x){ return x.dataset.cat===n.category; });
-  var nn=el('button','chip'+(!n.category?' on':''));   /* None, like the panel (Nick, Dec 6) */ nn.appendChild(mk('none')); nn.appendChild(document.createTextNode('None'));
+  var nn=el('button','chip'+(!n.category?' on':''));   /* None, like the panel (Nick, Dec 6) */ nn.appendChild(mk('none')); nn.appendChild(activeDocument.createTextNode('None'));
   nn.onclick=function(){ n.category=''; save(); renderYear(); cp.querySelectorAll('.chip[data-cat]').forEach(function(x){ x.classList.remove('on'); }); nn.classList.add('on'); if(p.__kinds)p.__kinds(); }; cp.appendChild(nn);
   cp.querySelectorAll('.chip[data-cat]').forEach(function(x){ x.addEventListener('click',function(){ nn.classList.toggle('on',!n.category); }); });
   p.appendChild(cp);
   /* Ring (Dec 10, special calendars): a one-day event's gradient ring, on or off */
   if(typeof SP!=='undefined'&&SP&&n.start&&(!n.end||n.end===n.start)){ var rl=el('label','chk exactrow'), rc=el('input'); rc.type='checkbox'; rc.checked=ringOn(n);
     rc.onchange=function(){ n.ring=rc.checked; var h=holCat(), dflt=!(h&&n.category===h.id); if(n.ring===dflt)delete n.ring; save(); renderYear(); };
-    rl.appendChild(rc); rl.appendChild(document.createTextNode('Ring around the mark')); p.appendChild(rl); }
+    rl.appendChild(rc); rl.appendChild(activeDocument.createTextNode('Ring around the mark')); p.appendChild(rl); }
   /* Smart wrap (Dec 10, special calendars): a one-day title on 2 or 3 balanced lines */
   if(typeof SP!=='undefined'&&SP&&n.start&&(!n.end||n.end===n.start)){ var wl=el('label','chk exactrow'), wc=el('input'); wc.type='checkbox'; wc.checked=!!n.wrap;
     wc.onchange=function(){ if(wc.checked)n.wrap=true; else delete n.wrap; save(); renderYear(); };
-    wl.appendChild(wc); wl.appendChild(document.createTextNode('Smart wrap title text')); p.appendChild(wl); }
+    wl.appendChild(wc); wl.appendChild(activeDocument.createTextNode('Smart wrap title text')); p.appendChild(wl); }
   /* LIVE tag (Dec 10, option B from the canvas): a small red dot and LIVE after the title */
   if(typeof SP!=='undefined'&&SP&&n.start){ var ll=el('label','chk exactrow'), lc2=el('input'); lc2.type='checkbox'; lc2.checked=!!n.liveTag;
     lc2.onchange=function(){ if(lc2.checked)n.liveTag=true; else delete n.liveTag; save(); renderYear(); };
-    ll.appendChild(lc2); ll.appendChild(document.createTextNode('LIVE tag')); p.appendChild(ll);
+    ll.appendChild(lc2); ll.appendChild(activeDocument.createTextNode('LIVE tag')); p.appendChild(ll);
     /* LAUNCH tag (Dec 10): the same, in purple with a rocket */
     var la=el('label','chk exactrow'), lc3=el('input'); lc3.type='checkbox'; lc3.checked=!!n.launchTag;
     lc3.onchange=function(){ if(lc3.checked)n.launchTag=true; else delete n.launchTag; save(); renderYear(); };
-    la.appendChild(lc3); la.appendChild(document.createTextNode('LAUNCH tag')); p.appendChild(la); }
+    la.appendChild(lc3); la.appendChild(activeDocument.createTextNode('LAUNCH tag')); p.appendChild(la); }
   /* Tags (Dec 10, special calendars): every tag in use is a chip to click on or off, like Mark as below (Nick: "just click one");
      a dashed + adds a new one. An event can carry several, across categories; the header's view pills show events by tag */
   if(typeof SP!=='undefined'&&SP){ var tr=el('div','kindrow tagrow2'); tr.appendChild(el('span','l','Tags'));
@@ -1002,7 +1002,7 @@ function itemPop(n,x,y,fresh,ar){
   /* Approximate (Dec 10, special calendars): the asterisk is on unless the date is locked in */
   if(typeof SP!=='undefined'&&SP&&n.start){ var xl=el('label','chk exactrow'), xc=el('input'); xc.type='checkbox'; xc.checked=!!n.exact;
     xc.onchange=function(){ if(xc.checked)n.exact=true; else delete n.exact; save(); renderYear(); };
-    xl.appendChild(xc); xl.appendChild(document.createTextNode('Date is locked in (no asterisk)')); p.appendChild(xl); }
+    xl.appendChild(xc); xl.appendChild(activeDocument.createTextNode('Date is locked in (no asterisk)')); p.appendChild(xl); }
   /* Video (Dec 10, special calendars): a monthly theme can carry a video link for its pop-up */
   if(typeof SP!=='undefined'&&SP&&!n.start&&n.month){ var vr=el('label','vidrow'); vr.appendChild(el('span','l','Video link')); var vi=el('input'); vi.type='url'; vi.placeholder='YouTube, Vimeo or a video file'; vi.value=n.video||'';
     vi.onchange=function(){ var v=vi.value.trim(); if(v)n.video=v; else delete n.video; save(); }; vr.appendChild(vi); p.appendChild(vr); }
@@ -1010,7 +1010,7 @@ function itemPop(n,x,y,fresh,ar){
   if(typeof SP!=='undefined'&&SP&&(n.start||n.month)){ var br=el('div','bandrow'); br.appendChild(el('span','l','Band'));
     [['','Category'],['v','Violet to sky'],['m','Magenta to yellow'],['g','Green to sky']].forEach(function(o){ var b=el('button','chip bandc'+((n.band||'')===o[0]?' on':'')); b.setAttribute('aria-pressed',(n.band||'')===o[0]);
       if(o[0]){ var sw=el('i','bsw'); sw.style.background=gcss(o[0],'90deg'); b.appendChild(sw); }
-      b.appendChild(document.createTextNode(o[1])); b.title=o[0]?'The band (or ring) in '+o[1].toLowerCase()+'; the mark keeps its category':'Follows the category';
+      b.appendChild(activeDocument.createTextNode(o[1])); b.title=o[0]?'The band (or ring) in '+o[1].toLowerCase()+'; the mark keeps its category':'Follows the category';
       b.onclick=function(e){ e.stopPropagation(); if(o[0])n.band=o[0]; else delete n.band; save(); renderYear(); br.querySelectorAll('.bandc').forEach(function(x){ var on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); };
       br.appendChild(b); });
     p.appendChild(br); }
@@ -1030,7 +1030,7 @@ function itemPop(n,x,y,fresh,ar){
     if(q&&!sugL.some(function(x){ return x.name.toLowerCase()===q.toLowerCase(); })){ var nw=el('div','esi esnew'); nw.appendChild(el('span','en','Add \u201c'+q+'\u201d')); nw.appendChild(el('span','ew','\u21e7\u21b5'));
       nw.title='A new effort with just this name; no note is made'; nw.onmousedown=function(e){ e.preventDefault(); addEff(q); }; sug.insertBefore(nw,sug.firstChild); }   /* first, so it's in sight without scrolling */
     markSug(); effSugClose=sug.children.length?hideSug:null; }
-  ein.oninput=showSug; ein.onblur=function(){ setTimeout(function(){ if(document.activeElement!==ein)hideSug(); },120); };
+  ein.oninput=showSug; ein.onblur=function(){ window.setTimeout(function(){ if(activeDocument.activeElement!==ein)hideSug(); },120); };
   ein.onkeydown=function(e){
     if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sugL.length){ e.preventDefault(); sugI=(sugI+(e.key==='ArrowDown'?1:-1)+sugL.length)%sugL.length; markSug(); return; }
     if(e.key==='Enter'&&e.shiftKey){ e.preventDefault(); e.stopPropagation(); addEff(ein.value); return; }   /* exactly what you typed */
@@ -1039,15 +1039,15 @@ function itemPop(n,x,y,fresh,ar){
   /* Mark as (Nov 30): a single day can be a landmark, milestone or occasion; the icons wear the item's category gradient */
   if(n.start&&(!n.end||n.end===n.start)){ var kr=el('div','kindrow'); kr.appendChild(el('span','l','Mark as'));
     var drawKinds=function(){ [].slice.call(kr.querySelectorAll('.kind')).forEach(function(x){ x.remove(); }); var cm=cat(n.category), col=mcol((cm?cm.mark:'g').split(' ').pop()); if(!MKG[col])col='g';
-      kindsShown(n).forEach(function(k){ var on=!!n[k], b=el('button','chip kind'+(on?' on':''));   /* the same chips as the categories above (Nick, Nov 30) */ b.setAttribute('aria-pressed',on); b.appendChild(mk(KINDS[k].shape+' '+col)); b.appendChild(document.createTextNode(KINDS[k].name));
+      kindsShown(n).forEach(function(k){ var on=!!n[k], b=el('button','chip kind'+(on?' on':''));   /* the same chips as the categories above (Nick, Nov 30) */ b.setAttribute('aria-pressed',on); b.appendChild(mk(KINDS[k].shape+' '+col)); b.appendChild(activeDocument.createTextNode(KINDS[k].name));
         b.onclick=function(e){ e.stopPropagation(); var was=!!n[k]; Object.keys(KINDS).forEach(function(x){ delete n[x]; }); delete n.once; if(!was){ n[k]=true; if(k==='occasion')n.once=true; } save(); renderYear(); drawKinds(); };   /* a new occasion starts as one-time; Repeat every year turns it on (Nick, Nov 30) */ kr.appendChild(b); });
       /* occasions repeat every year by default, like birthdays in any calendar; one switch to make it a one-time thing (Nov 30) */
       var yr=kr.nextSibling&&kr.nextSibling.classList&&kr.nextSibling.classList.contains('yrow')?kr.nextSibling:null; if(yr)yr.remove();
-      if(n.occasion){ yr=el('label','chk yrow'); var cb=el('input'); cb.type='checkbox'; cb.checked=!n.once; cb.onchange=function(){ if(cb.checked)delete n.once; else n.once=true; save(); renderYear(); }; yr.appendChild(cb); yr.appendChild(document.createTextNode('Repeat every year')); kr.parentNode&&kr.parentNode.insertBefore(yr,kr.nextSibling); p.__yr=yr; } };
+      if(n.occasion){ yr=el('label','chk yrow'); var cb=el('input'); cb.type='checkbox'; cb.checked=!n.once; cb.onchange=function(){ if(cb.checked)delete n.once; else n.once=true; save(); renderYear(); }; yr.appendChild(cb); yr.appendChild(activeDocument.createTextNode('Repeat every year')); kr.parentNode&&kr.parentNode.insertBefore(yr,kr.nextSibling); p.__yr=yr; } };
     p.appendChild(kr); drawKinds(); p.__kinds=drawKinds; }
   var acts=el('div','row acts');
-  if(fresh){ var addb=el('button','primary');addb.appendChild(document.createTextNode('Add'));addb.appendChild(el('span','kbd','↵'));addb.classList.add('u-display-flex');addb.classList.add('u-gap-8px');addb.classList.add('u-align-items-center');addb.onclick=closePop;acts.appendChild(addb); }
-  function act(b,ic){ b.classList.add('act'); var sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 24 24'); sv.setAttribute('aria-hidden','true'); svgKids(sv,ic); b.insertBefore(sv,b.firstChild); return b; }
+  if(fresh){ var addb=el('button','primary');addb.appendChild(activeDocument.createTextNode('Add'));addb.appendChild(el('span','kbd','↵'));addb.classList.add('u-display-flex');addb.classList.add('u-gap-8px');addb.classList.add('u-align-items-center');addb.onclick=closePop;acts.appendChild(addb); }
+  function act(b,ic){ b.classList.add('act'); var sv=activeDocument.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 24 24'); sv.setAttribute('aria-hidden','true'); svgKids(sv,ic); b.insertBefore(sv,b.firstChild); return b; }
   var IC={open:'<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
     dup:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     some:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M10 16h4"/>',
@@ -1092,7 +1092,7 @@ function rich(ta,src){
 function propsGear(){ var g=el('button','ghost icon gear');g.title='Note properties';g.setAttribute('aria-label','Note properties settings');
   g.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
   g.onclick=function(e){ e.stopPropagation(); openSettings('export'); }; return g; }
-function labWithGear(t){ var r=el('div','l lgear'); r.appendChild(document.createTextNode(t)); r.appendChild(propsGear()); return r; }
+function labWithGear(t){ var r=el('div','l lgear'); r.appendChild(activeDocument.createTextNode(t)); r.appendChild(propsGear()); return r; }
 var setTab=null;
 /* what a checkbox does besides storing itself (Dec 6 audit: one table instead of a growing if-chain) */
 var CHK_AFTER={
@@ -1105,7 +1105,7 @@ var CHK_AFTER={
 };
 function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=!!S.set[o[0]];
   c.onchange=function(){ S.set[o[0]]=c.checked; var f=CHK_AFTER[o[0]], done=f&&f(c.checked); save(); if(!done)renderYear(); };
-  l.appendChild(c); l.appendChild(document.createTextNode(o[1]));
+  l.appendChild(c); l.appendChild(activeDocument.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
   box.appendChild(l); }; }
 var TABS=[['cal','Display'],['export','Export'],['data','Import']];   /* Theme is the orb now (Dec 8) */
@@ -1126,7 +1126,7 @@ function exportTab(p){
     /* the path reads easier as crumbs: quiet folders, spaced slashes, the note's name on its own line (Nov 30) */
     preview.textContent=''; var ph=el('span','expath'); parts.forEach(function(f){ ph.appendChild(el('span','exdir',f)); ph.appendChild(el('span','exsep','/')); });
     var fn=el('span','exfile',file.replace(/\.md$/,'')); fn.appendChild(el('span','exext','.md')); ph.appendChild(fn); preview.appendChild(ph);
-    preview.appendChild(document.createTextNode(noteText(n).split('\n## Plan')[0].trim())); }
+    preview.appendChild(activeDocument.createTextNode(noteText(n).split('\n## Plan')[0].trim())); }
   function custom(){ if(e.preset!=='custom'){ e.preset='custom'; segs.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.v==='custom')}); } }
   function seg(opts,cur,on){ var r=el('div','row segrow'); opts.forEach(function(o){ var b=el('button',cur===o[0]?'on':'',o[1]); b.dataset.v=o[0]; b.onclick=function(){ on(o[0]); }; r.appendChild(b); }); return r; }
 
@@ -1168,7 +1168,7 @@ function exportTab(p){
   var fc=el('div','fld');fc.appendChild(el('div','l','Categories'));
   var cr=el('div','row');cr.classList.add('u-align-items-center');cr.appendChild(el('span','small','Write the category as'));
   cr.appendChild(seg([['text','Text'],['link','Link']],e.catAs,function(v){e.catAs=v;save();openSettings();}));fc.appendChild(cr);
-  if(e.catAs==='link'){ var l=el('label','chk');var cn=el('input');cn.type='checkbox';cn.checked=!!e.catNotes;cn.onchange=function(){e.catNotes=cn.checked;upd();};l.appendChild(cn);l.appendChild(document.createTextNode('Add a note for each category, so the links lead somewhere'));fc.appendChild(l); }
+  if(e.catAs==='link'){ var l=el('label','chk');var cn=el('input');cn.type='checkbox';cn.checked=!!e.catNotes;cn.onchange=function(){e.catNotes=cn.checked;upd();};l.appendChild(cn);l.appendChild(activeDocument.createTextNode('Add a note for each category, so the links lead somewhere'));fc.appendChild(l); }
   var det=el('details','percat');var sm=el('summary','','Extra properties by category');det.appendChild(sm);
   det.appendChild(el('div','small','One per line, like  collections: [[Trips]]. Added to that category’s notes only.'));
   S.cats.forEach(function(c){ var r=el('div','pcrow'); var h=el('div','row');h.classList.add('u-gap-6px');h.appendChild(mk(c.mark));h.appendChild(el('span','',c.name));r.appendChild(h);
@@ -1192,7 +1192,7 @@ function exportTab(p){
   if(PF.pickFolder){ var fb=el('button','pathbtn num',PF.folder());fb.title='Choose another folder';fb.onclick=function(){ PF.pickFolder(function(){ openSettings('export'); }); };fr.appendChild(fb); }
   else fr.appendChild(el('span','num','Linear/'));
   ff.appendChild(fr);
-  var yl=el('label','chk');var yc=el('input');yc.type='checkbox';yc.checked=e.folders==='year';yc.onchange=function(){ e.folders=yc.checked?'year':'flat'; upd(); };yl.appendChild(yc);yl.appendChild(document.createTextNode('A folder for each year inside it'));ff.appendChild(yl);
+  var yl=el('label','chk');var yc=el('input');yc.type='checkbox';yc.checked=e.folders==='year';yc.onchange=function(){ e.folders=yc.checked?'year':'flat'; upd(); };yl.appendChild(yc);yl.appendChild(activeDocument.createTextNode('A folder for each year inside it'));ff.appendChild(yl);
   p.appendChild(ff);
 
   var fx=el('div','fld');fx.appendChild(el('div','l','Example'));
@@ -1213,7 +1213,7 @@ function openSettings(tab){
   if($('panel').classList.contains('open'))closePanel();
   setTab=tab||(setTab!=='look'&&setTab)||(S.set.stab!=='cats'&&S.set.stab!=='look'&&S.set.stab)||'cal'; S.set.stab=setTab; save();
   /* open under its own button: Categories and Calendar now sit on the left (Nick, Dec 7), Display, Export and Print on the right */
-  (function(){ var b=PF.root.querySelector('.setbar [data-tab="'+setTab+'"]'), d=$('setdd'); if(b&&b.closest('#setbar2')){ var l=b.getBoundingClientRect().left-8; d.style.left=Math.max(8,Math.min(l,document.documentElement.clientWidth-478))+'px'; d.classList.add('u-right-auto'); } else { d.style.left=''; d.style.right=''; } })();
+  (function(){ var b=PF.root.querySelector('.setbar [data-tab="'+setTab+'"]'), d=$('setdd'); if(b&&b.closest('#setbar2')){ var l=b.getBoundingClientRect().left-8; d.style.left=Math.max(8,Math.min(l,activeDocument.documentElement.clientWidth-478))+'px'; d.classList.add('u-right-auto'); } else { d.style.left=''; d.style.right=''; } })();
   setHdr();   /* measure where the pane is now: it may have moved since the last resize */
   var d=$('setdd'), wasOpen=d.classList.contains('open'), body0=d.querySelector('.body'), keepScroll=wasOpen&&body0&&body0.dataset.tab===setTab?body0.scrollTop:0;
   d.textContent='';
@@ -1235,7 +1235,7 @@ function openSettings(tab){
       /* buttons for the extras (Nick, Dec 7: a click away, off to start) */
       (PF.advanced?[['btnPlaces','Show a Places button (where you were)'],['btnFocus','Show a Focus button (where your attention went)']]:[]).concat([['btnGlance','Show an At a glance button']]).forEach(CHK(adv));
       if(S.set.oneColor){ var sw=el('div','onecol'); paletteKeys().forEach(function(k){ var b=el('button','ocb'+((S.set.oneCol||'m')===k?' on':'')); b.appendChild(mk('c '+k)); b.title=MKNAME[k]||k; b.setAttribute('aria-label',b.title); b.onclick=function(){ S.set.oneCol=k; save(); renderYear(); openSettings('cal'); }; sw.appendChild(b); }); adv.appendChild(sw); } }
-    if(S.set.advOpen&&PF.advanced){ var pr=el('label','advrow'); pr.appendChild(el('span','','Places color strength')); var rg=document.createElement('input'); rg.type='range'; rg.min='10'; rg.max='90'; rg.step='5'; rg.value=String(S.set.placeTint||45);
+    if(S.set.advOpen&&PF.advanced){ var pr=el('label','advrow'); pr.appendChild(el('span','','Places color strength')); var rg=activeDocument.createElement('input'); rg.type='range'; rg.min='10'; rg.max='90'; rg.step='5'; rg.value=String(S.set.placeTint||45);
       var rv=el('span','num advv',(S.set.placeTint||45)+'%'); rg.oninput=function(){ S.set.placeTint=+rg.value; rv.textContent=rg.value+'%'; renderYear(); }; rg.onchange=function(){ save(); };
       pr.appendChild(rg); pr.appendChild(rv); adv.appendChild(pr); }
     if(S.set.advOpen){ var ex=el('div','fld advsec expsec'), eh=el('button','advhd'); eh.setAttribute('aria-expanded',!!S.set.expOpen);   /* Experimental (Nick, Nov 30): what isn't ready, folded inside Advanced */
@@ -1268,7 +1268,7 @@ function goYear(y,smooth){ if(!S.set.scroll){ S.year=y; save(); closePanel(); re
 /* in scrolling months: the year shown follows the month at the top; more months load near either end */
 var scrollBusy=false, holdScroll=0;   /* holdScroll: no loading more months right after a jump we made */
 function setbarSync(){ var open=$('setdd').classList.contains('open'); PF.root.querySelectorAll('.setbar button').forEach(function(b){ var on=open&&b.dataset.tab===setTab; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
-function setHdr(){ var hb=PF.root.querySelector('header').getBoundingClientRect().bottom, cw=document.documentElement.clientWidth, ch=document.documentElement.clientHeight, rr=PF.root===document.body?{width:cw,height:ch,right:cw,bottom:ch}:PF.root.getBoundingClientRect(); if(!rr.width||!rr.height)return;   /* the web app's pane is the window; body can be shorter than it */   /* a hidden tab measures zero: keep the last good numbers (Dec 6: Settings opened off-screen) */
+function setHdr(){ var hb=PF.root.querySelector('header').getBoundingClientRect().bottom, cw=activeDocument.documentElement.clientWidth, ch=activeDocument.documentElement.clientHeight, rr=PF.root===activeDocument.body?{width:cw,height:ch,right:cw,bottom:ch}:PF.root.getBoundingClientRect(); if(!rr.width||!rr.height)return;   /* the web app's pane is the window; body can be shorter than it */   /* a hidden tab measures zero: keep the last good numbers (Dec 6: Settings opened off-screen) */
   PF.themeEl.style.setProperty('--hdr',hb+'px'); PF.themeEl.style.setProperty('--vr',Math.max(0,cw-rr.right)+12+'px'); PF.themeEl.style.setProperty('--vbot',Math.max(0,ch-rr.bottom)+'px'); }
 
 /* the app changed size: the header's height and the half-day offset follow (a platform can call this for its own resizes) */
@@ -1310,16 +1310,16 @@ function mobSync(){ var m=isMob(), ho=hdrOpen(); PF.root.classList.toggle('mob',
 /* hooks for code outside initUI, such as a special calendar (Dec 10): away entries like AWAY's, and Esc closers that return true when they took it */
 var HOOKS={away:[],esc:[]};
 function initUI(){ ensureHolidays(); histBase(); if(S.set.ghost===false)delete S.set.ghost;   /* its checkbox went with the Categories tab: Mute shows traces, Turn off doesn't (Dec 7) */
-  (function(){ var hd=PF.root.querySelector('header'), hc=el('button','icon'); hc.id='hdrCaret'; hd.insertBefore(hc,hd.querySelector('.yr').nextSibling); var co=el('button','catsopener'); co.id='catsOpener'; co.replaceChildren(document.createTextNode('Categories '),svgEl(chev('d'))); co.title='Show the categories'; co.setAttribute('aria-label','Show the categories'); co.onclick=catsToggle; hd.insertBefore(co,hc); hc.onclick=function(){ if(isMob())S.set.hdrOpen=!S.set.hdrOpen; else S.set.hdrShut=!S.set.hdrShut; save(); mobSync(); setHdr(); };
+  (function(){ var hd=PF.root.querySelector('header'), hc=el('button','icon'); hc.id='hdrCaret'; hd.insertBefore(hc,hd.querySelector('.yr').nextSibling); var co=el('button','catsopener'); co.id='catsOpener'; co.replaceChildren(activeDocument.createTextNode('Categories '),svgEl(chev('d'))); co.title='Show the categories'; co.setAttribute('aria-label','Show the categories'); co.onclick=catsToggle; hd.insertBefore(co,hc); hc.onclick=function(){ if(isMob())S.set.hdrOpen=!S.set.hdrOpen; else S.set.hdrShut=!S.set.hdrShut; save(); mobSync(); setHdr(); };
     mobSync(); if(window.matchMedia){ var mq=matchMedia('(max-width: 720px)'), on=function(){ mobSync(); renderCats(); }; if(mq.addEventListener)mq.addEventListener('change',on); else if(mq.addListener)mq.addListener(on); } })();
   /* the airport tip: instant, under whatever names a code */
   var at=null, slow=0, px=0, py=0;
   /* above: the browser's own date tip shows below the pointer (Nick, Nov 30) */
-  function showTip(text,r,up,n){ if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=''; if(n){ var m=mk(markOf(n)); m.classList.add('tipmk'); at.appendChild(m); } at.appendChild(document.createTextNode(text)); at.hidden=false;
+  function showTip(text,r,up,n){ if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=''; if(n){ var m=mk(markOf(n)); m.classList.add('tipmk'); at.appendChild(m); } at.appendChild(activeDocument.createTextNode(text)); at.hidden=false;
     at.style.left=Math.max(4,Math.min(r.left,innerWidth-at.offsetWidth-8))+'px'; var above=r.top-at.offsetHeight-6; at.style.top=((up&&above>0)||r.bottom+6+at.offsetHeight>innerHeight?above:r.bottom+6)+'px'; }
   /* muted events don't take the pointer, so after a short rest we look for one under it and name it (Nov 30) */
-  ON(PF.root,'mousemove',function(e){ px=e.clientX; py=e.clientY; clearTimeout(slow); var row=e.target.closest&&e.target.closest('.mrow'); if(!row||e.target.closest('[data-air]'))return;
-    slow=setTimeout(function(){ var hit=null; [].some.call(row.querySelectorAll('.trace[data-air]'),function(t){ var r=t.getBoundingClientRect(); if(px>=r.left-2&&px<=r.right+2&&py>=r.top-6&&py<=r.bottom+6){ hit=t; return true; } }); if(hit)showTip(hit.dataset.air,hit.getBoundingClientRect(),true,find(hit.dataset.id)); },700); },{passive:true});
+  ON(PF.root,'mousemove',function(e){ px=e.clientX; py=e.clientY; window.clearTimeout(slow); var row=e.target.closest&&e.target.closest('.mrow'); if(!row||e.target.closest('[data-air]'))return;
+    slow=window.setTimeout(function(){ var hit=null; [].some.call(row.querySelectorAll('.trace[data-air]'),function(t){ var r=t.getBoundingClientRect(); if(px>=r.left-2&&px<=r.right+2&&py>=r.top-6&&py<=r.bottom+6){ hit=t; return true; } }); if(hit)showTip(hit.dataset.air,hit.getBoundingClientRect(),true,find(hit.dataset.id)); },700); },{passive:true});
   /* the root and the floating layer both (in Obsidian the panel lives in the layer, so its tips never showed: Nick, Nov 30) */
   var airOver=function(e){ var t=e.target.closest&&e.target.closest('[data-air]'); if(!t){ if(at)at.hidden=true; return; }
     if(!at){ at=el('div','airtip'); PF.layer.appendChild(at); } at.textContent=t.dataset.air; at.hidden=false; var r=t.getBoundingClientRect();
@@ -1333,7 +1333,7 @@ function initUI(){ ensureHolidays(); histBase(); if(S.set.ghost===false)delete S
   /* the categories bar sits right under the header, whatever height the header wraps to */
   (function(){ var hd=PF.root.querySelector('header'); if(!hd)return; var set=function(){ PF.root.style.setProperty('--hdr-h',hd.offsetHeight+'px'); }; set(); if(window.ResizeObserver)new ResizeObserver(set).observe(hd); })();
   if(window.ResizeObserver)new ResizeObserver(function(){ setHdr(); }).observe(PF.root);   /* the pane shown, moved or resized: the floating cards follow (Dec 6) */
-ON(document,'pointerdown',function(e){ LASTPT={x:e.clientX,y:e.clientY}; },true);
+ON(activeDocument,'pointerdown',function(e){ LASTPT={x:e.clientX,y:e.clientY}; },true);
 ON(window,'resize',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); });
 ON(PF.scroller||window,'scroll',function(){ if(ANCHOR&&$('panel').classList.contains('open'))anchorPanel(ANCHOR); },{passive:true});
 /* dragging a category chip (Nov 30): it follows the pointer in both directions, so a bar that wraps onto two
@@ -1403,7 +1403,7 @@ ON($('year'),'pointerdown',function(e){ if(S.set.view!=='life'||e.button!==0)ret
   LD={kind:'new',cat:b.dataset.cat,a:at,b:at,x:e.clientX,y:e.clientY,moved:false}; lifeSel(); },true);
 ON(window,'pointermove',function(e){ if(!LD)return; if(!LD.moved&&Math.abs(e.clientX-LD.x)+Math.abs(e.clientY-LD.y)<4)return;
   var first=!LD.moved; LD.moved=true; PF.root.classList.toggle('lmoving',LD.kind!=='new');
-  var el2=document.elementFromPoint(e.clientX,e.clientY), b=el2&&el2.closest&&el2.closest('.lband[data-cat="'+LD.cat+'"]');
+  var el2=activeDocument.elementFromPoint(e.clientX,e.clientY), b=el2&&el2.closest&&el2.closest('.lband[data-cat="'+LD.cat+'"]');
   if(LD.kind==='new'){ if(b){ LD.b=+b.dataset.i; lifeSel(); } return; }
   if(first&&LD.kind==='dup'){ var o=lifeStretch(LD); if(!o)return; o.t.stretches.push({from:o.s.from,to:o.s.to,share:o.s.share,at:o.s.at?JSON.parse(JSON.stringify(o.s.at)):undefined}); LD.k=o.t.stretches.length-1; }
   if(LD.kind==='share'){ lifeShare(e,b); return; }
@@ -1523,10 +1523,10 @@ ON(window,'pointerup',function(ev){
 ON(window,'keydown',function(e){ if(e.key==='Alt')PF.root.classList.add('alt'); });
 ON(window,'keyup',function(e){ if(e.key==='Alt')PF.root.classList.remove('alt'); });
 ON(window,'blur',function(){PF.root.classList.remove('alt');});
-ON(window,'keydown',function(e){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ if(cpEl){e.preventDefault();closeCat();return;} if(popEl){e.preventDefault();closePop();return;} if($('panel').classList.contains('open')){ e.preventDefault(); if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); closePanel(); return; } } });
+ON(window,'keydown',function(e){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ if(cpEl){e.preventDefault();closeCat();return;} if(popEl){e.preventDefault();closePop();return;} if($('panel').classList.contains('open')){ e.preventDefault(); if(activeDocument.activeElement&&activeDocument.activeElement.blur)activeDocument.activeElement.blur(); closePanel(); return; } } });
 
 /* click away closes the panel */
-ON(document,'pointerdown',function(e){
+ON(activeDocument,'pointerdown',function(e){
   if(!$('panel').classList.contains('open'))return;
   if(e.target.closest('aside,.veil,button,input,label,#year,#setdd'))return;
   /* the note's own editor (Obsidian's, beside the panel) and the menus and pickers it opens belong to the panel too */
@@ -1536,7 +1536,7 @@ ON(document,'pointerdown',function(e){
 
 ON(window,'keydown',function(e){ var mc=PF.root.querySelector('.mcal'); if(e.key==='Escape'&&mc){ e.stopImmediatePropagation(); e.preventDefault(); mc.remove(); } },true);
 ON(window,'keydown',function(e){ if(panelMode!=='glance'||!$('panel').classList.contains('open')||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.metaKey||e.ctrlKey||e.altKey)return; var t=e.target; if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return; e.preventDefault(); openGlance(GY+(e.key==='ArrowLeft'?-1:1)); });
-ON(document,'contextmenu',function(e){
+ON(activeDocument,'contextmenu',function(e){
   var it=e.target.closest('#year .seg:not(.ghost),#year .sch:not(.ghost),.cellmark .mk');
   if(it){ var ni=findOrMake(it.dataset.id); if(ni){ e.preventDefault(); itemPop(ni,e.clientX,e.clientY,false,it.getBoundingClientRect()); return; } }
   if(focusMode()&&e.target.closest('#year .mrow')&&!e.target.closest('.mname,.some')){ var fd=dateAt(e.clientX,e.clientY); if(fd){ e.preventDefault(); focusDayMenu(fd,e.clientX,e.clientY); return; } }
@@ -1544,7 +1544,7 @@ ON(document,'contextmenu',function(e){
   var c=cat(t.dataset.cat); if(!c)return;
   e.preventDefault(); catPop(c,e.clientX,e.clientY);
 });
-ON(document,'pointerdown',function(e){
+ON(activeDocument,'pointerdown',function(e){
   if(cpEl&&!e.target.closest('.pop.cat')){ closeCat(); e.stopPropagation(); return; }
   if(popEl&&!cpEl&&!e.target.closest('.pop')){
     var it=e.target.closest('.seg,.sch,.cellmark .mk');
@@ -1553,18 +1553,18 @@ ON(document,'pointerdown',function(e){
 },true);
 /* click away (Dec 6 audit): every small menu and pop-up closes here, in one place, instead of ten listeners of their own.
    Each entry: is it open, what counts as inside it, how to close it. Nothing here re-renders what you're clicking on. */
-function afterClick(fn){ addEventListener('pointerup',function(){ setTimeout(fn,0); },{once:true,capture:true}); }   /* after the click lands, never before it */
+function afterClick(fn){ addEventListener('pointerup',function(){ window.setTimeout(fn,0); },{once:true,capture:true}); }   /* after the click lands, never before it */
 var AWAY=[
   [function(){ return lpop; }, '.lpop,.lband,.lst', function(){ closeLifePop(); }],
   [function(){ return ypick; }, '.ypick,#ylab', function(){ closeYearPick(); }],
   [function(){ return thpop; }, '.thpop,#thOrb', function(){ closeThemes(); }],
   [function(){ return PF.root.querySelector('.ppick'); }, '.ppick,.plegend .pli,.plleg .pli', function(x){ x.remove(); }],
   [function(){ return PF.root.querySelector('.mcal'); }, '.mcal,.dbtn', function(x){ x.remove(); }],
-  [function(){ return document.querySelector('.morecats:not([hidden])'); }, '.morecats,.chip.more,.effcaret', function(){ [].forEach.call(document.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); moreOpen=false; }],
+  [function(){ return activeDocument.querySelector('.morecats:not([hidden])'); }, '.morecats,.chip.more,.effcaret', function(){ [].forEach.call(activeDocument.querySelectorAll('.morecats:not([hidden])'),function(x){ x.hidden=true; }); moreOpen=false; }],
   [function(){ var eo=S.set.effOpen||{}; return Object.keys(eo).some(function(k){ return eo[k]; }); }, '.effpop,.effcaret', function(){ S.set.effOpen={}; save(); afterClick(renderCats); }],   /* it used to redraw the bar on pointerdown, so the chip you clicked vanished before its click */
   [function(){ return $('setdd').classList.contains('open')&&!cpEl; }, '#setdd,.setbar,.pop,.veil', function(){ closeSettings(); }]
 ];
-ON(document,'pointerdown',function(e){ var t=e.target; if(!t||!t.closest)return; AWAY.concat(HOOKS.away).forEach(function(a){ var o=a[0](); if(o&&!t.closest(a[1]))a[2](o); }); },true);
+ON(activeDocument,'pointerdown',function(e){ var t=e.target; if(!t||!t.closest)return; AWAY.concat(HOOKS.away).forEach(function(a){ var o=a[0](); if(o&&!t.closest(a[1]))a[2](o); }); },true);
 /* Escape belongs to the calendar while you're in it (Nov 30): it closes what's open and goes no further,
    so Obsidian never also takes it and switches you to another tab. Obsidian's own menus, modals and
    suggestions still get their Escape, and so does the note editor in the card. */
@@ -1605,21 +1605,21 @@ $('next').onclick=function(){ goYear(Y+1,true); };
    and scrolling on its own (Nov 30: a runaway downward scroll in Obsidian) */
 var userScrollT=0; function userScrolled(){ userScrollT=Date.now(); }
 /* the year shown is the one a quarter of the way down the view, so a tall December no longer holds back the new year (Nick, Dec 1) */
-function viewProbe(){ var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0, vh=PF.scrollEl.getBoundingClientRect&&PF.scrollEl!==document.documentElement&&PF.scrollEl!==document.scrollingElement?PF.scrollEl.getBoundingClientRect().bottom:innerHeight;
+function viewProbe(){ var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropertyValue('--hdr'))||0, vh=PF.scrollEl.getBoundingClientRect&&PF.scrollEl!==activeDocument.documentElement&&PF.scrollEl!==activeDocument.scrollingElement?PF.scrollEl.getBoundingClientRect().bottom:innerHeight;
   return hdr+Math.min(160,Math.max(40,(vh-hdr)*.25)); }
 /* where you were (Nick, Dec 7: a reload landed in 2025 or 2027): the month at the probe and how far into it, kept on this device.
    On opening, the calendar goes back there, and holds it while the vault's notes arrive and the rows grow, until you scroll */
 var AT_KEY='lytlc.at', atT=0, atLoad=Date.now();
 function atRead(){ try{ return JSON.parse(localStorage.getItem(AT_KEY)||'null'); }catch(e){ return null; } }
-function atRemember(row,probe){ var a={k:row.dataset.k,off:Math.round(row.getBoundingClientRect().top-probe)}; clearTimeout(atT); atT=setTimeout(function(){ try{ localStorage.setItem(AT_KEY,JSON.stringify(a)); }catch(e){} },250); }
+function atRemember(row,probe){ var a={k:row.dataset.k,off:Math.round(row.getBoundingClientRect().top-probe)}; window.clearTimeout(atT); atT=window.setTimeout(function(){ try{ localStorage.setItem(AT_KEY,JSON.stringify(a)); }catch(e){} },250); }
 function atPinned(){ return S.set.scroll&&(!S.set.view||S.set.view==='year')&&userScrollT<atLoad&&Date.now()-atLoad<15000&&!!atRead(); }
 function atRestore(){ if(!atPinned())return; var a=atRead(), row=PF.root.querySelector('.mrow[data-k="'+a.k+'"]'); if(!row)return;
   holdScroll=Date.now()+300; PF.scroller.scrollBy(0,row.getBoundingClientRect().top-viewProbe()-a.off); }
 ['wheel','touchmove','keydown'].forEach(function(t){ ON(PF.scrollEl,t,userScrolled,{passive:true}); });
 ON(PF.scrollEl,'pointerdown',userScrolled,{passive:true}); ON(PF.scrollEl,'pointermove',function(e){ if(e.buttons)userScrolled(); },{passive:true});
 ON(window,'blur',function(){ var D=chipDrag; if(D&&D.el){ chipDrag={}; PF.root.classList.remove('moving'); D.el.classList.remove('lifting'); D.el.style.transform=''; if(D.on){ renderCats(); } } });
-ON(PF.scrollEl,'scroll',function(){ if(S.set.places&&!placeLegend.t)placeLegend.t=requestAnimationFrame(function(){ placeLegend.t=0; placeLegend(); }); },{passive:true});
-ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||(S.set.view&&S.set.view!=='year')||scrollBusy||drag||Date.now()<holdScroll)return; scrollBusy=true; requestAnimationFrame(function(){ scrollBusy=false;
+ON(PF.scrollEl,'scroll',function(){ if(S.set.places&&!placeLegend.t)placeLegend.t=window.requestAnimationFrame(function(){ placeLegend.t=0; placeLegend(); }); },{passive:true});
+ON(PF.scrollEl,'scroll',function(){ if(!S.set.scroll||(S.set.view&&S.set.view!=='year')||scrollBusy||drag||Date.now()<holdScroll)return; scrollBusy=true; window.requestAnimationFrame(function(){ scrollBusy=false;
   var probe=viewProbe(), rows=PF.root.querySelectorAll('.mrow:not(.h2)'), top=null;
   for(var i=0;i<rows.length;i++){ if(rows[i].getBoundingClientRect().bottom>probe){ top=rows[i]; break; } }
   if(top&&+top.dataset.y!==Y){ Y=+top.dataset.y; S.year=Y; $('ylab').textContent=Y; save(); }
@@ -1654,6 +1654,6 @@ ON(PF.root,'click',function(e){ if(S.set.view!=='lived'||!e.target.closest)retur
 PF.root.classList.toggle('lifeview',S.set.view==='life'||S.set.view==='lived'); PF.root.classList.toggle('livedview',S.set.view==='lived'); $('lifeBtn').classList.toggle('on',S.set.view==='life'); $('advBtn').classList.toggle('on',S.set.view==='lived');
 mkDefs(); var bm=$('brandMotif'); bm.appendChild(mk('c v')); bm.appendChild(el('i')); bm.appendChild(mk('m'));
 applySet();renderCats();shapeSync();renderYear();setHdr();
-atLoad=Date.now(); if(S.set.scroll)requestAnimationFrame(function(){ var a=atRead(), y=a&&+String(a.k).split('-')[0]; goYear(y||S.year); atRestore(); });
+atLoad=Date.now(); if(S.set.scroll)window.requestAnimationFrame(function(){ var a=atRead(), y=a&&+String(a.k).split('-')[0]; goYear(y||S.year); atRestore(); });
 
 }
