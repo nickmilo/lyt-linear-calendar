@@ -707,9 +707,6 @@
 .lytlc:not(#lytlc-x) .bookcard .stores{display:flex;flex-direction:column;gap:2px}
 .lytlc:not(#lytlc-x) .bookcard .stores a span{display:inline-flex;color:var(--muted)}
 .lytlc:not(#lytlc-x) .exframe{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:#fff;z-index:40}
-.lytlc:not(#lytlc-x).exblur #year .seg .lab,.lytlc:not(#lytlc-x).exblur #year .seg .olab,.lytlc:not(#lytlc-x).exblur #year .sch span:last-child,.lytlc:not(#lytlc-x).exblur #year .seg .livetag{filter:blur(4px);user-select:none}
-.lytlc:not(#lytlc-x).exblur #year .seg,.lytlc:not(#lytlc-x).exblur #year .sch{cursor:pointer}
-.lytlc:not(#lytlc-x).exblur #year .seg.shared .lab,.lytlc:not(#lytlc-x).exblur #year .seg.shared .olab,.lytlc:not(#lytlc-x).exblur #year .sch.shared span:last-child,.lytlc:not(#lytlc-x).exblur #year .seg.shared .livetag{filter:none;user-select:auto}
 .lytlc:not(#lytlc-x) #panel .gbox{background:rgba(127,127,127,.07);border:1px solid rgba(127,127,127,.16);border-radius:10px;padding:12px 14px 14px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
 .lytlc:not(#lytlc-x) #panel .gbox>.fld{margin:0}
 .lytlc:not(#lytlc-x) .gbar .gname.gpl{display:flex;align-items:center;gap:4px}

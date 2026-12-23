@@ -72,13 +72,9 @@ The web app comes with example years to explore. Here are a few.
 
 ![Work + Life example](docs/example-work-life.png)
 
-**LOTR Timeline:** the journey of the Fellowship, with battles, places and turning points.
+**LOTR:** the journey of the Fellowship, with battles, places and turning points.
 
 ![The Lord of the Rings timeline example](docs/example-lotr.png)
-
-**Nick's 2026:** the real shape of Nick's year, names blurred, from the year that went into the *Linking Your Thinking* book.
-
-![Nick's 2026 example, with event names blurred](docs/example-nick-2026.png)
 
 ## Good to know
 

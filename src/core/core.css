@@ -668,9 +668,6 @@ body.hdrc:not(.mob) .catsopener:not([hidden]) ~ #hdrCaret{margin-left:0}
 .bookcard .stores a span{display:inline-flex;color:var(--muted)}
 /* the live /ka page framed under the header (Dec 15) */
 .exframe{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:#fff;z-index:40}
-body.exblur #year .seg .lab,body.exblur #year .seg .olab,body.exblur #year .sch span:last-child,body.exblur #year .seg .livetag{filter:blur(4px);user-select:none}
-body.exblur #year .seg,body.exblur #year .sch{cursor:pointer}   /* Nick's 2026: placeholder titles, blurred (Dec 15) */
-body.exblur #year .seg.shared .lab,body.exblur #year .seg.shared .olab,body.exblur #year .sch.shared span:last-child,body.exblur #year .seg.shared .livetag{filter:none;user-select:auto}   /* the events Nick shares, once unlocked (Dec 15) */
 #panel .gbox{background:rgba(127,127,127,.07);border:1px solid rgba(127,127,127,.16);border-radius:10px;padding:12px 14px 14px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px}
 #panel .gbox>.fld{margin:0}
 .gbar .gname.gpl{display:flex;align-items:center;gap:4px}   /* Focus and Where you were, each in a soft box (Nick, Dec 16) */
