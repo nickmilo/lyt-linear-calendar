@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -18,13 +20,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
+          node-version: "22"
 
       - name: Read the version
         id: v
-        run: echo "version=$(python3 -c 'import json;print(json.load(open("manifest.json"))["version"])')" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(node -p 'require("./manifest.json").version')" >> "$GITHUB_OUTPUT"
 
       - name: Skip if this version is already released
         id: check
@@ -39,7 +41,17 @@ jobs:
 
       - name: Build
         if: steps.check.outputs.exists == 'false'
-        run: python3 tools/build.py
+        run: npm run build
+
+      # Signed provenance for the release files, so anyone can check they were built from this repo (Obsidian's review recommends it)
+      - name: Attest the build
+        if: steps.check.outputs.exists == 'false'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            styles.css
+            manifest.json
 
       - name: Publish the release
         if: steps.check.outputs.exists == 'false'

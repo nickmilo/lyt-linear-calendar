@@ -88,10 +88,10 @@ The web app comes with example years to explore. Here are a few.
 
 ## Building
 
-No npm or bundler. The shared core (`src/core`: drawing, export format and the whole interface, also used by the web app) and the plugin platform (`src/plugin`: the view, settings and the vault) are joined into one file:
+No bundler and no dependencies. The shared core (`src/core`: drawing, export format and the whole interface, also used by the web app) and the plugin platform (`src/plugin`: the view, settings and the vault) are joined into one file:
 
 ```
-python3 tools/build.py     # writes main.js and styles.css
+npm run build              # node tools/build.mjs: writes main.js and styles.css
 python3 test/smoke.py      # drives the built plugin in headless Chrome against a stand-in for Obsidian's API and an in-memory vault
 ```
 
