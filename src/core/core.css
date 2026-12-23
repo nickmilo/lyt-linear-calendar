@@ -677,3 +677,63 @@ body.exblur #year .seg.shared .lab,body.exblur #year .seg.shared .olab,body.exbl
 .gbar .gname.gpl .fsw{display:inline-block;width:12px;height:12px;flex:none}
 .privas{display:flex;flex-direction:column;gap:4px;margin:6px 0 0 26px}.privas input{max-width:260px}   /* the stand-in name for a private event (Dec 16) */
 .prvside>*{flex-shrink:0}   /* the Print button keeps its full height; the side scrolls instead (Nick, Dec 18) */
+
+/* One-off styles set from code, as classes (Dec 23: Obsidian's review asks for no fixed inline styles). :not(#lc-u) gives them an id's weight, as an inline style had. */
+.u-accent-color-var-accent:not(#lc-u){accent-color:var(--accent)}
+.u-align-items-center:not(#lc-u){align-items:center}
+.u-align-self-flex-start:not(#lc-u){align-self:flex-start}
+.u-align-self-start:not(#lc-u){align-self:start}
+.u-border-0:not(#lc-u){border:0}
+.u-border-style-dashed:not(#lc-u){border-style:dashed}
+.u-display-flex:not(#lc-u){display:flex}
+.u-display-inline-block:not(#lc-u){display:inline-block}
+.u-flex-0-0-10px:not(#lc-u){flex:0 0 10px}
+.u-flex-1:not(#lc-u){flex:1}
+.u-flex-grow-0:not(#lc-u){flex-grow:0}
+.u-flex-none:not(#lc-u){flex:none}
+.u-flex-wrap-nowrap:not(#lc-u){flex-wrap:nowrap}
+.u-font-size-13px:not(#lc-u){font-size:13px}
+.u-font-weight-700:not(#lc-u){font-weight:700}
+.u-gap-10px:not(#lc-u){gap:10px}
+.u-gap-4px:not(#lc-u){gap:4px}
+.u-gap-6px:not(#lc-u){gap:6px}
+.u-gap-8px:not(#lc-u){gap:8px}
+.u-grid-row-1:not(#lc-u){grid-row:1}
+.u-grid-row-2:not(#lc-u){grid-row:2}
+.u-height-28px:not(#lc-u){height:28px}
+.u-height-30px:not(#lc-u){height:30px}
+.u-height-32px:not(#lc-u){height:32px}
+.u-height-auto:not(#lc-u){height:auto}
+.u-justify-content-center:not(#lc-u){justify-content:center}
+.u-justify-content-flex-end:not(#lc-u){justify-content:flex-end}
+.u-left-9999px:not(#lc-u){left:-9999px}
+.u-margin-4px-0-0:not(#lc-u){margin:4px 0 0}
+.u-margin-bottom-4px:not(#lc-u){margin-bottom:4px}
+.u-margin-left-auto:not(#lc-u){margin-left:auto}
+.u-margin-top-10px:not(#lc-u){margin-top:10px}
+.u-margin-top-14px:not(#lc-u){margin-top:14px}
+.u-margin-top-2px:not(#lc-u){margin-top:2px}
+.u-margin-top-4px:not(#lc-u){margin-top:4px}
+.u-margin-top-6px:not(#lc-u){margin-top:6px}
+.u-margin-top-8px:not(#lc-u){margin-top:8px}
+.u-min-height-160px:not(#lc-u){min-height:160px}
+.u-min-width-0:not(#lc-u){min-width:0}
+.u-min-width-36px:not(#lc-u){min-width:36px}
+.u-overflow-visible:not(#lc-u){overflow:visible}
+.u-overflow-y-auto:not(#lc-u){overflow-y:auto}
+.u-padding-0:not(#lc-u){padding:0}
+.u-padding-6px-12px:not(#lc-u){padding:6px 12px}
+.u-padding-6px-8px:not(#lc-u){padding:6px 8px}
+.u-padding-right-6px:not(#lc-u){padding-right:6px}
+.u-position-absolute:not(#lc-u){position:absolute}
+.u-right-auto:not(#lc-u){right:auto}
+.u-top-0:not(#lc-u){top:0}
+.u-visibility-hidden:not(#lc-u){visibility:hidden}
+.u-white-space-nowrap:not(#lc-u){white-space:nowrap}
+.u-width-28px:not(#lc-u){width:28px}
+.u-width-30px:not(#lc-u){width:30px}
+.u-width-32px:not(#lc-u){width:32px}
+.u-width-70px:not(#lc-u){width:70px}
+.u-z-index-90:not(#lc-u){z-index:90}
+.u-tr-none:not(#lc-u){transition:none}
+.u-tr-ease:not(#lc-u){transition:transform .16s ease}

@@ -47,6 +47,8 @@ def rules(css):
   return out
 weigh=lambda s: re.sub(r'\.lytlc(?![\w-])',P,s)
 css=weigh((R/'src/plugin/reset.css').read_text())+''.join(rules((R/'src/core/core.css').read_text()))+weigh((R/'src/plugin/plugin.css').read_text())
-(R/'styles.css').write_text('/* LYT Linear Calendar for Obsidian. GPL-3.0. Built by tools/build.py; edit src/core/core.css or src/plugin/plugin.css. */\n'+css)
+# The calendar's font, Recursive, from Google Fonts (disclosed in the README). An @import here, not a <link> the code adds (Dec 23: Obsidian's review forbids that).
+FONT="@import url('https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap');\n"
+(R/'styles.css').write_text('/* LYT Linear Calendar for Obsidian. GPL-3.0. Built by tools/build.py; edit src/core/core.css or src/plugin/plugin.css. */\n'+FONT+css)
 bad=[l for l in css.split('\n') if BANNED.search(l)]
 print('built main.js and styles.css;', 'lint-flagged rules left:', len(bad))

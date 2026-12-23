@@ -1,4 +1,5 @@
 /* LYT Linear Calendar for Obsidian. GPL-3.0. Built by tools/build.py; edit src/core/core.css or src/plugin/plugin.css. */
+@import url('https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap');
 /* plugin-only: undo Obsidian's button and field styles that the web app leaves at the browser's defaults.
    Built first, so the calendar's own rules (same weight or more) win over it. */
 .lytlc:not(#lytlc-x) button{display:inline-block;align-items:normal;justify-content:normal;gap:normal;height:auto;min-height:0;box-shadow:none;border-radius:0;font-weight:inherit;white-space:normal;letter-spacing:normal;text-align:center}
@@ -712,6 +713,64 @@
 .lytlc:not(#lytlc-x) .privas{display:flex;flex-direction:column;gap:4px;margin:6px 0 0 26px}
 .lytlc:not(#lytlc-x) .privas input{max-width:260px}
 .lytlc:not(#lytlc-x) .prvside>*{flex-shrink:0}
+.lytlc:not(#lytlc-x) .u-accent-color-var-accent:not(#lc-u){accent-color:var(--accent)}
+.lytlc:not(#lytlc-x) .u-align-items-center:not(#lc-u){align-items:center}
+.lytlc:not(#lytlc-x) .u-align-self-flex-start:not(#lc-u){align-self:flex-start}
+.lytlc:not(#lytlc-x) .u-align-self-start:not(#lc-u){align-self:start}
+.lytlc:not(#lytlc-x) .u-border-0:not(#lc-u){border:0}
+.lytlc:not(#lytlc-x) .u-border-style-dashed:not(#lc-u){border-style:dashed}
+.lytlc:not(#lytlc-x) .u-display-flex:not(#lc-u){display:flex}
+.lytlc:not(#lytlc-x) .u-display-inline-block:not(#lc-u){display:inline-block}
+.lytlc:not(#lytlc-x) .u-flex-0-0-10px:not(#lc-u){flex:0 0 10px}
+.lytlc:not(#lytlc-x) .u-flex-1:not(#lc-u){flex:1}
+.lytlc:not(#lytlc-x) .u-flex-grow-0:not(#lc-u){flex-grow:0}
+.lytlc:not(#lytlc-x) .u-flex-none:not(#lc-u){flex:none}
+.lytlc:not(#lytlc-x) .u-flex-wrap-nowrap:not(#lc-u){flex-wrap:nowrap}
+.lytlc:not(#lytlc-x) .u-font-size-13px:not(#lc-u){font-size:13px}
+.lytlc:not(#lytlc-x) .u-font-weight-700:not(#lc-u){font-weight:700}
+.lytlc:not(#lytlc-x) .u-gap-10px:not(#lc-u){gap:10px}
+.lytlc:not(#lytlc-x) .u-gap-4px:not(#lc-u){gap:4px}
+.lytlc:not(#lytlc-x) .u-gap-6px:not(#lc-u){gap:6px}
+.lytlc:not(#lytlc-x) .u-gap-8px:not(#lc-u){gap:8px}
+.lytlc:not(#lytlc-x) .u-grid-row-1:not(#lc-u){grid-row:1}
+.lytlc:not(#lytlc-x) .u-grid-row-2:not(#lc-u){grid-row:2}
+.lytlc:not(#lytlc-x) .u-height-28px:not(#lc-u){height:28px}
+.lytlc:not(#lytlc-x) .u-height-30px:not(#lc-u){height:30px}
+.lytlc:not(#lytlc-x) .u-height-32px:not(#lc-u){height:32px}
+.lytlc:not(#lytlc-x) .u-height-auto:not(#lc-u){height:auto}
+.lytlc:not(#lytlc-x) .u-justify-content-center:not(#lc-u){justify-content:center}
+.lytlc:not(#lytlc-x) .u-justify-content-flex-end:not(#lc-u){justify-content:flex-end}
+.lytlc:not(#lytlc-x) .u-left-9999px:not(#lc-u){left:-9999px}
+.lytlc:not(#lytlc-x) .u-margin-4px-0-0:not(#lc-u){margin:4px 0 0}
+.lytlc:not(#lytlc-x) .u-margin-bottom-4px:not(#lc-u){margin-bottom:4px}
+.lytlc:not(#lytlc-x) .u-margin-left-auto:not(#lc-u){margin-left:auto}
+.lytlc:not(#lytlc-x) .u-margin-top-10px:not(#lc-u){margin-top:10px}
+.lytlc:not(#lytlc-x) .u-margin-top-14px:not(#lc-u){margin-top:14px}
+.lytlc:not(#lytlc-x) .u-margin-top-2px:not(#lc-u){margin-top:2px}
+.lytlc:not(#lytlc-x) .u-margin-top-4px:not(#lc-u){margin-top:4px}
+.lytlc:not(#lytlc-x) .u-margin-top-6px:not(#lc-u){margin-top:6px}
+.lytlc:not(#lytlc-x) .u-margin-top-8px:not(#lc-u){margin-top:8px}
+.lytlc:not(#lytlc-x) .u-min-height-160px:not(#lc-u){min-height:160px}
+.lytlc:not(#lytlc-x) .u-min-width-0:not(#lc-u){min-width:0}
+.lytlc:not(#lytlc-x) .u-min-width-36px:not(#lc-u){min-width:36px}
+.lytlc:not(#lytlc-x) .u-overflow-visible:not(#lc-u){overflow:visible}
+.lytlc:not(#lytlc-x) .u-overflow-y-auto:not(#lc-u){overflow-y:auto}
+.lytlc:not(#lytlc-x) .u-padding-0:not(#lc-u){padding:0}
+.lytlc:not(#lytlc-x) .u-padding-6px-12px:not(#lc-u){padding:6px 12px}
+.lytlc:not(#lytlc-x) .u-padding-6px-8px:not(#lc-u){padding:6px 8px}
+.lytlc:not(#lytlc-x) .u-padding-right-6px:not(#lc-u){padding-right:6px}
+.lytlc:not(#lytlc-x) .u-position-absolute:not(#lc-u){position:absolute}
+.lytlc:not(#lytlc-x) .u-right-auto:not(#lc-u){right:auto}
+.lytlc:not(#lytlc-x) .u-top-0:not(#lc-u){top:0}
+.lytlc:not(#lytlc-x) .u-visibility-hidden:not(#lc-u){visibility:hidden}
+.lytlc:not(#lytlc-x) .u-white-space-nowrap:not(#lc-u){white-space:nowrap}
+.lytlc:not(#lytlc-x) .u-width-28px:not(#lc-u){width:28px}
+.lytlc:not(#lytlc-x) .u-width-30px:not(#lc-u){width:30px}
+.lytlc:not(#lytlc-x) .u-width-32px:not(#lc-u){width:32px}
+.lytlc:not(#lytlc-x) .u-width-70px:not(#lc-u){width:70px}
+.lytlc:not(#lytlc-x) .u-z-index-90:not(#lc-u){z-index:90}
+.lytlc:not(#lytlc-x) .u-tr-none:not(#lc-u){transition:none}
+.lytlc:not(#lytlc-x) .u-tr-ease:not(#lc-u){transition:transform .16s ease}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}

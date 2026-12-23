@@ -31,6 +31,9 @@ function nice(s){var d=parse(s);return WD[d.getDay()]+', '+MN[d.getMonth()]+' '+
 /* ---------- helpers ---------- */
 function $(id){return document.getElementById(id)}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+/* our own SVG markup (icons, chevrons, print bands) as elements: parsed as SVG, never inserted as HTML (Dec 23) */
+function svgEl(m){ if(!/^<svg[^>]*xmlns=/.test(m))m=m.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'); return document.importNode(new DOMParser().parseFromString(m,'image/svg+xml').documentElement,true); }
+function svgKids(t,m){ var s=svgEl('<svg>'+m+'</svg>'); while(s.firstChild)t.appendChild(s.firstChild); return t; }
 function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function cat(id){for(var i=0;i<S.cats.length;i++)if(S.cats[i].id===id)return S.cats[i];return null}
 /* single days can be marked a landmark (peak), milestone (flag) or occasion (gift), drawn in their category's gradient (Nov 30) */
@@ -52,7 +55,7 @@ var MKG={ma:[['#ed3982',0],['#ed3982',.22],['#f5805f',.61],['#ffcf34',1]],rd:[['
   vs:[['#fff27a',0.0],['#f2b632',0.27],['#7a3fd0',0.53],['#3a1670',1]],ff:[['#fff27a',0.0],['#e8b322',0.27],['#3a2a08',0.53],['#101010',1]],em:[['#fff0a8',0.0],['#ff7a2f',0.4],['#4a1222',1]],rf:[['#e9ff70',0.0],['#2fbf5f',0.4],['#0c3a3a',1]],lg:[['#c8fff4',0.0],['#22b8c8',0.4],['#0a2a4a',1]],nb:[['#fff36b',0.0],['#ff4fd8',0.4],['#3b1d8f',1]]};   /* Dec 6 (Nick): the radials, circles only, in Word of Mouth */
 /* these draw as a glow from the middle instead of a corner-to-corner blend */
 var MKRAD={vs:1,ff:1,em:1,rf:1,lg:1,nb:1};   /* Poison dart frog (pe) is hard bands, no blend; it replaced Peacock eye, which glowed from the middle */
-function mkDefs(){ if(document.getElementById('lc-mkdefs'))return; var NS='http://www.w3.org/2000/svg', sv=document.createElementNS(NS,'svg'); sv.id='lc-mkdefs'; sv.setAttribute('aria-hidden','true'); sv.setAttribute('width','0'); sv.setAttribute('height','0'); sv.style.position='absolute';
+function mkDefs(){ if(document.getElementById('lc-mkdefs'))return; var NS='http://www.w3.org/2000/svg', sv=document.createElementNS(NS,'svg'); sv.id='lc-mkdefs'; sv.setAttribute('aria-hidden','true'); sv.setAttribute('width','0'); sv.setAttribute('height','0'); sv.classList.add('u-position-absolute');
   var d=document.createElementNS(NS,'defs'); Object.keys(MKG).forEach(function(k){ var g; if(MKRAD[k]){ g=document.createElementNS(NS,'radialGradient'); g.setAttribute('cx','.5');g.setAttribute('cy','.5');g.setAttribute('r','.65'); } else { g=document.createElementNS(NS,'linearGradient'); g.setAttribute('x1','0');g.setAttribute('y1','0');g.setAttribute('x2','1');g.setAttribute('y2','1'); } g.id='lc-g-'+k;
     MKG[k].forEach(function(st){ var o=document.createElementNS(NS,'stop'); o.setAttribute('offset',st[1]); o.setAttribute('stop-color',st[0]); g.appendChild(o); }); d.appendChild(g);
     var gv=document.createElementNS(NS,'linearGradient'); gv.id='lc-gv-'+k; gv.setAttribute('x1','0');gv.setAttribute('y1','1');gv.setAttribute('x2','0');gv.setAttribute('y2','0');   /* rising: the first color at the base */
@@ -60,26 +63,26 @@ function mkDefs(){ if(document.getElementById('lc-mkdefs'))return; var NS='http:
 function mk(m,extra,leg){ var NS='http://www.w3.org/2000/svg', k=(m||'none').split(' '), shape=k.length>1?k[0]:(k[0]==='none'?'c':'s'), col=mcol(k[k.length-1]);
   var sv=document.createElementNS(NS,'svg'); sv.setAttribute('class','mk '+m+(extra?' '+extra:'')); sv.setAttribute('viewBox','0 0 100 100'); sv.setAttribute('preserveAspectRatio','none'); sv.setAttribute('aria-hidden','true');
   if(shape==='gift'){   /* occasion (Nov 30): a gift box with a white ribbon and a bow, for birthdays and anniversaries */
-    var fillv=MKG[col]?'url(#lc-gv-'+col+')':'currentColor', gg=document.createElementNS(NS,'g'); gg.setAttribute('transform','translate(54 48) scale(1.12) translate(-50 -54)'); sv.appendChild(gg); sv.style.overflow='visible';   /* measured (Dec 8): the box filled out and centred like the circle */
+    var fillv=MKG[col]?'url(#lc-gv-'+col+')':'currentColor', gg=document.createElementNS(NS,'g'); gg.setAttribute('transform','translate(54 48) scale(1.12) translate(-50 -54)'); sv.appendChild(gg); sv.classList.add('u-overflow-visible');   /* measured (Dec 8): the box filled out and centred like the circle */
     [['rect',{x:12,y:44,width:76,height:54}],['rect',{x:6,y:30,width:88,height:18}],['path',{d:'M50 30C40 6 18 12 28 28C34 34 50 30 50 30ZM50 30C60 6 82 12 72 28C66 34 50 30 50 30Z'}]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkshape'); e.setAttribute('fill',fillv); gg.appendChild(e); });
     [['rect',{x:44,y:30,width:12,height:68}],['rect',{x:12,y:48,width:76,height:6}]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); Object.keys(d[1]).forEach(function(k2){ e.setAttribute(k2,d[1][k2]); }); e.setAttribute('class','mkcap'); e.setAttribute('fill','#fff'); gg.appendChild(e); });
     return sv; }
   if(shape==='flag'||shape==='spark'){   /* milestone (Nick, Nov 30: the sparkle): a four-point star; old flag marks draw as it too */
-    var sp=document.createElementNS(NS,'path'); sp.setAttribute('d','M50 -6C57 30 70 43 106 50C70 57 57 70 50 106C43 70 30 57 -6 50C30 43 43 30 50 -6Z'); sv.style.overflow='visible';   /* fuller and a touch larger, to match the other marks */ sp.setAttribute('class','mkshape'); if(MKG[col])sp.setAttribute('fill','url(#lc-g-'+col+')'); sv.appendChild(sp); return sv; }
+    var sp=document.createElementNS(NS,'path'); sp.setAttribute('d','M50 -6C57 30 70 43 106 50C70 57 57 70 50 106C43 70 30 57 -6 50C30 43 43 30 50 -6Z'); sv.classList.add('u-overflow-visible');   /* fuller and a touch larger, to match the other marks */ sp.setAttribute('class','mkshape'); if(MKG[col])sp.setAttribute('fill','url(#lc-g-'+col+')'); sv.appendChild(sp); return sv; }
   if(shape==='summit'){   /* milestone: a mountain, its pole and a pennant at the top */
     var fs=MKG[col]?'url(#lc-gv-'+col+')':'currentColor', mo=document.createElementNS(NS,'polygon'); mo.setAttribute('points','50,34 100,100 0,100'); mo.setAttribute('class','mkshape'); mo.setAttribute('fill',fs); sv.appendChild(mo);
     var po=document.createElementNS(NS,'rect'); po.setAttribute('x','46'); po.setAttribute('y','0'); po.setAttribute('width','8'); po.setAttribute('height','40'); po.setAttribute('class','mkshape'); po.setAttribute('fill',fs); sv.appendChild(po);
     var pn=document.createElementNS(NS,'polygon'); pn.setAttribute('points','54,0 92,11 54,23'); pn.setAttribute('class','mkshape'); pn.setAttribute('fill',MKG[col]?'url(#lc-g-'+col+')':'currentColor'); sv.appendChild(pn); return sv; }
   if(shape==='star'){   /* spark (Dec 6, Nick: a heart with a star, like 💖): a heart in the category's gradient with two white sparkles */
     var hg=sv;   /* Dec 6 (Nick): the heart stays the size of the other marks; only its sparkles grow */
-    var ht=document.createElementNS(NS,'path'); ht.setAttribute('d','M50 96C18 72 2 54 2 32C2 15 15 4 29 4C39 4 46 10 50 18C54 10 61 4 71 4C85 4 98 15 98 32C98 54 82 72 50 96Z'); sv.style.overflow='visible';
+    var ht=document.createElementNS(NS,'path'); ht.setAttribute('d','M50 96C18 72 2 54 2 32C2 15 15 4 29 4C39 4 46 10 50 18C54 10 61 4 71 4C85 4 98 15 98 32C98 54 82 72 50 96Z'); sv.classList.add('u-overflow-visible');
     ht.setAttribute('class','mkshape'); if(MKG[col])ht.setAttribute('fill','url(#lc-g-'+col+')'); hg.appendChild(ht);
     [['M70 18C72 28 74 30 84 32C74 34 72 36 70 46C68 36 66 34 56 32C66 30 68 28 70 18Z','70 32'],['M34 46C35 51 36 52 41 53C36 54 35 55 34 60C33 55 32 54 27 53C32 52 33 51 34 46Z','34 53']].forEach(function(d){ var s2=document.createElementNS(NS,'path'); s2.setAttribute('d',d[0]); s2.setAttribute('transform','translate('+d[1]+') scale(1.3) translate('+d[1].replace(/(\S+) (\S+)/,'-$1 -$2')+')'); s2.setAttribute('class','mkcap'); s2.setAttribute('fill','#fff'); hg.appendChild(s2); });
     return sv; }
   if(shape==='rocket'){   /* launch (Nick, Dec 8: off the diagonal 🚀): a rocket tilted up and to the right, white window, a flame behind */
     var rg=document.createElementNS(NS,'g'); rg.setAttribute('transform','translate(2.3 -3.4) rotate(45 50 50) translate(50 52) scale(1.34) translate(-50 -52)');   /* measured (Dec 8): as wide and as centred as the circle */ sv.appendChild(rg); var rf=MKG[col]?'url(#lc-g-'+col+')':'currentColor';
     [['path',{d:'M50 2C67 16 71 40 66 70H34C29 40 33 16 50 2Z'}],['path',{d:'M34 48L16 74L34 70Z'}],['path',{d:'M66 48L84 74L66 70Z'}],['path',{d:'M41 76H59L50 98Z'}]].forEach(function(d){ var e=document.createElementNS(NS,d[0]); e.setAttribute('d',d[1].d); e.setAttribute('class','mkshape'); e.setAttribute('fill',rf); rg.appendChild(e); });
-    var wn=document.createElementNS(NS,'circle'); wn.setAttribute('cx','50'); wn.setAttribute('cy','34'); wn.setAttribute('r','9'); wn.setAttribute('class','mkcap'); wn.setAttribute('fill','#fff'); rg.appendChild(wn); sv.style.overflow='visible';
+    var wn=document.createElementNS(NS,'circle'); wn.setAttribute('cx','50'); wn.setAttribute('cy','34'); wn.setAttribute('r','9'); wn.setAttribute('class','mkcap'); wn.setAttribute('fill','#fff'); rg.appendChild(wn); sv.classList.add('u-overflow-visible');
     return sv; }
   if(shape==='ticket'){   /* show (Nick, Dec 6: fashioned off a movie ticket): notched sides, a white tear line and a white star */
     var tk=document.createElementNS(NS,'path'); tk.setAttribute('d','M2 16H98V39A11 11 0 0 0 98 61V84H2V61A11 11 0 0 0 2 39Z'); tk.setAttribute('class','mkshape'); tk.setAttribute('fill',MKG[col]?'url(#lc-g-'+col+')':'currentColor'); sv.appendChild(tk);
@@ -155,8 +158,8 @@ function ETAGS(n){ var a=[]; if(n.liveTag)a.push(['live','LIVE']); if(n.launchTa
 function TAGW(n){ return ETAGS(n).reduce(function(w,x){ return w+(w?7:0)+12+TW(x[1])*.72; },0); }
 var ROCKET='<svg viewBox="0 0 100 100" width="9" height="9" aria-hidden="true"><g transform="rotate(45 50 50)" fill="currentColor"><path d="M50 2C67 16 71 40 66 70H34C29 40 33 16 50 2Z"/><path d="M34 48L16 74L34 70Z"/><path d="M66 48L84 74L66 70Z"/><path d="M41 76H59L50 98Z"/><circle cx="50" cy="34" r="9" fill="#fff"/></g></svg>';
 /* text width in the one-day title font, measured on a canvas (Dec 10): Smart wrap lays out by real widths, not letter counts */
-var TWc=null, TWf=null; function TW(t){ if(typeof document==='undefined')return t.length*5.8; if(!TWf){ var g=document.createElement('div'); g.className='seg one'; g.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0'; var l=document.createElement('span'); l.className='lab'; g.appendChild(l); (document.getElementById('year')||document.body).appendChild(g); var cs=getComputedStyle(l); TWf=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily; g.parentNode.removeChild(g); TWc=document.createElement('canvas').getContext('2d'); } TWc.font=TWf; return TWc.measureText(t).width; }
-function labEl(n){ if(!named(n))return el('span','lab hid'); var r=ttl(n)===n.title?rt(n):null, l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ l.appendChild(airAttr(el('span','',c),c)); }); l.setAttribute('aria-label',n.title); } else if(ETAGS(n).length){ l.classList.add('haslive'); l.appendChild(el('span','lt',ttl(n))); l.appendChild(document.createTextNode(' ')); var tg=el('span','livetag'); ETAGS(n).forEach(function(x){ var e2=el('span','tg tg-'+x[0]); if(x[0]==='launch')e2.innerHTML=ROCKET; e2.appendChild(document.createTextNode(x[1])); tg.appendChild(e2); }); l.appendChild(tg); } else l.textContent=ttl(n); return l; }
+var TWc=null, TWf=null; function TW(t){ if(typeof document==='undefined')return t.length*5.8; if(!TWf){ var g=document.createElement('div'); g.className='seg one'; g.classList.add('u-position-absolute','u-visibility-hidden','u-left-9999px','u-top-0'); var l=document.createElement('span'); l.className='lab'; g.appendChild(l); (document.getElementById('year')||document.body).appendChild(g); var cs=getComputedStyle(l); TWf=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily; g.parentNode.removeChild(g); TWc=document.createElement('canvas').getContext('2d'); } TWc.font=TWf; return TWc.measureText(t).width; }
+function labEl(n){ if(!named(n))return el('span','lab hid'); var r=ttl(n)===n.title?rt(n):null, l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ l.appendChild(airAttr(el('span','',c),c)); }); l.setAttribute('aria-label',n.title); } else if(ETAGS(n).length){ l.classList.add('haslive'); l.appendChild(el('span','lt',ttl(n))); l.appendChild(document.createTextNode(' ')); var tg=el('span','livetag'); ETAGS(n).forEach(function(x){ var e2=el('span','tg tg-'+x[0]); if(x[0]==='launch')e2.appendChild(svgEl(ROCKET)); e2.appendChild(document.createTextNode(x[1])); tg.appendChild(e2); }); l.appendChild(tg); } else l.textContent=ttl(n); return l; }
 function closeBtn(){var b=el('button','ghost icon close');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('show')},2600)}
 /* a hidden category's second click (Nov 30): even its faint traces go */
@@ -463,7 +466,7 @@ function renderYear0(){
   var h=el('div','heads');h.style.gridTemplateColumns=COLS;h.appendChild(el('div'));
   for(var i=1;i<=NC;i++)h.appendChild(el('div'));
   function someFold(lab){   /* the Sometime column folds to a sliver: a quiet ‹ to fold, › to open */
-    var b=el('button','sfold'); b.innerHTML=(lab&&!S.set.someMin?((typeof SP!=='undefined'&&SP&&SP.someLabel)||'Sometime')+' ':'')+'<span class="sar" aria-hidden="true">'+chev(S.set.someMin?'r':'l',14)+'</span>';
+    var b=el('button','sfold'); var sar=el('span','sar'); sar.setAttribute('aria-hidden','true'); sar.appendChild(svgEl(chev(S.set.someMin?'r':'l',14))); b.replaceChildren.apply(b,(lab&&!S.set.someMin?[document.createTextNode(((typeof SP!=='undefined'&&SP&&SP.someLabel)||'Sometime')+' ')]:[]).concat([sar]));
     b.title=S.set.someMin?'Show the Sometime column':'Fold the Sometime column'; b.setAttribute('aria-expanded',!S.set.someMin); b.setAttribute('aria-label',b.title);
     b.onclick=function(e){ e.stopPropagation(); S.set.someMin=!S.set.someMin; save(); renderYear(); }; return b; }
   var sl=el('div','sl'), sb=someFold(true);
@@ -509,7 +512,7 @@ function renderYear0(){
       else if(S.set.condensed){
         b.classList.add('flat');
         var bar=el('span','bar');
-        if(s.head)bar.appendChild(mk(m2)); else bar.appendChild(el('i')).style.flex='0 0 10px';
+        if(s.head)bar.appendChild(mk(m2)); else bar.appendChild(el('i')).classList.add('u-flex-0-0-10px');
         bar.appendChild(el('span','lab',named(s.n)&&!s.out?ttl(s.n):''));bar.appendChild(el('i'));
         if(s.tail)bar.appendChild(mk(m2));
         b.appendChild(bar);
@@ -525,11 +528,11 @@ function renderYear0(){
       row.appendChild(b);
     });
     L.ghosts.forEach(function(s){
-      var t=el('div','trace'+(s.one?'':(s.head?' head':'')+(s.tail?' tail':'')));t.dataset.id=s.n.id;t.dataset.air=ttl(s.n)+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end));t.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);if(s.top){t.style.gridRow=2;t.style.alignSelf='start';t.style.marginTop=(4+s.lane*6)+'px';} else {t.style.gridRow=(L.lanes+2);t.style.alignSelf='start';t.style.marginTop=(s.lane*6)+'px';}t.setAttribute('aria-hidden','true');
+      var t=el('div','trace'+(s.one?'':(s.head?' head':'')+(s.tail?' tail':'')));t.dataset.id=s.n.id;t.dataset.air=ttl(s.n)+' \u00b7 '+(s.rep?nice(s.rep):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end));t.style.gridColumn=(s.a-off+1)+' / '+(s.b-off+2);if(s.top){t.classList.add('u-grid-row-2');t.classList.add('u-align-self-start');t.style.marginTop=(4+s.lane*6)+'px';} else {t.style.gridRow=(L.lanes+2);t.classList.add('u-align-self-start');t.style.marginTop=(s.lane*6)+'px';}t.setAttribute('aria-hidden','true');
       var m3=markOf(s.n);
-      if(s.one){t.appendChild(legMark(s.n,m3));t.style.justifyContent='center';
+      if(s.one){t.appendChild(legMark(s.n,m3));t.classList.add('u-justify-content-center');
         /* a muted trip sits by the day's number, upper right, out of the event rows (Nick, Dec 7) */
-        if(rt(s.n)){ var dup=row.querySelectorAll('.trace.legup[data-col="'+s.a+'"]').length; t.classList.add('legup'); t.dataset.col=s.a; t.style.gridRow=1; t.style.alignSelf='start'; t.style.marginTop=(5+dup*7)+'px'; t.style.justifyContent='flex-end'; t.style.paddingRight='6px'; t.style.height='auto'; } }
+        if(rt(s.n)){ var dup=row.querySelectorAll('.trace.legup[data-col="'+s.a+'"]').length; t.classList.add('legup'); t.dataset.col=s.a; t.classList.add('u-grid-row-1'); t.classList.add('u-align-self-start'); t.style.marginTop=(5+dup*7)+'px'; t.classList.add('u-justify-content-flex-end'); t.classList.add('u-padding-right-6px'); t.classList.add('u-height-auto'); } }
       else{t.appendChild(mk(m3,s.head?'':'gone'));t.appendChild(el('i'));t.appendChild(mk(m3,s.tail?'':'gone'));}
       row.appendChild(t);
     });

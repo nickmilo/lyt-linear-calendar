@@ -10,7 +10,7 @@ var EX = { year: true, past: true };
 var PLUGIN = null, VIEW = null, FOLDER = 'Calendar/Linear';   /* the ACE home for it: Calendar */
 
 /* ---------- the place the interface lives ---------- */
-var PF = { advanced: true, root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false,
+var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.Platform.isIosApp)), advanced: true, root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false,
   sy: function () { return PF.scroller.scrollTop; },
   vh: function () { return PF.scroller.clientHeight; },
   active: function () { return !!(PLUGIN && VIEW && PLUGIN.app.workspace.getActiveViewOfType(LinearCalendarView) === VIEW); },
@@ -318,7 +318,6 @@ var SYNC = {
 };
 
 /* ---------- the view ---------- */
-var FONT_URL = 'https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap';
 var FLOATING = ['panel', 'setdd', 'veil', 'toast'];
 /* Obsidian shows a tooltip for anything with an aria-label (a pop-up said "Edit item" under the mouse). The web app's names stay
    for screen readers: an element with a title keeps the title as its name; others point to a hidden label instead. */
@@ -365,7 +364,8 @@ class LinearCalendarView extends obsidian.ItemView {
     if (VIEW && VIEW !== this) { c.empty(); c.createDiv({ text: 'The linear calendar is open in another tab.' }); return; }
     VIEW = this; this.ac = new AbortController();
     c.empty(); c.addClass('lytlc');
-    c.insertAdjacentHTML('afterbegin', APP_HTML);
+    /* the calendar's fixed skeleton (src/core/app.html, built in, no user text), parsed and added as elements (Dec 23) */
+    c.prepend.apply(c, Array.from(new DOMParser().parseFromString(APP_HTML, 'text/html').body.childNodes));
     /* pop-ups and cards float over the whole window, so they live outside the pane */
     var layer = document.body.appendChild(document.createElement('div')); layer.className = 'lytlc lytlc-layer';
     FLOATING.forEach(function (id) { var x = c.querySelector('#' + id); if (x) layer.appendChild(x); });
@@ -433,14 +433,13 @@ class LinearCalendarPlugin extends obsidian.Plugin {
     if (d.cats) S.cats = d.cats; if (d.hidden) S.hidden = d.hidden; if (d.year) S.year = d.year; if (d.folder) FOLDER = d.folder;
     if (d.set) Object.keys(d.set).forEach(function (k) { S.set[k] = d.set[k]; });
     if (S.set.colors) delete S.set.colors; delete S.set.harp;
-    if (!document.getElementById('lytlc-fonts')) { var lk = document.createElement('link'); lk.id = 'lytlc-fonts'; lk.rel = 'stylesheet'; lk.href = FONT_URL; document.head.appendChild(lk); }
     var self = this;
     this.registerView(VIEW_TYPE, function (leaf) { return new LinearCalendarView(leaf, self); });
     this.addRibbonIcon('calendar-range', 'Open linear calendar', function () { self.open(); });
     this.addCommand({ id: 'open', name: 'Open linear calendar', callback: function () { self.open(); } });
     this.addSettingTab(new LinearCalendarSettings(this.app, this));
   }
-  onunload() { ['lytlc-fonts', 'lc-mkdefs'].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); }); }
+  onunload() { ['lc-mkdefs'].forEach(function (id) { var x = document.getElementById(id); if (x) x.remove(); }); }
   async open() {
     var ws = this.app.workspace, leaf = ws.getLeavesOfType(VIEW_TYPE)[0];
     if (!leaf) { leaf = ws.getLeaf(true); await leaf.setViewState({ type: VIEW_TYPE, active: true }); }
