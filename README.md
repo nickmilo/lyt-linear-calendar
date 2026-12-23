@@ -4,6 +4,8 @@
 
 By [Linking Your Thinking](https://www.linkingyourthinking.com). Also free on the web at [lytlinearcalendar.com](https://lytlinearcalendar.com).
 
+![A year of Knowledge Accelerator in the LYT Linear Calendar: twelve months in lines, with workshops, live sessions, sprints and monthly themes laid across them](docs/ka-2027.png)
+
 ## Why a linear calendar
 
 Month grids chop your year into boxes, and week views hide everything past Sunday. A linear calendar puts the year in a line, so you can see how long things really are, where they overlap, and where the open space is. It helps you shift perspective, adjust your bandwidth, and keep your memories.
