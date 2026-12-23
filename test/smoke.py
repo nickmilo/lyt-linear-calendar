@@ -329,7 +329,7 @@ with sync_playwright() as p:
     if sopen() or pg.locator('.pop').count(): pg.keyboard.press('Escape'); pg.wait_for_timeout(120)
   pg.evaluate("async()=>{ await window.__v.onClose(); }"); pg.wait_for_timeout(200)
   dbg=pg.evaluate("()=>window.__dbg||{}")
-  check('the black box writes debug.log on close ('+str(list(dbg.keys()))+' '+(list(dbg.values())[0][:120] if dbg else '')+')', any(k.endswith('debug.log') for k in dbg))
+  check('no debug.log is written (the black box is gone, Dec 23)', not any(k.endswith('debug.log') for k in dbg))
   pg.evaluate("async()=>{ var v=window.__view({app:window.__app}); window.__v=v; await v.onOpen(); }"); pg.wait_for_timeout(300)
   pg.evaluate("async()=>{ await window.__v.onClose(); }")
   check('closing removes the layer', pg.locator('.lytlc-layer').count()==0)

@@ -378,29 +378,11 @@ class LinearCalendarView extends obsidian.ItemView {
     /* renaming a focus effort: a note the calendar made in Efforts/ is renamed with it (links follow); any other note keeps its name and the focus moves to the new name's note */
     PF.renameEffort = function (a, b) { var p = FOCF[a], f = p && self.app.vault.getAbstractFileByPath(p); if (!f || p.indexOf(FOLDER + '/Efforts/') !== 0 || self.app.metadataCache.getFirstLinkpathDest(b, '')) return;
       var to = freePath(FOLDER + '/Efforts/' + clean(b) + '.md'); mine(p); mine(to); FOCF[b] = to; FSNAP[b] = FSNAP[a]; delete FOCF[a]; delete FSNAP[a]; self.app.fileManager.renameFile(f, to); };
-    PF.root = c; PF.themeEl = c; PF.mobile = !!(obsidian.Platform && obsidian.Platform.isMobile);   /* phones and tablets: header and categories fold behind carets (Dec 5) */ PF.scroller = c; PF.scrollEl = c; PF.layer = layer; PF.signal = this.ac.signal;
+    PF.root = c; PF.themeEl = c; PF.mobile = !!(obsidian.Platform && obsidian.Platform.isMobile); PF.desktop = !(obsidian.Platform && obsidian.Platform.isMobile);   /* phones and tablets: header and categories fold behind carets (Dec 5) */ PF.scroller = c; PF.scrollEl = c; PF.layer = layer; PF.signal = this.ac.signal;
     layer.addEventListener('focusout', function () { SYNC.later(); }, { signal: this.ac.signal });
     await readVault(this.app); SYNC.ready = true;
     initUI(); mirror(); tidy();
-    /* black box (Dec 6, rebuilt Dec 8: the first one never reached the disk on Nick's Mac). It appends to the plugin folder's debug.log
-       SYNCHRONOUSLY (Node's fs on desktop), so the lines are on disk even if the window then hangs: on open, on every error at once, and a
-       heartbeat every 5 s that says how many redraws, reads and saves ran, the memory and page size, and whether a redraw is still running. */
-    (function (view) { var D = { r: 0, v: 0, s: 0, busy: 0, what: '' }, mf = (view.plugin && view.plugin.manifest) || {}, rel = (mf.dir || (view.app.vault.configDir || '.obsidian') + '/plugins/lyt-linear-calendar') + '/debug.log', fs = null, file = null;
-      try { fs = require('fs'); file = view.app.vault.adapter.getBasePath() + '/' + rel; if (fs.existsSync(file) && fs.statSync(file).size > 300000) fs.writeFileSync(file, fs.readFileSync(file, 'utf8').slice(-150000)); } catch (e) { fs = null; }
-      var ts = function () { var d = new Date(); return d.toISOString().slice(0, 19).replace('T', ' ') + 'Z'; };
-      var log = function (l) { l = ts() + ' ' + l + '\n'; try { if (fs) fs.appendFileSync(file, l); else { var ad = view.app.vault.adapter; if (ad && ad.write) { view.__dbg = (view.__dbg || '') + l; ad.write(rel, view.__dbg).catch(function () {}); } } } catch (e) {} };
-      var wrap = function (f, k, name) { return function () { D[k]++; D.busy = Date.now(); D.what = name; try { return f.apply(this, arguments); } finally { D.busy = 0; } }; };
-      renderYear = wrap(renderYear, 'r', 'redraw'); renderCats = wrap(renderCats, 'r', 'categories');
-      var rv = readVault; readVault = function () { D.v++; return rv.apply(this, arguments); };
-      var sv = save; save = function () { D.s++; return sv.apply(this, arguments); };
-      window.addEventListener('error', function (e) { log('ERROR ' + (e.message || '') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno + (e.error && e.error.stack ? ' | ' + String(e.error.stack).split('\n').slice(0, 4).join(' | ') : '')); }, { signal: view.ac.signal });
-      window.addEventListener('unhandledrejection', function (e) { log('PROMISE ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason).split('\n').slice(0, 4).join(' | ')); }, { signal: view.ac.signal });
-      var last = '', quiet = 0;
-      var beat = function () { var m = performance.memory, l = 'redraws ' + D.r + ' reads ' + D.v + ' saves ' + D.s + ' heap ' + (m ? Math.round(m.usedJSHeapSize / 1048576) + 'MB' : '?') + ' nodes ' + document.getElementsByTagName('*').length + (D.busy ? ' STILL IN ' + D.what + ' for ' + Math.round((Date.now() - D.busy) / 1000) + 's' : '');
-        D.r = 0; D.v = 0; D.s = 0; var same = l.replace(/heap \d+MB nodes \d+/, '') === last.replace(/heap \d+MB nodes \d+/, ''); last = l; if (!same || ++quiet >= 12) { quiet = 0; log(l); } };
-      DBGLOG = log; var rvl = readVault; readVault = function () { log('read the vault'); return rvl.apply(this, arguments); };
-      log('opened ' + (mf.version || '') + ' notes ' + (S.notes || []).length); var iv = setInterval(beat, 5000); view.ac.signal.addEventListener('abort', function () { clearInterval(iv); log('closed'); });
-    })(this);
+    /* the debug black box (Dec 6–8) was removed before the community submission (Dec 23): no Node fs, no log file. */
     /* only a change to a note the calendar reads brings a reload (Dec 6: typing in any other note beside the calendar re-read the whole
        vault and redrew the year every couple of seconds, which slowed typing and once blanked Obsidian's window) */
     var matters = function (f, data, cache) { if (!f || !f.path) return true; if (f.extension && f.extension !== 'md') return false; if (PATHID[f.path] || inFolder(f.path)) return true;
