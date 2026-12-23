@@ -775,6 +775,7 @@
 .lytlc:not(#lytlc-x) .u-z-index-90:not(#lc-u){z-index:90}
 .lytlc:not(#lytlc-x) .u-tr-none:not(#lc-u){transition:none}
 .lytlc:not(#lytlc-x) .u-tr-ease:not(#lc-u){transition:transform .16s ease}
+.lytlc:not(#lytlc-x) #lc-mkdefs.lc-defs{position:absolute;width:0;height:0;overflow:hidden}
 /* plugin-only styles */
 /* the view fills its pane; the calendar scrolls inside it */
 .workspace-leaf-content .view-content.lytlc:not(#lytlc-x){font-family:var(--font);font-size:14px;line-height:1.4;background:var(--bg);color:var(--ink);padding:0;overflow:auto;position:relative}
@@ -798,3 +799,5 @@
 .lytlc-pick-dir{color:var(--text-muted);font-size:var(--font-ui-smaller)}
 
 .lytlc:not(#lytlc-x){overflow-anchor:none}
+/* the shared gradient defs sit in <body>, outside the view: kept out of the page flow (Dec 23: they had pushed Obsidian's window down a bar's height) */
+#lc-mkdefs.lc-defs{position:absolute;width:0;height:0;overflow:hidden}

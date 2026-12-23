@@ -324,6 +324,7 @@ with sync_playwright() as p:
   pg.evaluate("async()=>{ await window.__v.onClose(); }"); pg.wait_for_timeout(200)
   dbg=pg.evaluate("()=>window.__dbg||{}")
   check('no debug.log is written (the black box is gone, Dec 23)', not any(k.endswith('debug.log') for k in dbg))
+  check('the gradient defs in <body> stay out of the page flow (no bar pushing Obsidian down)', pg.evaluate("(()=>{ var d=document.getElementById('lc-mkdefs'); return !!d && getComputedStyle(d).position==='absolute'; })()"))
   pg.evaluate("async()=>{ var v=window.__view({app:window.__app}); window.__v=v; await v.onOpen(); }"); pg.wait_for_timeout(300)
   pg.evaluate("async()=>{ await window.__v.onClose(); }")
   check('closing removes the layer', pg.locator('.lytlc-layer').count()==0)

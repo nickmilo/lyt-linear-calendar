@@ -737,3 +737,4 @@ body.exblur #year .seg.shared .lab,body.exblur #year .seg.shared .olab,body.exbl
 .u-z-index-90:not(#lc-u){z-index:90}
 .u-tr-none:not(#lc-u){transition:none}
 .u-tr-ease:not(#lc-u){transition:transform .16s ease}
+#lc-mkdefs.lc-defs{position:absolute;width:0;height:0;overflow:hidden}

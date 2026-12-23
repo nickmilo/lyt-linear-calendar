@@ -21,3 +21,5 @@
 .lytlc-pick-dir{color:var(--text-muted);font-size:var(--font-ui-smaller)}
 
 .lytlc{overflow-anchor:none}
+/* the shared gradient defs sit in <body>, outside the view: kept out of the page flow (Dec 23: they had pushed Obsidian's window down a bar's height) */
+#lc-mkdefs.lc-defs{position:absolute;width:0;height:0;overflow:hidden}
