@@ -160,7 +160,7 @@ var ROCKET='<svg viewBox="0 0 100 100" width="9" height="9" aria-hidden="true"><
 /* text width in the one-day title font, measured on a canvas (Dec 10): Smart wrap lays out by real widths, not letter counts */
 var TWc=null, TWf=null; function TW(t){ if(typeof activeDocument==='undefined')return t.length*5.8; if(!TWf){ var g=activeDocument.createElement('div'); g.className='seg one'; g.classList.add('u-position-absolute','u-visibility-hidden','u-left-9999px','u-top-0'); var l=activeDocument.createElement('span'); l.className='lab'; g.appendChild(l); (activeDocument.getElementById('year')||activeDocument.body).appendChild(g); var cs=getComputedStyle(l); TWf=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily; g.parentNode.removeChild(g); TWc=activeDocument.createElement('canvas').getContext('2d'); } TWc.font=TWf; return TWc.measureText(t).width; }
 function labEl(n){ if(!named(n))return el('span','lab hid'); var r=ttl(n)===n.title?rt(n):null, l=el('span','lab'); if(r){ l.classList.add('route'); [r[0],r[1]].forEach(function(c){ l.appendChild(airAttr(el('span','',c),c)); }); l.setAttribute('aria-label',n.title); } else if(ETAGS(n).length){ l.classList.add('haslive'); l.appendChild(el('span','lt',ttl(n))); l.appendChild(activeDocument.createTextNode(' ')); var tg=el('span','livetag'); ETAGS(n).forEach(function(x){ var e2=el('span','tg tg-'+x[0]); if(x[0]==='launch')e2.appendChild(svgEl(ROCKET)); e2.appendChild(activeDocument.createTextNode(x[1])); tg.appendChild(e2); }); l.appendChild(tg); } else l.textContent=ttl(n); return l; }
-function closeBtn(){var b=el('button','ghost icon close');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';return b}
+function closeBtn(){var b=el('button','ghost icon close');b.appendChild(svgEl('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'));return b}
 function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');window.clearTimeout(toast.h);toast.h=window.setTimeout(function(){e.classList.remove('show')},2600)}
 /* a hidden category's second click (Nov 30): even its faint traces go */
 /* items with no category (or one that's gone) form their own group, '__none', so filters reach them too (Nick, Nov 30) */
@@ -181,7 +181,7 @@ function effortSuggest(q,have){ q=q.toLowerCase().replace(/^\[\[/,''); if(!q)ret
   var pool=effortsAll().map(function(x){ return {name:x.name,where:'in use',src:0}; });
   ((PF.noteNames&&PF.noteNames())||[]).forEach(function(x){ pool.push({name:x.name,where:x.folder,src:/(^|\/)efforts(\/|$)/i.test(x.folder||'')?1:2}); });
   pool.forEach(function(x){ var k=x.name.toLowerCase(), i=k.indexOf(q); if(i<0||seen[k])return; seen[k]=1;
-    x.rank=x.src*3+(i===0?0:/[\s\-_(\[]/.test(k.charAt(i-1))?1:2); out.push(x); });
+    x.rank=x.src*3+(i===0?0:/[\s\-_([]/.test(k.charAt(i-1))?1:2); out.push(x); });
   out.sort(function(a,b){ return a.rank-b.rank||a.name.length-b.name.length||a.name.localeCompare(b.name); });
   return out.slice(0,8); }
 function effortsAll(){ var tally={}; S.notes.forEach(function(n){ (n.effort||[]).forEach(function(x){ var t=tally[x]||(tally[x]={}); t[n.category||'']=(t[n.category||'']||0)+1; }); });
@@ -259,7 +259,7 @@ function segsFor(y,m,d0,d1){
   });
   /* LIVE beneath never makes a month taller on its own (Nick, Dec 10): a last lane holding only such tag lines is given back */
   function inlineFits(x){ x.lv=null; x.nw=true; var q=span_(x,x.side), ok=(occ[x.lane]||[]).every(function(r){ return r.own===x||!(q[0]<=r[1]&&q[1]>=r[0]); }); x.lv='a'; x.nw=false; return ok; }
-  while(occ.length>1){ var last=occ[occ.length-1]; if(!last.length||!last.every(function(r){ return r.second&&r.own.lv==='a'; }))break;
+  while(occ.length>1){ last=occ[occ.length-1]; if(!last.length||!last.every(function(r){ return r.second&&r.own.lv==='a'; }))break;
     last.forEach(function(r){ r.own.lvTight=true; }); occ.pop(); }   /* LIVE/LAUNCH still go beneath (Nick: Smart wrap always drops the tag), drawn in the month's bottom margin rather than a new lane */
   var lanes=occ;
   if(held){ held.lane=drag.lane0; out.push(held); }
@@ -269,7 +269,7 @@ function segsFor(y,m,d0,d1){
 var SCR=null;
 function monthsToDraw(){ if(!S.set.scroll){ SCR=null; var a=[]; for(var m=0;m<12;m++)a.push([Y,m]); return a; }
   if(!SCR)SCR={from:(S.year-1)*12,to:(S.year+1)*12+11};
-  var a=[]; for(var i=SCR.from;i<=SCR.to;i++)a.push([Math.floor(i/12),i%12]); return a; }
+  a=[]; for(var i=SCR.from;i<=SCR.to;i++)a.push([Math.floor(i/12),i%12]); return a; }
 /* ---------- holidays (Nov 30): a Holidays category, off by default and kept behind More…, with the standard
    US holidays drawn for every year. They are drawn, not stored: no notes, nothing exported, nothing to click.
    Your own notes in the Holidays category sit beside them. */
@@ -520,7 +520,7 @@ function renderYear0(){
       }
       else{
         b.appendChild(el('span','lab',named(s.n)?ttl(s.n):''));
-        var bar=el('span','bar');bar.appendChild(mk(m2,s.head?'':'gone'));bar.appendChild(el('i'));bar.appendChild(mk(m2,s.tail?'':'gone'));
+        bar=el('span','bar');bar.appendChild(mk(m2,s.head?'':'gone'));bar.appendChild(el('i'));bar.appendChild(mk(m2,s.tail?'':'gone'));
         b.appendChild(bar);
       }
       if(s.head){var hl=el('span','rh rl');hl.setAttribute('aria-hidden','true');b.appendChild(hl);}
@@ -651,12 +651,12 @@ function exo(){ var e=S.set.ex; if(!e||!e.props){ e=S.set.ex=exDefaults(); }
   return e; }
 function pkey(id){ var p=exo().props.filter(function(x){return x.id===id})[0], d=PROPDEF.filter(function(d){return d.id===id})[0]; return (p&&(p.key||'').trim())||(d?d.key:id); }
 function kindOf(n){ return !n.start?'some':(n.end&&n.end!==n.start?'span':'one'); }
-function clean(s){return (s||'Untitled').replace(/\s*(->|>)\s*/g,' » ').replace(/\s*(<-|<)\s*/g,' « ').replace(/[\\\/:*?"<>|#^\[\]]/g,' ').replace(/\s+/g,' ').trim()||'Untitled'}
+function clean(s){return (s||'Untitled').replace(/\s*(->|>)\s*/g,' » ').replace(/\s*(<-|<)\s*/g,' « ').replace(/[\\/:*?"<>|#^[\]]/g,' ').replace(/\s+/g,' ').trim()||'Untitled'}
 function tokens(n){ var c=cat(n.category), st=n.start||'', mo=n.month||st.slice(0,7);
   return {date:st,start:st,end:n.end||st,month:mo,year:(st||mo).slice(0,4),title:clean(n.title),category:c?clean(c.name):''}; }
 function fillPat(pat,n){ var t=tokens(n); return (pat||'').replace(/\{(\w+)\}/g,function(m,k){return t[k]!=null?t[k]:m;}); }
 function fileName(n,seen){
-  var e=exo(), k=kindOf(n), base=fillPat(e.names[k]||NAMEPAT[k],n).replace(/[\\\/:*?"<>|#^\[\]{}]/g,' ').replace(/\s+/g,' ').trim()||clean(n.title);
+  var e=exo(), k=kindOf(n), base=fillPat(e.names[k]||NAMEPAT[k],n).replace(/[\\/:*?"<>|#^[\]{}]/g,' ').replace(/\s+/g,' ').trim()||clean(n.title);
   var y=(n.start||n.month||'').slice(0,4), dir='';
   if(e.folders==='year'||e.folders==='month')dir=y+'/';   /* 'month' was an option; it now reads as by year */
   if(!n.start)dir=(e.folders==='flat'?'':y+'/')+'Sometime/';
@@ -664,7 +664,7 @@ function fileName(n,seen){
   while(seen[name.toLowerCase()]){name=dir+base+' '+i+'.md';i++;}
   seen[name.toLowerCase()]=1;return name;
 }
-function yv(v){return /[:#\[\]{},&*!|>'"%@`]|^\s|\s$/.test(v)?JSON.stringify(v):v}
+function yv(v){return /[:#[\]{},&*!|>'"%@`]|^\s|\s$/.test(v)?JSON.stringify(v):v}
 function yl(k,v){ /* one property: '' is empty, an array is a list */
   if(Array.isArray(v))return v.length?k+':\n'+v.map(function(x){return '  - '+JSON.stringify(x)}).join('\n'):k+':';
   return v===''||v==null?k+':':k+': '+v; }
@@ -750,7 +750,7 @@ function titleFrom(base,kind){
   var pat=exo().names[kind]||NAMEPAT[kind];
   var rx='^'+pat.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+').replace(/\{(\w+)\}/g,function(m,k){
     return k==='title'?'(.+?)':(k==='date'||k==='start'||k==='end')?'\\d{4}-\\d{2}-\\d{2}':k==='month'?'\\d{4}-\\d{2}':k==='year'?'\\d{4}':'.*?'; })+'$';
-  var m=null; try{ m=base.match(new RegExp(rx)); }catch(e){}
+  var m=null; try{ m=base.match(new RegExp(rx)); }catch(e){ /* not valid: keep it as text */ }
   if(m&&m[1])return m[1];
   return base.replace(/^\d{4}-\d{2}(-\d{2})?\s+/,''); }
 
@@ -758,7 +758,7 @@ function F0(fm,id){ var k=pkey(id), v=fm[k]!=null&&fm[k]!==''?fm[k]:fm[id]; retu
 function parseMd(name,text){
   var fm={}, body=text;
   var m=text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  if(m){ body=text.slice(m[0].length); var lastK=null; m[1].split(/\r?\n/).forEach(function(l){ var li=l.match(/^\s+-\s+(.*)$/); if(li&&lastK){ var lv=li[1].trim(); if(/^".*"$/.test(lv)){try{lv=JSON.parse(lv)}catch(e){}} if(!Array.isArray(fm[lastK]))fm[lastK]=[]; fm[lastK].push(lv); return; } var i=l.indexOf(':');if(i>0){ lastK=l.slice(0,i).trim();var k=l.slice(0,i).trim(),v=l.slice(i+1).trim();if(/^".*"$/.test(v)){try{v=JSON.parse(v)}catch(e){}}else v=v.replace(/^'(.*)'$/,'$1');fm[k]=v;}}); }
+  if(m){ body=text.slice(m[0].length); var lastK=null; m[1].split(/\r?\n/).forEach(function(l){ var li=l.match(/^\s+-\s+(.*)$/); if(li&&lastK){ var lv=li[1].trim(); if(/^".*"$/.test(lv)){try{lv=JSON.parse(lv)}catch(e){ /* not valid: keep it as text */ }} if(!Array.isArray(fm[lastK]))fm[lastK]=[]; fm[lastK].push(lv); return; } var i=l.indexOf(':');if(i>0){ lastK=l.slice(0,i).trim();var k=l.slice(0,i).trim(),v=l.slice(i+1).trim();if(/^".*"$/.test(v)){try{v=JSON.parse(v)}catch(e){ /* not valid: keep it as text */ }}else v=v.replace(/^'(.*)'$/,'$1');fm[k]=v;}}); }
   function sec(h){var r=new RegExp('^##\\s+'+h+'\\s*$([\\s\\S]*?)(?=^##\\s|$(?![\\s\\S]))','mi');var x=body.match(r);return x?x[1].trim():null;}
   var base=name.split('/').pop().replace(/\.md$/i,'');
   if(Array.isArray(fm.stretches)&&/(^|\/)Trends\//.test(name)){ var tc=F0(fm,'category'); var sts=fm.stretches.map(function(x){ var mm=String(x).match(/^(\d{4}-\d{2})\s*(?:→|->|–|-|to)\s*(\d{4}-\d{2})(?:\s*·\s*(\d+(?:\.\d+)?)%)?/); if(!mm)return null; var o={from:mm[1],to:mm[2],share:mm[3]!=null?+mm[3]:null}, rest=String(x).slice(mm[0].length), ov, rx=/(\d{4}-\d{2})\s+(\d+(?:\.\d+)?)%/g; while((ov=rx.exec(rest))){ o.at=o.at||{}; o.at[ov[1]]=+ov[2]; } return o; }).filter(Boolean);

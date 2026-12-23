@@ -139,7 +139,7 @@ function printDoc(o){ var bw=!!o.bw;
    So the finished preview is saved as a page of its own and opened in the web browser, which prints it on plain white. Falls back to the window if it can't. */
 function printInBrowser(f,O){ try{ if(typeof require!=='function'||PF.desktop===false)return false;   /* the desktop app only (PF.desktop from the plugin); phones fall back to printing in a window */ var fs=require('fs'), os=require('os'), path=require('path'), sh=require('electron').shell; if(!fs||!sh||!sh.openPath)return false;
   var d=f.contentDocument; if(!d)return false; var y=O.year||Y, fp=path.join(os.tmpdir(),y+' LYT Linear Calendar.html');
-  var html='<!doctype html>'+d.documentElement.outerHTML.replace('</body>','<style>html,body{background:#fff!important}</style><script>window.addEventListener("load",function(){ window.setTimeout(function(){ window.print(); },500); });<\/script></body>');
+  var html='<!doctype html>'+d.documentElement.outerHTML.replace('</body>','<style>html,body{background:#fff!important}</style><script>window.addEventListener("load",function(){ window.setTimeout(function(){ window.print(); },500); });</scr'+'ipt></body>');
   fs.writeFileSync(fp,html,'utf8'); sh.openPath(fp); toast('Opening it in your browser to print'); return true; }catch(e){ return false; } }
 /* fill a frame with the sheet, in the page's own styles and theme */
 function escA(v){ return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
@@ -609,7 +609,7 @@ function openNote(id,fresh){ setHdr();
   hd.appendChild(t);
   /* back to the small card: the details card and the item's quick card are one thing at two sizes */
   var sm=el('button','ghost icon');sm.title='Smaller';sm.setAttribute('aria-label','Back to the small card');
-  sm.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg>';
+  sm.appendChild(svgEl('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg>'));
   sm.onclick=function(){ var pt=ANCHORPT, it=itemEl(n.id), r=it?it.getBoundingClientRect():null; closePanel(); itemPop(n, r?Math.min(Math.max(r.left,(pt?pt.x:r.left)-60),r.right):($('panel').getBoundingClientRect().left), r?r.bottom+8:120, false, r); };
   hd.appendChild(sm);
   var x=closeBtn();x.setAttribute('aria-label','Close');x.onclick=closePanel;hd.appendChild(x);
@@ -1090,7 +1090,7 @@ function rich(ta,src){
 }
 /* a small gear beside "Note" or "Properties": straight to the settings that decide which properties a note gets */
 function propsGear(){ var g=el('button','ghost icon gear');g.title='Note properties';g.setAttribute('aria-label','Note properties settings');
-  g.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+  g.appendChild(svgEl('<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>'));
   g.onclick=function(e){ e.stopPropagation(); openSettings('export'); }; return g; }
 function labWithGear(t){ var r=el('div','l lgear'); r.appendChild(activeDocument.createTextNode(t)); r.appendChild(propsGear()); return r; }
 var setTab=null;
@@ -1143,7 +1143,7 @@ function exportTab(p){
   fp.appendChild(el('div','small',e.preset==='basic'?'Dates and category only.':e.preset==='lyt'?'Your LYT header first (up, related, created, collections), then the dates.':'Rename, switch off or add properties. Import reads the same names back.'));
   var plist=el('div','plist');
   e.props.forEach(function(pr,pi){ var d=PROPDEF.filter(function(x){return x.id===pr.id})[0]||{key:'',hint:''}, extra=!!pr.extra; var r=el('div','prow');r.dataset.pid=pr.id;
-    var g=el('span','pgrip');g.innerHTML='<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><circle cx="3" cy="3" r="1.3"/><circle cx="9" cy="3" r="1.3"/><circle cx="3" cy="7" r="1.3"/><circle cx="9" cy="7" r="1.3"/><circle cx="3" cy="11" r="1.3"/><circle cx="9" cy="11" r="1.3"/></svg>';g.title='Drag to reorder';r.appendChild(g);
+    var g=el('span','pgrip');g.appendChild(svgEl('<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><circle cx="3" cy="3" r="1.3"/><circle cx="9" cy="3" r="1.3"/><circle cx="3" cy="7" r="1.3"/><circle cx="9" cy="7" r="1.3"/><circle cx="3" cy="11" r="1.3"/><circle cx="9" cy="11" r="1.3"/></svg>'));g.title='Drag to reorder';r.appendChild(g);
     var c=el('input');c.type='checkbox';c.checked=!!pr.on||!!d.req;c.disabled=!!d.req;c.title=d.req?'Needed to read the notes back':'Include';c.className='pchk';
     c.onchange=function(){ pr.on=c.checked; custom(); upd(); };
     var k=el('input');k.value=pr.key;k.placeholder='property';k.setAttribute('aria-label','Property name'+(d.key?' for '+d.key:''));k.oninput=function(){ pr.key=k.value; custom(); upd(); };
@@ -1475,7 +1475,7 @@ ON(window,'pointermove',function(ev){
     drag.lanes={}; PF.root.querySelectorAll('.mrow').forEach(function(r){ drag.lanes[r.dataset.k]=(+r.dataset.lanes)||1; }); }
   var mo=drag.kind!=='resize'&&!d?someAt(ev.clientX,ev.clientY):null;
   var key=d||(mo?'S'+mo:'none'); if(key===drag.last)return; drag.last=key;
-  var o=drag.orig;
+  o=drag.orig;
   if(drag.kind==='resize'){
     var oe=o.end||o.start;
     if(!d){ n.start=o.start; if(o.end)n.end=o.end; else delete n.end; }
@@ -1610,8 +1610,8 @@ function viewProbe(){ var hdr=parseFloat(getComputedStyle(PF.themeEl).getPropert
 /* where you were (Nick, Dec 7: a reload landed in 2025 or 2027): the month at the probe and how far into it, kept on this device.
    On opening, the calendar goes back there, and holds it while the vault's notes arrive and the rows grow, until you scroll */
 var AT_KEY='lytlc.at', atT=0, atLoad=Date.now();
-function atRead(){ try{ return JSON.parse(localStorage.getItem(AT_KEY)||'null'); }catch(e){ return null; } }
-function atRemember(row,probe){ var a={k:row.dataset.k,off:Math.round(row.getBoundingClientRect().top-probe)}; window.clearTimeout(atT); atT=window.setTimeout(function(){ try{ localStorage.setItem(AT_KEY,JSON.stringify(a)); }catch(e){} },250); }
+function atRead(){ try{ return JSON.parse(PF.lsGet(AT_KEY)||'null'); }catch(e){ return null; } }
+function atRemember(row,probe){ var a={k:row.dataset.k,off:Math.round(row.getBoundingClientRect().top-probe)}; window.clearTimeout(atT); atT=window.setTimeout(function(){ try{ PF.lsSet(AT_KEY,JSON.stringify(a)); }catch(e){ /* storage may be off */ } },250); }
 function atPinned(){ return S.set.scroll&&(!S.set.view||S.set.view==='year')&&userScrollT<atLoad&&Date.now()-atLoad<15000&&!!atRead(); }
 function atRestore(){ if(!atPinned())return; var a=atRead(), row=PF.root.querySelector('.mrow[data-k="'+a.k+'"]'); if(!row)return;
   holdScroll=Date.now()+300; PF.scroller.scrollBy(0,row.getBoundingClientRect().top-viewProbe()-a.off); }

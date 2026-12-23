@@ -37,7 +37,7 @@ var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.P
         v.appendChild(t); });
       box.appendChild(v); });
     if (f) { var o = activeDocument.createElement('button'); o.className = 'popen'; o.textContent = 'Open the full note'; o.title = path; o.onclick = function () { PLUGIN.app.workspace.getLeaf('tab').openFile(f); }; box.appendChild(o); }
-    function unq(x) { x = x.trim(); if (/^".*"$/.test(x)) { try { return JSON.parse(x); } catch (e) {} } return x; }
+    function unq(x) { x = x.trim(); if (/^".*"$/.test(x)) { try { return JSON.parse(x); } catch (e) { /* fine to skip */ } } return x; }
   },
   /* Plan, Reflection and the year note's fields show rendered, by Obsidian's own Markdown renderer */
   renderMd: function (md, el, src) { var path = FILE[src] || '', MR = obsidian.MarkdownRenderer; el.classList.add('markdown-rendered');
@@ -63,7 +63,7 @@ var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.P
 function download(blob, name) { var a = activeDocument.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; activeDocument.body.appendChild(a); a.click(); window.setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 
 var ED = null, NAMES = null;   /* NAMES: the vault's note names for effort suggestions */
-function edClose() { if (!ED) return; window.cancelAnimationFrame(ED.raf); try { ED.leaf.detach(); } catch (e) {} ED.host.remove(); ED = null; }
+function edClose() { if (!ED) return; window.cancelAnimationFrame(ED.raf); try { ED.leaf.detach(); } catch (e) { /* fine to skip */ } ED.host.remove(); ED = null; }
 function edShow(n, slot) {
   var app = PLUGIN && PLUGIN.app, path = FILE[n.id], f = path && app && app.vault.getAbstractFileByPath(path);
   var W = app && app.workspace;
@@ -205,7 +205,7 @@ function putSection(text, head, val) {
 }
 function freePath(p) { var vault = PLUGIN.app.vault, base = p.replace(/\.md$/, ''), i = 2; while (vault.getAbstractFileByPath(p)) { p = base + ' ' + i + '.md'; i++; } return p; }
 async function ensureFolder(p) { var dir = p.split('/').slice(0, -1).join('/'), vault = PLUGIN.app.vault, acc = '';
-  for (var part of dir.split('/')) { acc = acc ? acc + '/' + part : part; if (!vault.getAbstractFileByPath(acc)) { try { await vault.createFolder(acc); } catch (e) {} } } }
+  for (var part of dir.split('/')) { acc = acc ? acc + '/' + part : part; if (!vault.getAbstractFileByPath(acc)) { try { await vault.createFolder(acc); } catch (e) { /* fine to skip */ } } } }
 function typing() { var a = activeDocument.activeElement; return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && ((PF.layer && PF.layer.contains(a)) || (PF.root && PF.root.contains(a)))); }
 
 var SYNC = {
@@ -378,7 +378,7 @@ class LinearCalendarView extends obsidian.ItemView {
     /* renaming a focus effort: a note the calendar made in Efforts/ is renamed with it (links follow); any other note keeps its name and the focus moves to the new name's note */
     PF.renameEffort = function (a, b) { var p = FOCF[a], f = p && self.app.vault.getAbstractFileByPath(p); if (!f || p.indexOf(FOLDER + '/Efforts/') !== 0 || self.app.metadataCache.getFirstLinkpathDest(b, '')) return;
       var to = freePath(FOLDER + '/Efforts/' + clean(b) + '.md'); mine(p); mine(to); FOCF[b] = to; FSNAP[b] = FSNAP[a]; delete FOCF[a]; delete FSNAP[a]; self.app.fileManager.renameFile(f, to); };
-    PF.root = c; PF.themeEl = c; PF.mobile = !!(obsidian.Platform && obsidian.Platform.isMobile); PF.desktop = !(obsidian.Platform && obsidian.Platform.isMobile);   /* phones and tablets: header and categories fold behind carets (Dec 5) */ PF.scroller = c; PF.scrollEl = c; PF.layer = layer; PF.signal = this.ac.signal;
+    PF.root = c; PF.themeEl = c; PF.mobile = !!(obsidian.Platform && obsidian.Platform.isMobile); PF.desktop = !(obsidian.Platform && obsidian.Platform.isMobile); var ap = this.app, mem = {}; PF.lsGet = function (k) { return ap.loadLocalStorage ? ap.loadLocalStorage(k) : mem[k]; }; PF.lsSet = function (k, v) { if (ap.saveLocalStorage) ap.saveLocalStorage(k, v); else mem[k] = v; };   /* Obsidian's per-vault storage, not the browser's (Dec 23) */   /* phones and tablets: header and categories fold behind carets (Dec 5) */ PF.scroller = c; PF.scrollEl = c; PF.layer = layer; PF.signal = this.ac.signal;
     layer.addEventListener('focusout', function () { SYNC.later(); }, { signal: this.ac.signal });
     await readVault(this.app); SYNC.ready = true;
     initUI(); mirror(); tidy();
