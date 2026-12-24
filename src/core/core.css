@@ -59,6 +59,8 @@ a{color:var(--accent)}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 20px;border-bottom:1px solid var(--edge)}
 header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--title)}
+/* the app's name at Casual .4: fully casual gives the capital L a blob on its right edge (Nick, Dec 24); the page itself stays at 1 */
+[data-font="recursive"] .brand{font-variation-settings:'CASL' .4}
 .motif{display:flex;align-items:center}
 .motif i{display:block;width:14px;height:1px;background:var(--ink)}
 .yr{display:flex;align-items:center;border:1px solid var(--edge)}

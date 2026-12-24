@@ -77,6 +77,7 @@
 .lytlc:not(#lytlc-x) header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 20px;border-bottom:1px solid var(--edge)}
 .lytlc:not(#lytlc-x) header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .lytlc:not(#lytlc-x) .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--title)}
+.lytlc:not(#lytlc-x)[data-font="recursive"] .brand{font-variation-settings:'CASL' .4}
 .lytlc:not(#lytlc-x) .motif{display:flex;align-items:center}
 .lytlc:not(#lytlc-x) .motif i{display:block;width:14px;height:1px;background:var(--ink)}
 .lytlc:not(#lytlc-x) .yr{display:flex;align-items:center;border:1px solid var(--edge)}
@@ -799,3 +800,26 @@
 .lytlc:not(#lytlc-x){overflow-anchor:none}
 /* the shared gradient defs sit in <body>, outside the view: kept out of the page flow (Dec 23: they had pushed Obsidian's window down a bar's height) */
 #lc-mkdefs.lc-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* what comes with the book, under a locked mark (Dec 24) */
+.lytlc:not(#lytlc-x) .uoffer{border:1.5px solid #dcc8ec;border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink)}
+.lytlc:not(#lytlc-x) .uoffer .uhead{font-weight:700;margin-bottom:2px}
+.lytlc:not(#lytlc-x) .uoffer .urow{display:flex;gap:6px;margin-top:8px}
+.lytlc:not(#lytlc-x) .uoffer input{flex:1;min-width:0;padding:7px 9px;font-size:13px}
+.lytlc:not(#lytlc-x) .uoffer .urow button.ugo{flex:none;padding:7px 14px;font-size:13px;font-weight:700;color:#fff;background:#6c2f90;border:0;border-radius:7px}
+.lytlc:not(#lytlc-x) .uoffer .umsg{margin-top:8px;font-weight:700}
+.lytlc:not(#lytlc-x) .uoffer .umsg:empty{display:none}
+.lytlc:not(#lytlc-x) .uoffer .ulinks{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.lytlc:not(#lytlc-x) .uoffer .ulinks .ulink{padding:4px 0;font-size:12px;font-weight:700;color:inherit;background:none;border:0;border-radius:0;cursor:pointer}
+.lytlc:not(#lytlc-x) .uoffer .ulinks button.ulink{padding-bottom:1px;margin-bottom:3px;border-bottom:1px solid currentColor}
+/* the build leaves out the shared rule (it underlines in a way the review flags), which had squeezed this link into a mark's square */
+.lytlc:not(#lytlc-x) .mpick button.glowtog{display:block;justify-self:start;align-self:flex-start;width:fit-content;height:auto;margin:6px 0 2px;padding:4px 0 1px;font-size:12px;color:var(--muted);background:none;border:0;border-bottom:1px solid var(--faint);border-radius:0;box-shadow:none;white-space:nowrap;cursor:pointer}
+.lytlc:not(#lytlc-x) .advhd .uwith{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted)}
+.lytlc:not(#lytlc-x) .setdd .advsec .advhd{width:100%}
+.lytlc:not(#lytlc-x) .ulist{margin:8px 0 10px;padding:0 0 0 18px;font-size:13px;line-height:1.6;columns:2;column-gap:16px}
+/* in Obsidian's settings: what's yours and what isn't, marked as on LYT Pass */
+.lcal-own{display:inline-flex;align-items:center;gap:6px;font-size:var(--font-ui-small);font-weight:600;color:var(--text-muted);white-space:nowrap}
+.lcal-own::before{content:'';width:9px;height:9px;border:2px solid currentColor;border-radius:50%}
+.lcal-own.is-yours{color:var(--text-success)}
+.lcal-own.is-yours::before{display:none}
+.lytlc:not(#lytlc-x) .uoffer .uback{margin-top:12px}

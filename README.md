@@ -21,8 +21,8 @@ Made by Nick Milo, creator of Linking Your Thinking.
 - **Keep a Sometime list** for plans that have a month but no day yet.
 - **Repeat things:** weekly, every other week, or monthly.
 - **Write a Plan and a Reflection** for any event, and Intentions and a Reflection for the whole year.
-- **Track Life Trends:** threads that run through the year, like energy, health or focus.
-- **See it at a glance:** where your attention went and where you were, month by month.
+- **Track Life Trends:** threads that run through the year, like energy, health or focus. *With the book.*
+- **See it at a glance:** where your attention went and where you were, month by month. *With the book.*
 - **Keep private events private.** Hide an event's name, or show a stand-in like "Gathering", on screen and on paper.
 - **Print a poster of your year,** with the most complete print options you'll find in any calendar app (more below).
 - **Pick a theme:** Play, Soft Paper or LYT Mode. It works on desktop, tablet and phone.
@@ -78,8 +78,8 @@ The web app comes with example years to explore. Here are a few.
 
 ## Good to know
 
-- **Bonus marks.** Extra mark designs unlock with a code that comes with the *Linking Your Thinking* book. Everything else is free.
-- **Network use.** The calendar's font, Recursive, loads from Google Fonts. Without a connection it uses your system font. The "See the LYT BookPass" link opens lytlinearcalendar.com in your browser. Nothing else leaves your vault.
+- **With the book.** Extra mark designs and the Advanced features (hiding event names, filtering by category marks, more special marks, At a glance, Focus, Places and Life Trends) come with the *Linking Your Thinking* book: connect your [LYT Pass](https://lytpass.com) from a category's card or the plugin's settings. Everything else is free.
+- **Network use.** The calendar's font, Recursive, loads from Google Fonts. Without a connection it uses your system font. The "Pre-order the book" and "Connect LYT Pass" links open lytlinearcalendar.com and lytpass.com in your browser; after you sign in there, LYT Pass can send your unlocks back through an `obsidian://` link. The pass is checked on your device; it isn't sent anywhere or kept. Nothing else leaves your vault.
 - **Printing (desktop).** To print on plain white, the calendar saves a temporary page in your system's temp folder and opens it in your browser.
 
 ## Building

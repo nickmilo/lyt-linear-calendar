@@ -13,7 +13,7 @@ const read = (p) => readFileSync(join(R, p), 'utf8');
 const P = '.lytlc:not(#lytlc-x)';
 
 const core = 'var APP_HTML=' + JSON.stringify(read('src/core/app.html')) + ';\n' + read('src/core/core.js') + '\n' + read('src/core/ui.js');
-const shell = read('src/plugin/shell.js');
+const shell = read('src/plugin/shell.js').replace('module.exports = LinearCalendarPlugin;', () => read('src/plugin/unlock.js') + 'module.exports = LinearCalendarPlugin;');
 writeFileSync(join(R, 'main.js'), '/* LYT Linear Calendar for Obsidian. GPL-3.0. Built by tools/build.mjs from src/core and src/plugin; edit those, not this file. */\n(function () {\n' + core + '\n' + shell + '\n})();\n');
 
 const BANNED = /!important|:has\(|clip-path|text-decoration|scrollbar-width|(^|[;{\s])all\s*:/;

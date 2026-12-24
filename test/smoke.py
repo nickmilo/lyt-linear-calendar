@@ -46,7 +46,7 @@ var obs={ItemView:class{constructor(leaf){this.leaf=leaf;this.app=app;this.conte
   Notice:class{constructor(m){window.__notice=m;}},
   PluginSettingTab:class{constructor(a,p){this.app=a;this.plugin=p;this.containerEl=deco(document.createElement('div'));}}, Setting:class{constructor(){} setName(){return this} setDesc(){return this} addDropdown(){return this} addToggle(){return this} addText(){return this}},
   MarkdownRenderer:{render:async function(app,md,el){ var ul=null; md.split('\n').forEach(function(l){ var m=l.match(/^- (.*)/); if(m){ if(!ul){ul=document.createElement('ul');el.appendChild(ul);} var li=document.createElement('li'); li.textContent=m[1]; ul.appendChild(li);} else if(l.trim()){ ul=null; var q=document.createElement('p'); q.textContent=l; el.appendChild(q);} }); }},
-  Plugin:class{constructor(a){this.app=a;} async loadData(){return {folder:'Linear'};} async saveData(d){window.__saved=d;} registerView(t,f){window.__view=f;} addRibbonIcon(){} addCommand(c){window.__cmd=c;} addSettingTab(t){window.__tab=t;} }};
+  Plugin:class{registerObsidianProtocolHandler(){} constructor(a){this.app=a;} async loadData(){return {folder:'Linear',own:{any:true,hard:true,all:true}};} async saveData(d){window.__saved=d;} registerView(t,f){window.__view=f;} addRibbonIcon(){} addCommand(c){window.__cmd=c;} addSettingTab(t){window.__tab=t;} }};
 window.__app=app; window.__obs=obs; window.__F=F;
 """
 ok=True

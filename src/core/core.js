@@ -154,7 +154,7 @@ function whereDays(y){ var ev=whereEvents(), out=[], i=0, cur='', d=new Date(Dat
 function legMark(n,m){ var k=m.split(' '), c=cat(n.category), leg=rt(n)&&n.start&&(!n.end||n.end===n.start)&&(k[0]==='t'||(c&&/^travel$/i.test((c.name||'').trim())));
   if(!leg)return mk(m); var e=mk('t '+k[k.length-1],null,true); e.classList.add(rt(n)[2]==='l'?'ret':'out'); return e; }
 var PRINTING=false;   /* true while the print sheet is drawn */
-function named(n){ return !S.set.noNames&&n.hide!==true; }
+function named(n){ return !S.set.noNames&&(n.hide!==true||!!S.set.showPriv); }
 /* Private events (Nick, Dec 16): hide-name can be true (no name at all) or a stand-in, e.g. "Gathering", shown on the calendar in place of the title.
    "Show private names" in Advanced brings the titles back for you. */
 function ttl(n){ return (typeof n.hide==='string'&&n.hide&&!S.set.showPriv)?n.hide:(n.title||'Untitled'); }
@@ -362,7 +362,7 @@ function placeColors(){ var root=$('year'), mode=hlMode(), vis=!!PF.advanced&&S.
   var has=!!PF.advanced&&(mode==='focus'||whereEvents().length>0), on=vis&&!!S.set.places&&has;
   [['places','placesBtn'],['focus','focusBtn']].forEach(function(o){ var b=$(o[1]); if(!b)return; var lit=on&&mode===o[0]; b.hidden=!threadOn(o[0]); b.classList.toggle('on',lit); b.setAttribute('aria-pressed',lit); });
   var gb=$('glanceBtn'), ab=$('advBtn'), anyPlace=whereEvents().length>0, anyFocus=!!PF.advanced&&focusList().length>0;
-  if(gb){ gb.hidden=!S.set.btnGlance; gb.classList.toggle('dim',!anyPlace&&!anyFocus); }   /* grayed until Places or Focus has something (Nick, Dec 7) */
+  if(gb){ gb.hidden=!S.set.btnGlance; gb.classList.toggle('dim',!anyPlace&&!anyFocus&&!(EXTRA&&S.notes.some(function(n){ return !!n.start; }))); }   /* grayed until Places or Focus has something (Nick, Dec 7) */
   if(ab)ab.classList.toggle('dim',!anyPlace&&S.set.view!=='lived');   /* Where you've lived reads your places */
   var s1=$('hsep1'), s2=$('hsep2'); if(s1)s1.hidden=$('placesBtn').hidden&&$('focusBtn').hidden; if(s2)s2.hidden=(!ab||ab.hidden)&&(!gb||gb.hidden);
   root.classList.toggle('focusing',on&&mode==='focus'); if(on&&mode==='focus'){ root.classList.remove('places'); placeLegend.k=null; focusPaint(); placeLegend(); return; }
@@ -810,3 +810,25 @@ function unzip(buf){
   }
   return Promise.all(jobs);
 }
+
+/* ---------- what the book opens, checked right here: nothing is sent anywhere (shared by the web app and the plugin, Dec 24) ---------- */
+/* Order numbers (Dec 24): turns away made-up ones, on the shape alone; no store lets us look an order up. Amazon and Audible are 3-7-7 digits, or D01-7-7 for digital orders.
+   Other stores' shapes aren't known for sure, so those only have to not look invented. The same function is here (the web app and the plugin), in LYT Write (index.html) and in LYT Pass (lib/order.mjs): change all three together. */
+function badOrder(v,ed){
+  var s=String(v||'').trim().toUpperCase().replace(/[\u2010-\u2015\u2212]/g,'-').replace(/^(ORDER|NUMBER|NO\.|ID|[#:\s])+/,'').replace(/\s*-\s*/g,'-'), d=s.replace(/\D/g,''), plain=!/[A-Z]/.test(s.replace(/^D\d\d-/,'')), up='01234567890123456789012345';
+  function fake(x){ return x.length>3&&(/^(\d)\1+$/.test(x)||up.indexOf(x)>=0||up.indexOf(x.split('').reverse().join(''))>=0); }
+  if(s.length<4||s.length>60||!d||/@/.test(s))return true;
+  if(d==='9781668224915'&&ed==='ebook')return false;   /* a Readwise Books pre-order shows no order number, only the ebook's ISBN (Nick, Dec 25) */
+  if(['9781668224908','9781668224915','1668224909'].indexOf(d)>=0||s==='B0HNJ9QVVC')return true;   /* the book's own numbers, not an order */
+  if(plain&&fake(d))return true;
+  if(/^D\d\d-/.test(s)||/^\d{3}-\d/.test(s)){ var m=/^(?:D\d\d|\d{3})-(\d{7})-?(\d{7})$/.exec(s); return !m||m[1]===m[2]||fake(m[1])||fake(m[2]); }
+  return false;
+}
+var BAD_ORDER='Invalid order number. Please contact us at hello@linkingyourthinking.com for support.';
+/* a LYT Pass: a signed list of someone's unlocks, checked with LYT Pass's public key */
+var PASS_KEYS={'8b6004c0':{kty:'EC',crv:'P-256',x:'aGU5SYQOv8Mak7IZaEliXhKXEp9RC1kyRpmhdRslxT8',y:'51VHMbKQFoyHmS4h3w_YcF42IMRIaMDe5TDjAZFSURg'}};
+function unb64(s){ return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),function(x){ return x.charCodeAt(0); }); }
+async function readPass(p){ var a=p.split('.'), dec=new TextDecoder(), key=PASS_KEYS[JSON.parse(dec.decode(unb64(a[0]))).kid]; if(a.length!==3||!key)return null;
+  var k=await crypto.subtle.importKey('jwk',key,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,unb64(a[2]),new TextEncoder().encode(a[0]+'.'+a[1])))return null;
+  var b=JSON.parse(dec.decode(unb64(a[1]))); return b.iss==='lytpass.com'&&Array.isArray(b.unlocks)?b:null; }

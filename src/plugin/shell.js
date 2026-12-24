@@ -10,7 +10,8 @@ var EX = { year: true, past: true };
 var PLUGIN = null, VIEW = null, FOLDER = 'Calendar/Linear';   /* the ACE home for it: Calendar */
 
 /* ---------- the place the interface lives ---------- */
-var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.Platform.isIosApp)), advanced: true, root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false,
+var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.Platform.isIosApp)), get advanced() { return bonusOn(); },   /* Places, Focus and efforts come with the book, as on the web (Nick, Dec 24) */
+  root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false,
   sy: function () { return PF.scroller.scrollTop; },
   vh: function () { return PF.scroller.clientHeight; },
   active: function () { return !!(PLUGIN && VIEW && PLUGIN.app.workspace.getActiveViewOfType(LinearCalendarView) === VIEW); },
@@ -101,7 +102,9 @@ function edTick() {
 var saveTimer = null;
 function save() {
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(function () { if (PLUGIN) PLUGIN.saveData({ year: S.year, cats: S.cats, hidden: S.hidden, set: S.set, folder: FOLDER }); }, 300);
+  /* what the book opened is saved too (Dec 24: it wasn't, so a code had to be typed again after every restart). Whatever another device opened meanwhile is read first and kept */
+  saveTimer = window.setTimeout(async function () { var p = PLUGIN; if (!p) return; if (RESET) RESET = false; else try { ownAdd(((await p.loadData()) || {}).own); } catch (e) { /* no data yet */ }
+    await p.saveData({ year: S.year, cats: S.cats, hidden: S.hidden, set: S.set, folder: FOLDER, own: ownNow() }); }, 300);
   SYNC.later();
 }
 
@@ -431,13 +434,16 @@ class LinearCalendarPlugin extends obsidian.Plugin {
     PLUGIN = this;
     var d = (await this.loadData()) || {};
     if (d.cats) S.cats = d.cats; if (d.hidden) S.hidden = d.hidden; if (d.year) S.year = d.year; if (d.folder) FOLDER = d.folder;
+    ownAdd(d.own);
     if (d.set) Object.keys(d.set).forEach(function (k) { S.set[k] = d.set[k]; });
     if (S.set.colors) delete S.set.colors; delete S.set.harp;
+    advSettle();
     var self = this;
     this.registerView(VIEW_TYPE, function (leaf) { return new LinearCalendarView(leaf, self); });
     this.addRibbonIcon('calendar-range', 'Open linear calendar', function () { self.open(); });
     this.addCommand({ id: 'open', name: 'Open linear calendar', callback: function () { self.open(); } });
-    this.addSettingTab(new LinearCalendarSettings(this.app, this));
+    var tab = this.tab = new LinearCalendarSettings(this.app, this); this.addSettingTab(tab);
+    this.registerObsidianProtocolHandler('lyt-linear-calendar', function (q) { fromPass(q, tab); });   /* LYT Pass's "Open Obsidian" lands here */
   }
   onunload() { ['lc-mkdefs'].forEach(function (id) { var x = activeDocument.getElementById(id); if (x) x.remove(); }); }
   async open() {
@@ -455,6 +461,7 @@ class LinearCalendarSettings extends obsidian.PluginSettingTab {
       .addText(function (t) { t.setPlaceholder('Calendar/Linear').setValue(FOLDER).onChange(function (v) { v = (v || '').trim().replace(/^\/+|\/+$/g, ''); if (!v) return; FOLDER = v; save(); }); });
     new obsidian.Setting(c).setName('Theme').setDesc('Auto uses Play when Obsidian is light and LYT Mode when it is dark. The calendar’s own Theme card picks one for good.')
       .addDropdown(function (d) { d.addOption('auto', 'Auto').addOption('play', 'Play').addOption('paper', 'Soft Paper').addOption('dark', 'LYT Mode').setValue(S.set.theme || 'auto').onChange(function (v) { S.set.theme = v; save(); if (VIEW) applySet(); }); });
+    bookSettings(c, () => this.display());
   }
 }
 module.exports = LinearCalendarPlugin;

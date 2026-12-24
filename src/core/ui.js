@@ -796,11 +796,17 @@ function openGlance(y){ GY=y||Y; setHdr();
 }
 /* ---------- settings ---------- */
 var pickNote=null, panelMode=null;
+/* a surface can add its own offer around what the book unlocks (the web app's unlock.js, Dec 24); null in the plugin and on special calendars */
+var EXTRA=null;
+/* the plugin's own offer under a locked mark (src/plugin/unlock.js, Dec 24): OFFER(box, category, onPick, mark) */
+var OFFER=null, pickMark=null;
+/* and its Advanced section for someone without the book: ADVOFFER(panel) */
+var ADVOFFER=null;
 function markGrid(c,onPick,noteKey){
   var pk=el('div','mpick');pk.setAttribute('role','group');pk.setAttribute('aria-label','Choose a mark for '+c.name);
   var ra=el('div','mrowp'), r1=el('div','mrowp'), r2=el('div','mrowp'), r3=el('div','mrowp'), r4=el('div','mrowp'), r5=el('div','mrowp'), r6=el('div','mrowp'), r7=el('div','mrowp'), r8=el('div','mrowp'), r9=el('div','mrowp');
   function opt(m,row,lock){var o=el('button',(m===c.mark?'on':'')+(lock?' locked':''));o.appendChild(mk(m));o.setAttribute('aria-label',markName(m)+(lock?' (book bonus, locked)':''));o.title=markName(m)+(lock?' · book bonus':'');
-    o.onclick=function(){ if(lock){ pickNote=noteKey; onPick(null); return; } c.mark=m;pickNote=null;save();renderCats();renderYear();onPick(m);};row.appendChild(o);}
+    o.onclick=function(){ if(lock){ if(EXTRA)EXTRA.wear(c,m); pickMark=m; pickNote=noteKey; onPick(null); return; } if(EXTRA)EXTRA.clear(); c.mark=m;pickNote=null;save();renderCats();renderYear();onPick(m);};row.appendChild(o);}
   MARKS.forEach(function(m){opt(m,r1,false)});
   ALTS.forEach(function(m){ if(m===c.mark)opt(m,ra,false); });   /* Alt retired (Nick, Dec 23): only a category already wearing one still shows it */
   BONUS.forEach(function(m,i){opt(m,i<6?r2:r3,!bonusOn())});
@@ -809,10 +815,12 @@ function markGrid(c,onPick,noteKey){
   RADIALS.forEach(function(m){ if(glowsOn()||m===c.mark)opt(m,r8,!bonusOn()&&m!==c.mark); });
   REDS.forEach(function(m){ if(glowsOn()||m===c.mark)opt(m,r9,!bonusOn()&&m!==c.mark); });
   function tag(s){ var x=el('div','tag',s); x.classList.add('u-margin-4px-0-0'); return x; }
-  pk.appendChild(r1);if(ra.firstChild){ pk.appendChild(tag('Alt'));pk.appendChild(ra); }pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
-  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5);if(r6.firstChild||r7.firstChild){ pk.appendChild(r6);pk.appendChild(r7); } if(r8.firstChild||r9.firstChild){ pk.appendChild(tag('Glows and red'));pk.appendChild(r8);pk.appendChild(r9); }
+  pk.appendChild(r1);if(ra.firstChild){ pk.appendChild(tag('Alt'));pk.appendChild(ra); }if(EXTRA)EXTRA.frame(pk,[r2,r3],[r4,r5]); else { pk.appendChild(tag('Book bonus'));pk.appendChild(r2);pk.appendChild(r3);
+  pk.appendChild(tag('Hardcover'));pk.appendChild(r4);pk.appendChild(r5); }if(r6.firstChild||r7.firstChild){ pk.appendChild(r6);pk.appendChild(r7); } if(r8.firstChild||r9.firstChild){ pk.appendChild(tag('Glows and red'));pk.appendChild(r8);pk.appendChild(r9); }
   var gl=el('button','glowtog',glowsOn()?'Hide the glows and red':'Show the glows and red'); gl.type='button'; gl.onclick=function(e){ e.stopPropagation(); S.set.glows=!glowsOn(); save(); onPick(null); }; pk.appendChild(gl);
-  if(pickNote===noteKey&&!(bonusOn()&&hardOn())){
+  if(EXTRA){ if(pickNote===noteKey)EXTRA.note(pk,c,onPick); }
+  else if(OFFER){ if(pickNote===noteKey&&!(bonusOn()&&hardOn()))OFFER(pk,c,onPick,pickMark); }
+  else if(pickNote===noteKey&&!(bonusOn()&&hardOn())){
     var nt=el('div','mnote');nt.appendChild(el('div','','Bonus marks come with the Linking Your Thinking book. Pre-order it, email your receipt, and we’ll send you a code.'));
     var pl=el('a','','See the LYT BookPass →');pl.href='https://lytlinearcalendar.com/pricing/';pl.target='_blank';pl.rel='noopener';pl.classList.add('u-display-inline-block','u-margin-top-6px','u-font-weight-700');nt.appendChild(pl);
     var cr=el('div','row');cr.classList.add('u-margin-top-8px');
@@ -851,10 +859,10 @@ function keepNear(p,ar,x){ function fit(){ if(!p.isConnected)return; if(mobTop(p
     p.style.left=L+'px'; p.style.top=T+'px'; }
   fit(); watchVV(fit,p); if(window.ResizeObserver){ var ro=new ResizeObserver(fit); ro.observe(p); } }
 var popEl=null;
-function closePop(){ if(!popEl)return; if(popEl.__flush)popEl.__flush(); var fid=popEl.dataset.fresh; popEl.remove();popEl=null;
+function closePop(){ if(!popEl)return; if(EXTRA)EXTRA.drop(); if(popEl.__flush)popEl.__flush(); var fid=popEl.dataset.fresh; popEl.remove();popEl=null;
   if(fid){ var fn=find(fid); if(fn&&!(fn.title||'').trim()&&!(fn.plan||'').trim()&&!(fn.reflection||'').trim()){ S.notes=S.notes.filter(function(x){return x.id!==fid}); save(); } }pickNote=null;renderCats();renderYear();refreshPanel(); }
 var cpEl=null;
-function closeCat(){ if(!cpEl)return; cpEl.remove();cpEl=null;pickNote=null;renderCats();renderYear();refreshPanel(); if(popEl&&popEl._rebuild)popEl._rebuild(); }
+function closeCat(){ if(!cpEl)return; if(EXTRA)EXTRA.drop(); cpEl.remove();cpEl=null;pickNote=null;renderCats();renderYear();refreshPanel(); if(popEl&&popEl._rebuild)popEl._rebuild(); }
 function catPop(c,x,y){
   if(cpEl){cpEl.remove();cpEl=null;}
   var p=el('div','pop cat');p.classList.add('u-z-index-90');p.setAttribute('role','dialog');p.setAttribute('aria-label','Edit category');
@@ -1104,8 +1112,8 @@ var CHK_AFTER={
   kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); },
   half:function(on){ S.set.half=!on; setShape(on); return true; }   /* Whole · Half left the header for Advanced (Nick, Dec 8) */
 };
-function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=!!S.set[o[0]];
-  c.onchange=function(){ S.set[o[0]]=c.checked; var f=CHK_AFTER[o[0]], done=f&&f(c.checked); save(); if(!done)renderYear(); };
+function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c.type='checkbox'; c.checked=o[3]===true?!S.set[o[0]]:!!S.set[o[0]];   /* o[3]: the box turns something off, so it starts empty (Nick, Dec 24) */
+  c.onchange=function(){ S.set[o[0]]=o[3]===true?!c.checked:c.checked; var f=CHK_AFTER[o[0]], done=f&&f(c.checked); save(); if(!done)renderYear(); };
   l.appendChild(c); l.appendChild(activeDocument.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
   box.appendChild(l); }; }
@@ -1208,7 +1216,7 @@ function dataTab(p){
   p.appendChild(fo);
 }
 
-function closeSettings(){ var d=$('setdd'); if(!d.classList.contains('open'))return; d.classList.remove('open'); $('settingsBtn').setAttribute('aria-expanded','false'); $('settingsBtn').classList.remove('on'); setbarSync(); }
+function closeSettings(){ var d=$('setdd'); if(!d.classList.contains('open'))return; d.classList.remove('open'); if(EXTRA)window.setTimeout(function(){ if(!$('setdd').classList.contains('open'))EXTRA.setClosed(); },0); $('settingsBtn').setAttribute('aria-expanded','false'); $('settingsBtn').classList.remove('on'); setbarSync(); }
 function openSettings(tab){
   if(tab===true||tab==='cats'||tab==='look')tab='cal';   /* the Theme tab went too (Dec 8): the orb */   /* the Categories tab went (Nick, Dec 7): the strip and each chip's card do all of it */
   if($('panel').classList.contains('open'))closePanel();
@@ -1225,11 +1233,13 @@ function openSettings(tab){
   var p=el('div','body');p.dataset.tab=setTab;p.setAttribute('role','tabpanel');d.appendChild(p);
   if(setTab==='cal'){
   var fv=el('div','fld');fv.appendChild(el('div','l','View'));
-  [['scroll','Activate scrolling months'],['lineColor','Turn on colorful span lines'],['weekends','Shade the weekends'],['condensed','Condense events to a single line'],['past','Fade past events']].forEach(CHK(fv));
+  [['scroll','Activate scrolling months'],['lineColor','Turn off colorful spans',null,true],['weekends','Unshade the weekends',null,true],['condensed','Make events take up two lines',null,true],['past','Fade past events']].concat((EXTRA||(ADVOFFER&&!bonusOn()))&&S.notes.some(function(n){ return !!n.hide; })?[['showPriv','Show the real names of private events']]:[]).forEach(CHK(fv));
   seeRow(fv);
   p.appendChild(fv);
   /* Advanced (Nov 30): settings most people never need, folded away; for now the Places color strength */
-  { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
+  if(EXTRA)EXTRA.advanced(p);
+  else if(ADVOFFER&&!bonusOn())ADVOFFER(p);
+  else { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
     ah.replaceChildren(svgEl(chev(S.set.advOpen?'d':'r')),el('span','','Advanced')); ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
     if(S.set.advOpen){ [['half','View a “less linear” linear calendar'],['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
       [['oneColor','Turn all events a single color'],['showPriv','Show the real names of private events']].forEach(CHK(adv));
@@ -1244,11 +1254,12 @@ function openSettings(tab){
       if(S.set.expOpen)[['lifeOn','Life Trends']].forEach(CHK(ex)); adv.appendChild(ex); }
     p.appendChild(adv); }
   /* Your data lives in Display now, not under Import (Nick, Dec 16) */
+  if(PF.canExport){   /* the web only (Dec 24): in a vault, clearing would have moved every dated note to the trash */
   var fd=el('div','fld');fd.appendChild(el('div','l','Your data'));
   fd.appendChild(el('div','small','Everything stays in this browser until you export it. Clearing your browser data clears your calendar, so export now and then.'));
   var clr=el('button','danger','Clear the calendar');clr.classList.add('u-align-self-flex-start');clr.classList.add('u-margin-top-6px');
   clr.onclick=function(){ if(clr.dataset.sure){ S.notes=[];S.years={};save();renderYear();toast('Calendar cleared');openSettings('cal'); } else { clr.dataset.sure=1; clr.textContent='Clear everything? This can’t be undone'; } };
-  fd.appendChild(clr);p.appendChild(fd);
+  fd.appendChild(clr);p.appendChild(fd); }
   }
   else if(setTab==='export'){ exportTab(p); }
   else {
