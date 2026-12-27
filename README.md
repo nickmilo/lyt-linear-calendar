@@ -79,6 +79,7 @@ So your calendar is made of the same stuff as the rest of your notes. You can li
 
 - Every note with a `start` date (or a `month`, for Sometime plans) shows, wherever it lives. Notes with no dates are never read or changed.
 - A new event becomes a note in the `Calendar/Linear` folder. You can change the folder in the plugin's settings.
+- New notes can start from a template of yours, with your own properties and layout: choose a note under Template for new notes in the plugin's settings. `{{title}}`, `{{date}}`, `{{start}}`, `{{end}}`, `{{month}}`, `{{year}}` and `{{category}}` are filled in. Keep the headings `## Plan` and `## Reflection` so the calendar can find them.
 - Moving or editing an event changes only its dates, category and `hide-name` properties and its `## Plan` and `## Reflection` sections. Your other properties and sections stay as they are.
 - A file follows its event's name and dates only while it still has the name the calendar gave it. Names you chose stay.
 - Deleting an event moves its note to the trash, as set in Obsidian (Files and links → Deleted files).

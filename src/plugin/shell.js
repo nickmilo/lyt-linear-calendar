@@ -8,6 +8,7 @@ var S = { year: now.getFullYear(), notes: [], years: {}, cats: JSON.parse(JSON.s
   set: { font: 'recursive', theme: 'auto', weekends: true, past: false, lineColor: true, condensed: true } };
 var EX = { year: true, past: true };
 var PLUGIN = null, VIEW = null, FOLDER = 'Calendar/Linear';   /* the ACE home for it: Calendar */
+var TEMPLATE = '', TPLGONE = null;   /* the note new notes start from ('' is none), and the one last reported missing */
 
 /* ---------- the place the interface lives ---------- */
 var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.Platform.isIosApp)), get advanced() { return bonusOn() || !!(S && S.set && (S.set.btnPlaces || S.set.btnFocus)); },   /* Places and Focus carry their own extras (efforts, Where you've lived): on while one of them is, as on the web */
@@ -104,7 +105,7 @@ function save() {
   window.clearTimeout(saveTimer);
   /* what the book opened is saved too (Dec 24: it wasn't, so a code had to be typed again after every restart). Whatever another device opened meanwhile is read first and kept */
   saveTimer = window.setTimeout(async function () { var p = PLUGIN; if (!p) return; if (RESET) RESET = false; else try { ownAdd(((await p.loadData()) || {}).own); } catch (e) { /* no data yet */ }
-    await p.saveData({ year: S.year, cats: S.cats, hidden: S.hidden, set: S.set, folder: FOLDER, own: ownNow() }); }, 300);
+    await p.saveData({ year: S.year, cats: S.cats, hidden: S.hidden, set: S.set, folder: FOLDER, template: TEMPLATE, own: ownNow() }); }, 300);
   SYNC.later();
 }
 
@@ -206,6 +207,60 @@ function putSection(text, head, val) {
   else if (val) body = body.replace(/\s*$/, '') + (body.trim() ? '\n\n' : '') + '## ' + head + '\n' + val + '\n';
   return fm + body;
 }
+/* ---------- a template for new notes ---------- */
+/* Settings → Template for new notes: a note whose properties and layout every new note starts from. {{title}}, {{date}}, {{start}}, {{end}}, {{month}},
+   {{year}} and {{category}} are filled in from the item. No template, or one that can't be found: notes are written as before */
+async function templateText() {
+  if (!TEMPLATE) return null;
+  var f = PLUGIN.app.vault.getAbstractFileByPath(TEMPLATE);
+  if (!f || f.extension !== 'md') { if (TPLGONE !== TEMPLATE) { TPLGONE = TEMPLATE; new obsidian.Notice('Linear Calendar can’t find the template ' + TEMPLATE + '. New notes get the usual layout.'); } return null; }
+  TPLGONE = null; return (await PLUGIN.app.vault.cachedRead(f)).replace(/\r\n/g, '\n');
+}
+/* the notes to choose a template from: those in the folder set in Obsidian's own Templates settings, or every note when there is no such folder */
+async function pickTemplate(done) {
+  var app = PLUGIN.app, dir = '';
+  try { dir = String(JSON.parse(await app.vault.adapter.read(app.vault.configDir + '/templates.json')).folder || '').replace(/^\/+|\/+$/g, ''); } catch (e) { /* the Templates plugin was never set up */ }
+  var list = dir ? app.vault.getMarkdownFiles().filter(function (f) { return f.path.indexOf(dir + '/') === 0; }) : [];
+  new NotePick(app, done, list.length ? list : null).open();
+}
+/* properties as [name, lines], so a template's own formatting stays as it was written */
+function propBlocks(fm) {
+  var out = [];
+  fm.split('\n').forEach(function (l) { var m = l.match(/^("[^"]+"|'[^']+'|[^\s#:-][^:]*):(?=\s|$)/);
+    if (m) out.push([m[1].replace(/^(["'])(.*)\1$/, '$2').trim(), l]); else if (out.length) out[out.length - 1][1] += '\n' + l; else if (l.trim()) out.push(['', l]); });
+  return out;
+}
+function fillTemplate(text, n, yaml) {
+  var t = tokens(n); if (!yaml) t.title = n.title || '';
+  var fill = function (s) { return s.replace(/\{\{\s*(\w+)\s*\}\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(t, k) ? t[k] : m; }); };
+  if (!yaml) return fill(text);
+  return text.split('\n').map(function (l) { var m = l.match(/^(\s*(?:-|[^\s#:-][^:]*:)\s+)([^"'[].*)$/), v = m && fill(m[2]); return m && v !== m[2] ? m[1] + yv(v) : fill(l); }).join('\n');   /* a filled-in value that needs quotes gets them */
+}
+/* the template with this item in it. The calendar's own properties (dates, category and so on) always come from the item. The others
+   come from the template, and Note properties fills in what the template leaves empty or doesn't have */
+function fromTemplate(n, tpl) {
+  var rx = /^---\n(?:([\s\S]*?)\n)?---(?:\n|$)/, own = [pkey('start'), pkey('end'), pkey('month'), pkey('category'), pkey('hide'), 'kind', 'effort', 'yearly', 'skip'];
+  var m = tpl.match(rx), body = fillTemplate(m ? tpl.slice(m[0].length) : tpl, n), mine0 = propBlocks(noteText(n).match(rx)[1] || ''), used = {};
+  var rows = propBlocks(fillTemplate((m && m[1]) || '', n, true)).map(function (b) {
+    var k = b[0], c = mine0.filter(function (x) { return x[0] === k; })[0]; used[k] = 1;
+    if (own.indexOf(k) >= 0) return c ? c[1] : k + ':';
+    return c && /^[^\n]*:\s*$/.test(b[1]) ? c[1] : b[1]; });
+  mine0.forEach(function (x) { if (!used[x[0]]) rows.push(x[1]); });
+  var text = '---\n' + rows.join('\n') + '\n---\n' + body, r = parseMd('x.md', text) || {}, plan = (n.plan || '').trim(), refl = (n.reflection || '').trim();
+  /* words the item already has (a copy, or a deletion undone) go in their place; a note without Plan and Reflection: its body is the Plan */
+  if (plan && plan !== r.plan) text = hasSecs(text) || refl ? putSection(text, 'Plan', plan) : text.slice(0, text.length - body.length) + plan + '\n';
+  if (refl && refl !== r.reflection) text = putSection(text, 'Reflection', refl);
+  return text;
+}
+function hasSecs(text) { return /^##\s+(Plan|Reflection)\s*$/mi.test(text); }
+/* what the template put under Plan and Reflection is the item's now, in the steps undo and redo go through too: else the next change, or an undo, would clear it from the note */
+function takeText(n, path, text) {
+  var r = parseMd(inFolder(path) ? path.slice(FOLDER.length + 1) : path, text), was = [n.plan || '', n.reflection || '']; if (!r) return;
+  var put = function (x) { if ((x.plan || '') === was[0]) x.plan = r.plan; if ((x.reflection || '') === was[1]) x.reflection = r.reflection; return x; };
+  put(n);
+  HIST.u.concat(HIST.r).forEach(function (s) { var p = s.n[n.id]; if (p) s.n[n.id] = p.map(function (j) { return j && JSON.stringify(put(JSON.parse(j))); }); });
+  if (HIST.last && HIST.last.n[n.id]) HIST.last.n[n.id] = JSON.stringify(put(JSON.parse(HIST.last.n[n.id])));
+}
 function freePath(p) { var vault = PLUGIN.app.vault, base = p.replace(/\.md$/, ''), i = 2; while (vault.getAbstractFileByPath(p)) { p = base + ' ' + i + '.md'; i++; } return p; }
 async function ensureFolder(p) { var dir = p.split('/').slice(0, -1).join('/'), vault = PLUGIN.app.vault, acc = '';
   for (var part of dir.split('/')) { acc = acc ? acc + '/' + part : part; if (!vault.getAbstractFileByPath(acc)) { try { await vault.createFolder(acc); } catch (e) { /* fine to skip */ } } } }
@@ -236,10 +291,10 @@ var SYNC = {
           if (tw && tw !== n) { S.notes = S.notes.filter(function (x) { return x !== tw; }); SNAP[n.id] = SNAP[tw.id]; SECS[n.id] = SECS[tw.id]; delete FILE[tw.id]; delete SNAP[tw.id]; }
           FILE[n.id] = bp; PATHID[bp] = n.id; f = bf; if (typeof DBGLOG === 'function') DBGLOG('adopted ' + bp + (tw ? ' (a twin was read back in)' : ''));
         } else {
-        var np = freePath(bp);
-        await ensureFolder(np); mine(np); f = await vault.create(np, noteText(n));
+        var tpl = await templateText(), np = freePath(bp), txt = tpl == null ? noteText(n) : fromTemplate(n, tpl);
+        await ensureFolder(np); mine(np); f = await vault.create(np, txt);
         if (typeof DBGLOG === 'function') DBGLOG('created ' + np + (np !== bp ? ' (name taken)' : ''));
-        FILE[n.id] = np; PATHID[np] = n.id; SNAP[n.id] = snapNote(n); SECS[n.id] = true; continue; } }
+        FILE[n.id] = np; PATHID[np] = n.id; if (tpl != null) takeText(n, np, txt); SNAP[n.id] = snapNote(n); SECS[n.id] = hasSecs(txt); continue; } }
       if (SNAP[n.id] === snapNote(n)) continue;
       var old = JSON.parse(SNAP[n.id] || '[]');
       if (old[1] !== (n.start || '') || old[2] !== (n.end || '') || old[3] !== (n.month || '') || old[4] !== (n.category || '') || old[5] !== (n.hide === true ? true : (n.hide || '')) || (old[8] || '') !== (n.effort || []).join('\u0001') || (old[9] || '') !== (n.landmark ? 'l' : '') + (n.milestone ? 'm' : '') + (n.spark ? 's' : '') + (n.live ? 'v' : '') + (n.show ? 'w' : '') + (n.launch ? 'r' : '') + (n.occasion ? (n.once ? 'O' : 'o') + (n.skip || []).join(',') : '')) {
@@ -337,9 +392,10 @@ function refresh() { if (!VIEW) return; histBase(); renderCats(); renderYear(); 
 /* the Year menu's review note: notes ranked by their name, not their path (Nov 30), so typing 2026 puts a
    note called "2026" first, then names starting with 2026, then everything else that matches */
 class NotePick extends (obsidian.SuggestModal || class {}) {
-  constructor(app, cb) { super(app); this.cb = cb; this.setPlaceholder && this.setPlaceholder('Type a note name'); this.limit = 60; }
+  constructor(app, cb, only) { super(app); this.cb = cb; this.only = only; this.setPlaceholder && this.setPlaceholder(only ? 'Choose a template' : 'Type a note name'); this.limit = 60; }   /* only: pick from these notes instead of the whole vault */
   getSuggestions(q) {
-    q = (q || '').trim().toLowerCase(); var files = this.app.vault.getMarkdownFiles();
+    q = (q || '').trim().toLowerCase(); var files = this.only ? this.only.slice() : this.app.vault.getMarkdownFiles();
+    if (!q && this.only) return files.sort(function (a, b) { return a.path.localeCompare(b.path); });
     if (!q) return files.sort(function (a, b) { return b.stat.mtime - a.stat.mtime; }).slice(0, 60);
     var out = [];
     files.forEach(function (f) { var n = f.basename.toLowerCase(), p = f.path.toLowerCase(), r;
@@ -442,7 +498,7 @@ class LinearCalendarPlugin extends obsidian.Plugin {
   async onload() {
     PLUGIN = this;
     var d = (await this.loadData()) || {};
-    if (d.cats) S.cats = d.cats; if (d.hidden) S.hidden = d.hidden; if (d.year) S.year = d.year; if (d.folder) FOLDER = d.folder;
+    if (d.cats) S.cats = d.cats; if (d.hidden) S.hidden = d.hidden; if (d.year) S.year = d.year; if (d.folder) FOLDER = d.folder; TEMPLATE = d.template || '';
     ownAdd(d.own);
     if (d.set) Object.keys(d.set).forEach(function (k) { S.set[k] = d.set[k]; });
     if (S.set.colors) delete S.set.colors; delete S.set.harp;
@@ -468,6 +524,9 @@ class LinearCalendarSettings extends obsidian.PluginSettingTab {
     var c = this.containerEl; c.empty();
     new obsidian.Setting(c).setName('Folder for new notes').setDesc('New items become notes here. Notes elsewhere with a start date or month show too, and stay where they are.')
       .addText(function (t) { t.setPlaceholder('Calendar/Linear').setValue(FOLDER).onChange(function (v) { v = (v || '').trim().replace(/^\/+|\/+$/g, ''); if (!v) return; FOLDER = v; save(); }); });
+    new obsidian.Setting(c).setName('Template for new notes').setDesc('Optional. New notes start with this note’s properties and layout. Choose lists the notes in your Templates folder, if Obsidian has one set. A template can use {{title}}, {{date}}, {{start}}, {{end}}, {{month}}, {{year}} and {{category}}. Keep the headings “## Plan” and “## Reflection” so the calendar can find them.')
+      .addText(function (t) { t.setPlaceholder('None').setValue(TEMPLATE).onChange(function (v) { v = (v || '').trim().replace(/^\/+|\/+$/g, ''); TEMPLATE = v && !/\.md$/i.test(v) ? v + '.md' : v; save(); }); })
+      .addButton((b) => { b.setButtonText('Choose').onClick(() => pickTemplate((path) => { TEMPLATE = path; save(); this.display(); })); });
     new obsidian.Setting(c).setName('Theme').setDesc('Auto uses Play when Obsidian is light and LYT Mode when it is dark. The calendar’s own Theme card picks one for good.')
       .addDropdown(function (d) { d.addOption('auto', 'Auto').addOption('play', 'Play').addOption('paper', 'Soft Paper').addOption('dark', 'LYT Mode').setValue(S.set.theme || 'auto').onChange(function (v) { S.set.theme = v; save(); if (VIEW) applySet(); }); });
     bookSettings(c, () => this.display());
