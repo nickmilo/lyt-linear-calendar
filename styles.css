@@ -134,6 +134,7 @@
 .lytlc:not(#lytlc-x) .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;font-size:13px}
 .lytlc:not(#lytlc-x) .chip.lifting{position:relative;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.18);outline:2px solid var(--accent);outline-offset:1px;background:var(--bg)}
 .lytlc:not(#lytlc-x) .chip.off{opacity:.38;border-style:dashed}
+.lytlc:not(#lytlc-x) #cats .chip{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .lytlc:not(#lytlc-x) .hint{margin-left:auto;color:var(--muted)}
 .lytlc:not(#lytlc-x) .wrap{display:flex;align-items:stretch}
 .lytlc:not(#lytlc-x) main{flex:1;min-width:0;overflow-x:auto;padding:6px 20px 40px}

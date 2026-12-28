@@ -121,6 +121,7 @@ body.lifeview .cats .hint{display:none}
 .chip.lifting{position:relative;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.18);outline:2px solid var(--accent);outline-offset:1px;background:var(--bg)}
 .chip.off{opacity:.38;border-style:dashed}   /* kept apart from the strike: the plugin build drops any rule with text-decoration */
 .chip.off{text-decoration:line-through}
+#cats .chip{user-select:none;-webkit-user-select:none;touch-action:manipulation}   /* a double-click solos: no text selection, no double-tap zoom */
 .hint{margin-left:auto;color:var(--muted)}
 
 /* year grid */

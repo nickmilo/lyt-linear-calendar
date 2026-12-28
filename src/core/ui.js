@@ -355,7 +355,7 @@ function renderCats0(){
   S.cats.forEach(function(k){
     var isGone=S.hidden.indexOf(k.id)>=0&&(S.set.gone||[]).indexOf(k.id)>=0, b=el('button','chip'+(cs?pickCls(k.id):(S.hidden.indexOf(k.id)>=0?' off':'')+(isGone?' gone':'')));b.dataset.cat=k.id;
     b.appendChild(mk(k.mark));b.appendChild(activeDocument.createTextNode(k.name));
-    b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · '+(PF.mac?'⌘':'Ctrl')+'-click to show only '+k.name+' (\u2318-click more to add them)'+' · drag to reorder · right-click to edit';
+    b.title=(S.hidden.indexOf(k.id)<0?'Click to hide '+k.name+(S.set.ghost===false?'':' (Option-click: no traces)'):'Click to show '+k.name)+' · double-click to show only '+k.name+' ('+(PF.mac?'\u2318':'Ctrl')+'-click to add more)'+' · drag to reorder · right-click to edit';
     b.setAttribute('aria-pressed',S.hidden.indexOf(k.id)<0);
     b.onclick=function(e){if(chipDrag.just){chipDrag.just=false;return;} if(e&&e.target.closest&&e.target.closest('.effcaret'))return;
       catClick(k.id,e); };
@@ -372,8 +372,8 @@ function renderCats0(){
       c.appendChild(ep);
       if(open) efs.forEach(function(x){ var he=S.set.hiddenEff||[], solo=S.set.effSolo;
         var eb=el('button','chip effchip'+(he.indexOf(x)>=0?' off':'')+(solo===x?' solo':''),'↳ '+x); eb.dataset.eff=x;
-        eb.title=x+' · click to show or hide · '+(PF.mac?'⌘':'Ctrl')+'-click to show it alone';
-        eb.onclick=function(e){ if(e.metaKey||e.ctrlKey){ S.set.effSolo=S.set.effSolo===x?null:x; }
+        eb.title=x+' · click to show or hide · double-click to show it alone';
+        eb.onclick=function(e){ if(twice('eff '+x,e,function(){ return (S.set.hiddenEff||[]).slice(); },function(w){ S.set.hiddenEff=w; })||e.metaKey||e.ctrlKey){ S.set.effSolo=S.set.effSolo===x?null:x; }
           else { var h=S.set.hiddenEff=S.set.hiddenEff||[], i=h.indexOf(x); if(i>=0)h.splice(i,1); else h.push(x); }
           save(); renderCats(); renderYear(); };
         ep.appendChild(eb); }); }
@@ -382,7 +382,7 @@ function renderCats0(){
   /* None (Nick, Dec 6): the items with no category get a chip of their own, once there are any */
   if(S.notes.some(function(n){ return catKey(n)==='__none'; })){ var nOff=S.hidden.indexOf('__none')>=0, nGone=nOff&&(S.set.gone||[]).indexOf('__none')>=0, nb=el('button','chip nonecat'+(cs?pickCls('__none'):(nOff?' off':'')+(nGone?' gone':''))); nb.appendChild(mk('none')); nb.appendChild(activeDocument.createTextNode('None'));
     nb.title=nOff?'Click to show the items with no category':'Click to hide the items with no category'; nb.setAttribute('aria-pressed',!nOff);
-    nb.title+=' · '+(PF.mac?'\u2318':'Ctrl')+'-click to show only None';
+    nb.title+=' · double-click to show only None';
     nb.onclick=function(e){ catClick('__none',e); }; c.appendChild(nb); }
   var add=el('button','chip addcat','+');add.title='Add a category';add.setAttribute('aria-label','Add a category');add.classList.add('u-border-style-dashed');add.onclick=function(){ var used=S.cats.map(function(k){ return k.mark; }), nc={id:uid(),name:'New category',mark:MARKS.filter(function(x){ return used.indexOf(x)<0; })[0]||MARKS[0]};   /* a new category opens its own card, name selected (Dec 7) */
     S.cats.push(nc); save(); renderCats(); var ch=$('cats').querySelector('.chip[data-cat="'+nc.id+'"]'), r=ch?ch.getBoundingClientRect():add.getBoundingClientRect(); catPop(nc,r.left,r.bottom+4); };c.appendChild(add);
@@ -627,7 +627,7 @@ function newNote(f){
   var lastCat=S.lastCat&&cat(S.lastCat)?S.lastCat:'';
   var n={id:uid(),title:'',category:lastCat,plan:'',reflection:''};
   if(f.start)n.start=f.start; if(f.end)n.end=f.end; if(f.month)n.month=f.month;
-  S.notes.push(n);save();
+  HOOKS.made.forEach(function(f){ f(n); }); S.notes.push(n);save();
   if($('panel').classList.contains('open'))closePanel();
   renderYear();
   var it=PF.root.querySelector('.seg[data-id="'+n.id+'"],.sch[data-id="'+n.id+'"]');
@@ -1379,9 +1379,14 @@ function catSolo(){   /* the categories shown alone, or null; anything else that
   if(set&&ids.every(function(id){ return set.indexOf(id)>=0?S.hidden.indexOf(id)<0:G.indexOf(id)>=0; }))return set;
   delete S.set.soloSet; return null; }
 function soloApply(set){ S.set.soloSet=set; S.hidden=catIds().filter(function(x){ return set.indexOf(x)<0; }); S.set.gone=S.hidden.slice(); }
+/* The Mute & Solo style (Taste 14v; Nick, Dec 27): a quick double-click, or a double-tap, does what \u2318-click does. The first click works right away, so nothing waits;
+   a second one on the same thing within 350 ms puts that back. grab() reads the state, put() restores it. True means: solo */
+var TWICE=null;
+function twice(key,e,grab,put){ var t=e?e.timeStamp:0, mod=!!(e&&(e.metaKey||e.ctrlKey||e.altKey)), two=!!(e&&!mod&&e.detail>0&&TWICE&&TWICE.key===key&&t-TWICE.t<350); if(two){ put(TWICE.was); TWICE=null; return true; }
+  TWICE=!e||mod?null:{key:key,t:t,was:grab()}; return false; }
 function catClick(id,e){
-  var cur=catSolo();
-  if(e&&(e.metaKey||e.ctrlKey)){
+  var two=twice('cat '+id,e,function(){ return {h:S.hidden.slice(),g:(S.set.gone||[]).slice(),s:S.set.soloSet,p:S.set.soloPrev}; },function(w){ S.hidden=w.h; S.set.gone=w.g; if(w.s)S.set.soloSet=w.s; else delete S.set.soloSet; if(w.p)S.set.soloPrev=w.p; else delete S.set.soloPrev; }), cur=catSolo();
+  if(two||e&&(e.metaKey||e.ctrlKey)){
     if(!cur){ S.set.soloPrev={h:S.hidden.slice(),g:(S.set.gone||[]).slice()}; soloApply([id]); }
     else { var set=cur.indexOf(id)>=0?cur.filter(function(x){ return x!==id; }):cur.concat([id]); if(!set.length){ soloEnd(); return; } soloApply(set); } }
   else if(cur&&cur.indexOf(id)>=0){ soloEnd(); return; }
@@ -1399,7 +1404,7 @@ function mobSync(){ var m=isMob(), ho=hdrOpen(); PF.root.classList.toggle('mob',
   var co=$('catsOpener'); if(co){ var cop=catsOpen(); co.hidden=cop; }
   var hc=$('hdrCaret'); if(hc){ hc.hidden=false; hc.replaceChildren(svgEl(chev(ho?'u':'d'))); hc.setAttribute('aria-expanded',ho); hc.setAttribute('aria-label',ho?'Hide the menu':'Show the menu'); hc.title=hc.getAttribute('aria-label'); } }
 /* hooks for code outside initUI, such as a special calendar (Dec 10): away entries like AWAY's, and Esc closers that return true when they took it */
-var HOOKS={away:[],esc:[]};
+var HOOKS={away:[],esc:[],made:[]};   /* made: each new event, before it's drawn */
 function initUI(){ ensureHolidays(); histBase(); if(S.set.ghost===false)delete S.set.ghost;   /* its checkbox went with the Categories tab: Mute shows traces, Turn off doesn't (Dec 7) */
   (function(){ var hd=PF.root.querySelector('header'), hc=el('button','icon'); hc.id='hdrCaret'; hd.insertBefore(hc,hd.querySelector('.yr').nextSibling); var co=el('button','catsopener'); co.id='catsOpener'; co.replaceChildren(activeDocument.createTextNode('Categories '),svgEl(chev('d'))); co.title='Show the categories'; co.setAttribute('aria-label','Show the categories'); co.onclick=catsToggle; hd.insertBefore(co,hc); hc.onclick=function(){ if(isMob())S.set.hdrOpen=!S.set.hdrOpen; else S.set.hdrShut=!S.set.hdrShut; save(); mobSync(); setHdr(); };
     mobSync(); if(window.matchMedia){ var mq=matchMedia('(max-width: 720px)'), on=function(){ mobSync(); renderCats(); }; if(mq.addEventListener)mq.addEventListener('change',on); else if(mq.addListener)mq.addListener(on); } })();

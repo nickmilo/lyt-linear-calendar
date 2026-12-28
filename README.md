@@ -41,7 +41,7 @@ That's on purpose. I don't want every Zoom call and dentist reminder flooding in
 - **Add an event:** drag across the days and type a name.
 - **Change it:** if the dates change, I just drag it. If it runs long, I grab the end and pull.
 - **Copy it:** hold Option on a Mac, or Alt on Windows, and drag.
-- **Use categories:** each has its own color and mark. Click one to turn it off, or Command-click it (Control-click on Windows) to see only that one.
+- **Use categories:** each has its own color and mark. Click one to turn it off, or double-click it to see only that one.
 - **Park it in Sometime** when you know the month but not the day. Most of next year is still a maybe, and now the maybes have somewhere to sit.
 - **Repeat it:** weekly, every other week, or monthly.
 - **See where your year goes:** At a glance adds it up, Focus marks what had your attention, and Places shows where you were. Turn them on in Display.
