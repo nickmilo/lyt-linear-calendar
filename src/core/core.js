@@ -142,13 +142,15 @@ function isLocation(n){ var c=cat(n.category); return !!c&&/locat|place|where/i.
 function whereEvents(){ var ev=[];
   S.notes.forEach(function(n){ if(!n.start)return;
     var r=travelish(n)&&rt(n); if(r){ ev.push({d:n.start,p:placeOf(r[2]==='l'?r[0]:r[1]),k:0}); return; }
-    if(isLocation(n)&&(n.title||'').trim()) ev.push({d:n.start,p:placeOf(n.title),k:1}); });
-  return ev.sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:a.k-b.k; }); }
-/* one entry per day of year y: the place, or '' when nothing says */
-function whereDays(y){ var ev=whereEvents(), out=[], i=0, cur='', d=new Date(Date.UTC(y,0,1));
+    if(isLocation(n)&&(n.title||'').trim()) ev.push({d:n.start,p:placeOf(n.title),k:1,z:n.end&&n.end>n.start?n.end:''}); });
+  return ev.sort(function(a,b){ var x=a.z||'9999', y=b.z||'9999'; return a.d<b.d?-1:a.d>b.d?1:a.k-b.k||(x>y?-1:x<y?1:0); }); }   /* starting together, the shorter stay is the closer one */
+/* one entry per day of year y: the place, or '' when nothing says. The latest arrival counts. A Location with an end date is over after it (Dec 28: it used to shade on to the end of the year),
+   and you're back where you were before; one without an end lasts until the next */
+function whereDays(y){ var ev=whereEvents(), out=[], i=0, on=[], d=new Date(Date.UTC(y,0,1));
   while(d.getUTCFullYear()===y){ var k=d.toISOString().slice(0,10);
-    while(i<ev.length&&ev[i].d<=k){ cur=ev[i].p; i++; }
-    out.push({day:k,place:cur}); d.setUTCDate(d.getUTCDate()+1); }
+    while(i<ev.length&&ev[i].d<=k){ if(!ev[i].z)on=[]; on.push(ev[i]); i++; }
+    while(on.length&&on[on.length-1].z&&on[on.length-1].z<k)on.pop();
+    out.push({day:k,place:on.length?on[on.length-1].p:''}); d.setUTCDate(d.getUTCDate()+1); }
   return out; }
 /* the arrow in the name sets the leg: NYC > HLN points up (out), NYC < HLN points down (back) */
 function legMark(n,m){ var k=m.split(' '), c=cat(n.category), leg=rt(n)&&n.start&&(!n.end||n.end===n.start)&&(k[0]==='t'||(c&&/^travel$/i.test((c.name||'').trim())));
@@ -293,9 +295,12 @@ function holCat(){ for(var i=0;i<S.cats.length;i++) if(/^holidays?$/i.test((S.ca
 function nthDow(y,m,dow,n){ var d=new Date(Date.UTC(y,m,1)); var off=(dow-d.getUTCDay()+7)%7; if(n>0) return new Date(Date.UTC(y,m,1+off+7*(n-1))); var last=new Date(Date.UTC(y,m+1,0)); return new Date(Date.UTC(y,m,last.getUTCDate()-((last.getUTCDay()-dow+7)%7))); }
 function holidays(y){ var iso=function(d){ return d.toISOString().slice(0,10); }, p=function(m,d){ return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'); };
   return [['New Year’s Day',p(1,1)],['Memorial Day',iso(nthDow(y,4,1,-1))],['Independence Day',p(7,4)],['Labor Day',iso(nthDow(y,8,1,1))],['Thanksgiving',iso(nthDow(y,10,4,4))],['Christmas',p(12,25)]]; }
+/* deleting a holiday takes it off every year. "Bring back" is on the Holidays category's card */
+function holDrop(n){ var c=holCat(), t=(n.title||'').trim(); if(!c||n.category!==c.id||!n.start||!holidays(+n.start.slice(0,4)).some(function(h){ return h[0]===t; }))return false; var L=S.set.holOff=S.set.holOff||[]; if(L.indexOf(t)<0)L.push(t); return true; }
 function holidayNotes(){ var c=holCat(); if(!c||S.hidden.indexOf(c.id)>=0) return [];   /* switched off: not even the faint ghosts */ var ys={}; monthsToDraw().forEach(function(mm){ ys[mm[0]]=1; });
-  var mine={}; S.notes.forEach(function(n){ if(n.category===c.id&&n.start) mine[n.start]=1; });
-  var out=[]; Object.keys(ys).forEach(function(y){ holidays(+y).forEach(function(h){ if(!mine[h[1]]) out.push({id:'hol-'+h[1],title:h[0],start:h[1],category:c.id,virtual:true}); }); });
+  /* yours comes first: one of your own in Holidays on the same day, or with the same name that year, so a holiday can be moved (Dec 28: Labor Day is May 1 in Brazil). As an occasion, it's moved every year. The ones you deleted stay away (S.set.holOff, by name) */
+  var mine={}, named={}, off=S.set.holOff||[], low=function(t){ return (t||'').trim().toLowerCase(); }; S.notes.forEach(function(n){ if(n.category!==c.id||!n.start)return; mine[n.start]=1; Object.keys(ys).forEach(function(y){ if(n.start.slice(0,4)===y||yearly(n,+y))named[y+low(n.title)]=1; }); });
+  var out=[]; Object.keys(ys).forEach(function(y){ holidays(+y).forEach(function(h){ if(!mine[h[1]]&&!named[y+low(h[0])]&&off.indexOf(h[0])<0) out.push({id:'hol-'+h[1],title:h[0],start:h[1],category:c.id,virtual:true}); }); });
   return out; }
 /* the month at the top stays put through any redraw: filtering, muting, Show all again (Nick, Dec 8: "that top should not change").
    Only going to a year (the arrows, the year picker) moves it, and those scroll after the redraw. While the vault loads in, atRestore keeps your place instead */

@@ -72,11 +72,11 @@ function coverArt(bw,W,H){ var G=function(k){ return GRAD[k]; }, id=0, defs='', 
   out+='<path d="M'+(W-20)+','+(y-2)+' C'+(W-12)+','+(y-1)+' '+(W-8)+','+(y+2)+' '+(W-6)+','+(y+8)+'" '+L+'/>';
   out+='<polygon points="'+(W-20)+','+(y-9)+' '+(W-20)+','+(y+5)+' '+(W-32)+','+(y-2)+'" '+paint('#13b6e3','#6c2f90',1,0,0,0)+'/>';
   return '<svg class="pr-cover" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs>'+defs+'</defs>'+out+'</svg>'; }
-/* the calendar's own styles for the print frame. In Obsidian only ours and our fonts: the app's own styles, copied into a bare page, left the preview blank (Nov 30) */
+/* the calendar's own styles for the print frame. In Obsidian only ours: the app's own styles, copied into a bare page, left the preview blank (Nov 30, and again Dec 28 when this waited for a second stylesheet that no longer exists) */
 function printCss(){ var all=[].slice.call(activeDocument.querySelectorAll('style,link[rel="stylesheet"]'));
   if(PF.root===activeDocument.body)return all.map(function(x){ return x.outerHTML; }).join('');
-  var ours=all.filter(function(x){ return x.id==='lytlc-fonts'||(x.tagName==='STYLE'&&x.textContent.indexOf('lytlc')>=0)||(x.tagName==='LINK'&&/lyt-linear-calendar/.test(x.href||'')); });
-  return (ours.length>1?ours:all).map(function(x){ return x.outerHTML; }).join(''); }
+  var ours=all.filter(function(x){ return (x.tagName==='STYLE'&&x.textContent.indexOf('.lytlc')>=0)||(x.tagName==='LINK'&&/lyt-linear-calendar/.test(x.href||'')); });
+  return (ours.length?ours:all).map(function(x){ return x.outerHTML; }).join(''); }
 /* PDF viewers (macOS Preview and Quick Look) draw a thin gradient line as its first color only (Nick, Dec 18: blue spans came out purple).
    On paper each colored span line is cut into short solid slices that step through its colors, so every viewer shows the same thing. */
 function sliceLines(root){ var hex=function(h){ h=h.replace('#',''); if(h.length===3)h=h.replace(/./g,'$&$&'); return [0,2,4].map(function(i){ return parseInt(h.substr(i,2),16); }); };
@@ -758,7 +758,7 @@ function openNote(id,fresh){ setHdr();
   if(fresh)p.dataset.fresh=n.id;
   ok.onclick=closePanel;
   var del=el('button','danger','Delete');
-  del.onclick=function(){ if(del.dataset.sure){ S.notes=S.notes.filter(function(x){return x.id!==n.id}); pickedId=null; save(); $('panel').classList.remove('open'); renderYear(); toast('Deleted'); } else { del.dataset.sure=1; del.textContent='Delete for good?'; } };
+  del.onclick=function(){ if(del.dataset.sure){ var hd=holDrop(n); S.notes=S.notes.filter(function(x){return x.id!==n.id}); pickedId=null; save(); $('panel').classList.remove('open'); renderYear(); toast(hd?n.title.trim()+' is off your calendar, every year':'Deleted'); } else { del.dataset.sure=1; del.textContent='Delete for good?'; } };
   ft.appendChild(ok);ft.appendChild(del);p.appendChild(ft);
 
   p.classList.add('open'); renderYear(); p.scrollTop=keepScroll; anchorPanel(id);
@@ -963,6 +963,7 @@ function catPop(c,x,y){
   };
   /* how many events use it (Nick, Dec 7: so a leftover from another device can go with confidence) */
   var cnt=el('div','small catcount',(used===1?'1 event':used+' events')+' in this category'); cnt.classList.add('u-margin-top-10px'); p.appendChild(cnt);
+  var hc=holCat(), hl=S.set.holOff||[]; if(hc&&hc.id===c.id&&hl.length){ var hb=el('button','u-align-self-flex-start','Bring back '+(hl.length===1?hl[0]:hl.length+' deleted holidays')); hb.title=hl.join(', '); hb.onclick=function(){ delete S.set.holOff; save(); renderYear(); hb.remove(); }; p.appendChild(hb); }
   /* Merge with… (Nick, Dec 6): every item in this category moves to the one you pick, then this one goes */
   var others=S.cats.filter(function(k){ return k.id!==c.id; });
   if(others.length){ var mg=el('button','ghost','Merge with\u2026'); mg.classList.add('u-align-self-flex-start'); mg.classList.add('u-margin-top-8px'); var mrow=el('div','catpick'); mrow.hidden=true; var mnote=el('div','small');
@@ -1135,7 +1136,7 @@ function itemPop(n,x,y,fresh,ar){
   var sm=null;
   if(n.start){ sm=el('button','','Move to the Sometime Sidebar');sm.title='Keep the month, drop the day';sm.onclick=function(){ n.month=n.start.slice(0,7); delete n.start; delete n.end; save(); closePop(); }; }
   var dl=el('button','danger','Delete');
-  dl.onclick=function(){ if(!dl.dataset.sure){dl.dataset.sure=1;dl.lastChild.textContent='Delete for good?';return;} S.notes=S.notes.filter(function(x){return x.id!==n.id}); if(pickedId===n.id){pickedId=null;$('panel').classList.remove('open');} save(); toast('Deleted'); closePop(); };
+  dl.onclick=function(){ if(!dl.dataset.sure){dl.dataset.sure=1;dl.lastChild.textContent='Delete for good?';return;} var hd=holDrop(n); S.notes=S.notes.filter(function(x){return x.id!==n.id}); if(pickedId===n.id){pickedId=null;$('panel').classList.remove('open');} save(); toast(hd?n.title.trim()+' is off your calendar, every year':'Deleted'); closePop(); };
   var rpb=null; if(n.start&&!fresh){ rpb=el('button','','Repeat');rpb.title='Make copies weekly, every other week or monthly; each is its own event after that'; rpb.onclick=function(e){ e.stopPropagation(); repeatRow(p,n,rpb); }; }
   acts.appendChild(op); if(!fresh){acts.appendChild(du);if(rpb)acts.appendChild(rpb);if(sm)acts.appendChild(sm);}
   if(!fresh&&PF.openFile&&PF.hasFile(n.id)){ var of=el('button','','Open note');of.title='Open the note in a new tab';of.onclick=function(){ closePop(); PF.openFile(n.id); }; acts.appendChild(act(of,IC.open)); }

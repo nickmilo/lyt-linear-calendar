@@ -254,7 +254,10 @@ with sync_playwright() as p:
   t=[v for k,v in pg.evaluate("()=>Object.fromEntries(Object.entries(window.__F).map(([k,f])=>[k,f.text]))").items() if 'Old summit' in k][0]
   check('kind is one property', 'kind: occasion' in t and 'landmark' not in t)
   # print (Nov 30): the button opens a preview inside the plugin's styles; Escape closes it
+  # a stand-in for the app's own stylesheet: none of it may reach the printed page (the blank preview of Nov 30 and Dec 28)
+  pg.evaluate("()=>{ var s=document.createElement('style'); s.id='stranger'; s.textContent='.pr-sheet,.lc-prhost{display:none!important}'; document.head.appendChild(s); }")
   pg.click('#printBtn'); pg.wait_for_timeout(600)
+  check('nothing but our own styles reaches the printed page', pg.frame_locator('.prvframe').locator('.lytlc .pr-sheet .year').is_visible() and pg.frame_locator('.prvframe').locator('#stranger').count()==0)
   check('print preview draws the year', pg.frame_locator('.prvframe').locator('.lytlc .pr-sheet .mrow').count()==12)
   # Print in Obsidian prints the window itself with only the sheet showing (a frame's print came out blank, Nov 30)
   # Print in Obsidian goes to the web browser: the finished sheet is saved as its own page and opened (Dec 18)

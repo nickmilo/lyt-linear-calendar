@@ -1,6 +1,6 @@
 {
   "name": "lyt-linear-calendar",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "description": "See your whole year as a linear calendar, built from your plans and reflections as Markdown notes.",
   "private": true,
   "license": "GPL-3.0-only",
