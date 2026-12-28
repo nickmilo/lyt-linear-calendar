@@ -117,7 +117,9 @@ function bandMarks(root){ var defs=activeDocument.getElementById('lc-mkdefs'), N
    A3 is A4 at 141%, the same page exactly, so it has no layout of its own, only a line that says so (Dec 27) */
 /* the vertical layout is on offer where the vertical view is */
 function canVert(){ return (bonusOn()||!!S.set.vert)&&!(typeof SP!=='undefined'&&SP); }
-var PAPERS={letter:{size:'letter landscape',W:990,H:730,z:1},tabloid:{size:'17in 11in',W:1200,H:746,z:1.3},a4:{size:'A4 landscape',W:1050,H:715,z:1}};
+var PAPERS={letter:{size:'letter landscape',W:990,H:730,z:1},tabloid:{size:'17in 11in',W:1200,H:746,z:1.3},a4:{size:'A4 landscape',W:1050,H:715,z:1},
+  /* posters (Dec 28): the sizes office stores print, wide side across */
+  p16:{size:'20in 16in',W:1004,H:796,z:1.85,poster:1},p18:{size:'24in 18in',W:1019,H:757,z:2.2,poster:1},p24:{size:'36in 24in',W:1170,H:773,z:2.9,poster:1}};
 function printDoc(o){ var bw=!!o.bw, V=!!o.vert&&canVert(), PV=PAPERS[o.paper]||PAPERS.letter;
   var keep={hid:S.hidden,ghost:S.set.ghost,some:S.set.someMin,sy:PF.sy(),y:Y,scroll:S.set.scroll,half:S.set.half,places:S.set.places,view:S.set.view,year:S.year,cond:S.set.condensed}, y=o.year;
   S.set.scroll=false; S.set.half=false; S.set.places=false; S.set.view='year'; S.set.condensed=false; S.year=y; Y=y; if(o.someMin!=null)S.set.someMin=o.someMin; if(o.hidden){ S.hidden=o.hidden; S.set.ghost=false; }
@@ -167,10 +169,10 @@ function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O=
   var v=el('div','prv'), box=el('div','prvbox'), stage=el('div','prvstage'), side=el('div','prvside'), f=activeDocument.createElement('iframe'); f.className='prvframe'; f.setAttribute('title','Print preview');
   stage.appendChild(f); box.appendChild(stage); box.appendChild(side); v.appendChild(box); PF.layer.appendChild(v); prv=v;
   v.onclick=function(e){ if(e.target===v)closePrint(); };
-  var a3=el('div','prva3','For A3, save as a PDF and print it at 141%.'); a3.hidden=O.paper!=='a4';
+  var a3=el('div','prva3'); function a3Say(){ var P=PAPERS[O.paper]||{}; a3.hidden=O.paper!=='a4'&&!P.poster; a3.textContent=P.poster?'In the print window, choose Save as PDF. Then take the PDF to a print shop.':'For A3, save as a PDF and print it at 141%.'; } a3Say();
   function draw(){ try{ draw0(); }catch(e){ console.error(e); toast('Preview failed: '+(e&&e.message||e)); } }
   var smL=null; function smName(){ if(smL)smL.textContent=O.vert?'Sometime row':'Sometime column'; side.classList.toggle('vert',!!(O.vert&&canVert())); }
-  function draw0(){ var D=printDoc(O); smName(); a3.hidden=O.paper!=='a4'; f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
+  function draw0(){ var D=printDoc(O); smName(); a3Say(); f.style.width=D.W+'px'; f.style.height=D.H+'px'; fillFrame(f,D);
     var k=Math.min((stage.clientWidth-24)/D.W,(stage.clientHeight-24)/D.H); f.style.transform='scale('+k+')'; f.style.margin=((stage.clientHeight-D.H*k)/2)+'px 0 0 '+((stage.clientWidth-D.W*k)/2)+'px';
     S.set.print={bw:O.bw,blank:O.blank,paper:O.paper,ts:O.ts,someMin:O.someMin,thick:O.thick,tk2:1,skip:O.skip.slice()}; tsShow();
     /* click an event in the preview to leave it off this print; it's listed beside, to bring back (Nick, Dec 18) */
@@ -204,7 +206,8 @@ function openPrint(){ if(prv){ closePrint(); return; } var O=S.set.print||{}; O=
   drawSkip();
   group('Span lines',[[true,'Thick'],[false,'Thin']],'thick');   /* the defaults come first (Nick, Dec 18) */
   group('Sometime column',[[true,'Folded'],[false,'Shown']],'someMin'); smL=side.lastChild.firstChild; smName();
-  group('Paper',[['letter','Letter'],['tabloid','11 \u00d7 17'],['a4','A4']],'paper'); side.lastChild.appendChild(a3);
+  group('Paper',[['letter','Letter'],['tabloid','11 \u00d7 17'],['a4','A4']],'paper'); var pap=side.lastChild; group('Poster',[['p16','16 \u00d7 20'],['p18','18 \u00d7 24'],['p24','24 \u00d7 36']],'paper'); var pos=side.lastChild; pos.appendChild(a3);
+  [pap,pos].forEach(function(g,i){ g.addEventListener('click',function(e){ if(e.target.closest('.segrow button'))[].forEach.call([pos,pap][i].querySelectorAll('.segrow button'),function(b){ b.classList.remove('on'); }); }); });   /* one size at a time, across both rows */
   var go=el('button','primary prvgo','Print'); go.onclick=function(){ try{ if(PF.root===activeDocument.body){ f.contentWindow.focus(); f.contentWindow.print(); } else if(!printInBrowser(f,O))toast('Printing works in the desktop app'); }catch(e){ toast('Printing is not available here'); } go.focus(); }; side.appendChild(go);
   side.appendChild(el('div','small',PF.root===activeDocument.body||typeof require!=='function'?'Print opens your system\u2019s print window.':'Print opens the page in your web browser, ready to print or save as a PDF.'));
   window.requestAnimationFrame(draw); }
@@ -385,7 +388,7 @@ function renderCats0(){
     nb.title+=' · double-click to show only None';
     nb.onclick=function(e){ catClick('__none',e); }; c.appendChild(nb); }
   var add=el('button','chip addcat','+');add.title='Add a category';add.setAttribute('aria-label','Add a category');add.classList.add('u-border-style-dashed');add.onclick=function(){ var used=S.cats.map(function(k){ return k.mark; }), nc={id:uid(),name:'New category',mark:MARKS.filter(function(x){ return used.indexOf(x)<0; })[0]||MARKS[0]};   /* a new category opens its own card, name selected (Dec 7) */
-    S.cats.push(nc); save(); renderCats(); var ch=$('cats').querySelector('.chip[data-cat="'+nc.id+'"]'), r=ch?ch.getBoundingClientRect():add.getBoundingClientRect(); catPop(nc,r.left,r.bottom+4); };c.appendChild(add);
+    HOOKS.madeCat.forEach(function(f){ f(nc); }); S.cats.push(nc); save(); renderCats(); var ch=$('cats').querySelector('.chip[data-cat="'+nc.id+'"]'), r=ch?ch.getBoundingClientRect():add.getBoundingClientRect(); catPop(nc,r.left,r.bottom+4); };c.appendChild(add);
   /* the kinds of mark, quiet, after the categories (Nick, Dec 6): one click shows only that kind, across every category */
   if(S.set.kindFilter){ var kf=el('span','kindf'); kindsShown().forEach(function(k){ var sel=kindSel(), on=sel.indexOf(k)>=0, b=el('button','kfb'+(on?' on':'')); b.appendChild(mk(KINDS[k].shape+' g')); b.title=(on?'Show every mark again':'Show only '+KINDS[k].name+'s, in every category')+' \u00b7 '+(PF.mac?'\u2318':'Ctrl')+'-click to '+(on?'drop it':'add it'); b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',on);
     b.onclick=function(e){ e.stopPropagation(); var set=(e.metaKey||e.ctrlKey)?(on?sel.filter(function(x){ return x!==k; }):sel.concat([k])):(on&&sel.length===1?[]:[k]); S.set.kindOnly=set.length?set:null; save(); renderCats(); renderYear(); }; kf.appendChild(b); }); c.appendChild(kf); }   /* Advanced → Filter by kind, off to start (Nick, Dec 6) */
@@ -720,7 +723,7 @@ function openNote(id,fresh){ setHdr();
     b.onclick=function(){n.category=c.id;S.lastCat=c.id;save();renderYear();openNote(n.id)};cp.appendChild(b);});
   var addc=el('button','chip','+');addc.classList.add('u-border-style-dashed');addc.classList.add('u-min-width-36px');addc.classList.add('u-justify-content-center');addc.title='New category';addc.setAttribute('aria-label','New category');
   addc.onclick=function(){ var used=S.cats.map(function(k){return k.mark}); var nc={id:uid(),name:'New category',mark:MARKS.filter(function(x){return used.indexOf(x)<0})[0]||MARKS[0]};
-    S.cats.push(nc); n.category=nc.id; S.lastCat=nc.id; save(); renderCats(); renderYear(); openNote(n.id);
+    HOOKS.madeCat.forEach(function(f){ f(nc,n); }); S.cats.push(nc); n.category=nc.id; S.lastCat=nc.id; save(); renderCats(); renderYear(); openNote(n.id);
     var chip=$('panel').querySelector('.chip[data-cat="'+nc.id+'"]'); var r=(chip||addc).getBoundingClientRect(); catPop(nc, r.left, r.bottom+6); };
   cp.appendChild(addc);
   fc.appendChild(cp);p.appendChild(fc);
@@ -1404,7 +1407,7 @@ function mobSync(){ var m=isMob(), ho=hdrOpen(); PF.root.classList.toggle('mob',
   var co=$('catsOpener'); if(co){ var cop=catsOpen(); co.hidden=cop; }
   var hc=$('hdrCaret'); if(hc){ hc.hidden=false; hc.replaceChildren(svgEl(chev(ho?'u':'d'))); hc.setAttribute('aria-expanded',ho); hc.setAttribute('aria-label',ho?'Hide the menu':'Show the menu'); hc.title=hc.getAttribute('aria-label'); } }
 /* hooks for code outside initUI, such as a special calendar (Dec 10): away entries like AWAY's, and Esc closers that return true when they took it */
-var HOOKS={away:[],esc:[],made:[]};   /* made: each new event, before it's drawn */
+var HOOKS={away:[],esc:[],made:[],madeCat:[],chipOver:[],chipDrop:[]};   /* made: each new event, before it's drawn. madeCat: each new category. chipOver, chipDrop: a category dragged onto something outside its row; true means it's handled there */
 function initUI(){ ensureHolidays(); histBase(); if(S.set.ghost===false)delete S.set.ghost;   /* its checkbox went with the Categories tab: Mute shows traces, Turn off doesn't (Dec 7) */
   (function(){ var hd=PF.root.querySelector('header'), hc=el('button','icon'); hc.id='hdrCaret'; hd.insertBefore(hc,hd.querySelector('.yr').nextSibling); var co=el('button','catsopener'); co.id='catsOpener'; co.replaceChildren(activeDocument.createTextNode('Categories '),svgEl(chev('d'))); co.title='Show the categories'; co.setAttribute('aria-label','Show the categories'); co.onclick=catsToggle; hd.insertBefore(co,hc); hc.onclick=function(){ if(isMob())S.set.hdrOpen=!S.set.hdrOpen; else S.set.hdrShut=!S.set.hdrShut; save(); mobSync(); setHdr(); };
     mobSync(); if(window.matchMedia){ var mq=matchMedia('(max-width: 720px)'), on=function(){ mobSync(); renderCats(); }; if(mq.addEventListener)mq.addEventListener('change',on); else if(mq.addListener)mq.addListener(on); } })();
@@ -1453,8 +1456,9 @@ ON(window,'pointermove',function(e){
   /* out of the More… list: it joins the row right away and drags like the rest (Nov 30) */
   if(D.fromMore&&!overEl(pop,e.clientX,e.clientY)&&!overEl(more,e.clientX,e.clientY)){ D.fromMore=false; D.left=true; var rc=rowChips(); D.el.style.transform=''; if(rc.length)rc[rc.length-1].after(D.el); else if(more)more.before(D.el); }
   var toMore=!D.fromMore&&(overEl(more,e.clientX,e.clientY)||overEl(pop,e.clientX,e.clientY));
+  var out=HOOKS.chipOver.some(function(f){ return f(D,e); });
   if(more)more.classList.toggle('droptarget',toMore);
-  if(!D.fromMore&&!toMore){
+  if(!D.fromMore&&!toMore&&!out){
     var others=rowChips().filter(function(k){return k!==D.el}), idx=rowIndex(others,e.clientX,e.clientY), cur=rowChips().indexOf(D.el);
     if(idx!==cur){
       var before={}; others.forEach(function(k){ var r=k.getBoundingClientRect(); before[k.dataset.cat]=[r.left,r.top]; });
@@ -1473,6 +1477,7 @@ ON(window,'pointerup',function(e){
   PF.root.classList.remove('moving'); D.el.classList.remove('lifting'); D.el.style.transform='';
   var more=$('cats').querySelector('.chip.more'); if(more)more.classList.remove('droptarget');
   var c=cat(D.el.dataset.cat);
+  if(c&&HOOKS.chipDrop.some(function(f){ return f(c,e); })){ save(); renderCats(); renderYear(); refreshPanel(); return; }
   if(D.toMore&&c){ c.more=true; }
   else if(D.left&&c){ c.more=false; var ids0=rowChips().map(function(k){return k.dataset.cat}); S.cats.sort(function(a,b){ var ia=ids0.indexOf(a.id), ib=ids0.indexOf(b.id); return (ia<0?1e3:ia)-(ib<0?1e3:ib); }); }
   else if(D.fromMore&&c){
