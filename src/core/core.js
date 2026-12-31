@@ -205,6 +205,8 @@ var WKCOLS=37;
 var PAPERV=null;
 function vertOn(){ return (PRINTING?!!PAPERV:!!S.set.vert)&&!(typeof SP!=='undefined'&&SP); }
 function wkOn(){ return !!S.set.align&&(vertOn()||!S.set.half); }
+/* which weekdays are shaded: Saturday and Sunday, or your own (Dec 31, Advanced: a reader's idea, for people whose week runs differently). 0 is Sunday */
+function offDay(wd){ var o=S.set.offOn&&Array.isArray(S.set.offDays)?S.set.offDays:[6,0]; return o.indexOf(wd)>=0; }
 function leadOf(y,m){ return wkOn()?(new Date(y,m,1).getDay()+6)%7:0; }
 function segsFor(y,m,d0,d1){
   d0=d0||1; var len=new Date(y,m+1,0).getDate(); d1=Math.min(d1||31,len); var LEAD=leadOf(y,m), dR=wkOn()?WKCOLS-LEAD:d1, dL=d0-LEAD;   /* names may run into the blank days on either side */
@@ -233,14 +235,14 @@ function segsFor(y,m,d0,d1){
   function wrapLen(t){ var w=t.split(/\s+/), best=t.length; for(var k=1;k<w.length;k++){ var a1=w.slice(0,k).join(' ').length, b1=w.slice(k).join(' ').length; best=Math.min(best,Math.max(a1,b1)); } return best; }   /* the longer line of the best two-line split */
   function split2(t){ var w=t.split(/\s+/), best=[t,'',TW(t),0]; for(var k=1;k<w.length;k++){ var a1=w.slice(0,k).join(' '), b1=w.slice(k).join(' '), wa=TW(a1), wb=TW(b1); if(Math.max(wa,wb)<Math.max(best[2],best[3]))best=[a1,b1,wa,wb]; } return best; }   /* the most balanced two-line split, measured in the real font */
   function tagSplit(t,n){ if(n&&ETAGS(n).length)return [t+' TAG',t,'TAG']; return t.match(/^(.*\S)\s+(\[[^\]]+\]|\([^)]+\))$/); }   /* a LIVE tag (Dec 10) counts as a closing tag */
-  function labDays(s){ if(!named(s.n))return 1; var r=ttl(s.n)===s.n.title?rt(s.n):null, t=ttl(s.n)+ETAGS(s.n).map(function(x){ return ' • '+x[1]; }).join(''), px;
+  function labDays(s){ if(s.n.spotW)return Math.max(1,Math.ceil((COLW+14+s.n.spotW)/COLW)); /* a spotlight day with its title on the right (Dec 31) keeps those days free */ if(!named(s.n))return 1; var r=ttl(s.n)===s.n.title?rt(s.n):null, t=ttl(s.n)+ETAGS(s.n).map(function(x){ return ' • '+x[1]; }).join(''), px;
     if(r)px=22+Math.max(r[0].length,r[1].length)*6;
     else if(s.lv){ var tt=ttl(s.n), L=split2(tt), ast=s.n.exact?0:TW('*')+1, LW=TAGW(s.n); px=35+(s.lv==='a'?Math.max(TW(tt)+ast,LW):s.lv==='b'?Math.max(L[2],L[3]+ast+LW):Math.max(L[2],L[3]+ast)); }   /* LIVE beneath a one-line title, or at the end of line two, or on line three (Dec 10) */
     else if(s.n.wrap&&s.one&&!s.nw){ var m3=s.w3&&tagSplit(ttl(s.n),s.n), as2=s.n.exact?0:TW('*')+1, S2; if(m3){ S2=split2(m3[1]); px=35+Math.max(S2[2],S2[3],TW(m3[2])+as2); } else { S2=split2(ttl(s.n)); px=35+Math.max(S2[2],S2[3]+as2); } }   /* measured in the real font (Dec 10): 30px to the title, 5px padding after it */
     else px=22+t.length*6.6;
     if(s.lv||(s.n.wrap&&s.one&&!s.nw))px-=10;   /* the next day's mark starts about 9px into its day and the title has 5px of padding, so it may reach that far (Dec 10) */
     return Math.max(1,Math.ceil(px/COLW)); }
-  function rows(s){ return s.n.wrap&&s.one&&!s.nw&&named(s.n)?2:1; }   /* a wrapped title (special calendars, Dec 10) is two lines tall: it takes its lane and the next, only as wide as its longer line */
+  function rows(s){ return s.n.spotW?2:s.n.wrap&&s.one&&!s.nw&&named(s.n)?2:1; }   /* a wrapped title (special calendars, Dec 10) is two lines tall: it takes its lane and the next, only as wide as its longer line */
   /* condensed (Nick, Dec 2): a span too short to show at least six letters of its name puts the name outside, to the right or left, like a single day */
   function shortOut(s){ if(!S.set.condensed||s.one||!s.head||!s.tail||!named(s.n))return false; var t=ttl(s.n); return (s.b-s.a+1)*COLW-49 < Math.max(29,Math.min(t.length,6)*7.4+10); }
   function span_(s,side){ if(s.out){ var w2=labDays(s); return side==='l'?[Math.max(d0,s.a-w2),s.b]:[s.a,Math.min(d1,s.b+w2)]; } if(!s.one)return [s.a,s.b]; var w=labDays(s); if(side==='l')return [Math.max(d0,s.a-w+1),s.a]; return [s.a,Math.min(d1,s.a+w-1)]; }
@@ -249,7 +251,8 @@ function segsFor(y,m,d0,d1){
   /* names may run into the Sometime Sidebar, but not when it holds items of its own (Nick, Dec 2) */
   var mk=y+'-'+pad(m+1), someFull=d1===len&&(PRINTING||!S.set.someMin&&S.notes.some(function(n){ return !n.start&&n.month===mk&&(visible(n)||(S.set.ghost!==false&&!goneCat(n))); }));   /* on paper nothing runs past the month's last day: late-month names go left (Nick, Dec 18) */
   var grpTop={}, gapAfter={};
-  out.forEach(function(s){
+  out.forEach(function(s){ if(!s.n.spotW||!s.one)return; var q=span_(s,'r'); s.lane=0; s.side='r'; for(var k=0;k<2;k++){ while(occ.length<=k)occ.push([]); var q2=q.slice(); q2.own=s; q2.second=k>0; occ[k].push(q2); } });   /* a spotlight day is drawn at the top of its month, so its room is kept before anything else is placed (Dec 31) */
+  out.forEach(function(s){ if(s.n.spotW&&s.one)return;
     var i=0, sp;
     if(LG&&s.one){ Object.keys(grpTop).forEach(function(g){ if(+g<s.grp)i=Math.max(i,grpTop[g]+1); }); if(i>0)gapAfter[i-1]=1; }   /* a little air between row groups (Nick, Dec 15) */
     /* a name to the right that would run over the next day's item goes to the left instead, when there's room, so back-to-back days share a line (Nick, Nov 30) */
@@ -262,7 +265,7 @@ function segsFor(y,m,d0,d1){
     else if(s.n.wrap&&s.one){ s.nw=true; var d1l=labDays(s); s.nw=!out.some(function(o){ return o!==s&&o.a>s.a&&o.a<=s.a+d1l-1; }); }
     if(!s.lv&&s.n.wrap&&s.one&&!s.nw&&tagSplit(ttl(s.n),s.n)){ s.w3=false; var w2d=labDays(s); s.w3=true; var w3d=labDays(s); s.w3=out.some(function(o){ return o!==s&&o.a>s.a+w3d-1&&o.a<=s.a+w2d-1; }); }
     var lo=s.one||s.out, e0=s.out?s.b:s.a, w=lo?labDays(s)-(s.out?0:1):0;
-    var over=lo&&e0+w>dR&&someFull, crowd=lo&&(over||out.some(function(o){ return o!==s&&o.a>e0&&o.a<=e0+w+(s.lv||(s.n.wrap&&!s.nw)?1:0); }))   /* a wrapped title that ends right at the next event's day goes left, so the next can share its line (Nick, Dec 10) */, canL=lo&&s.a-w>=dL;
+    var over=lo&&e0+w>dR&&someFull, crowd=lo&&!s.n.spotW&&(s.n.side==='l'||over||out.some(function(o){ return o!==s&&o.a>e0&&o.a<=e0+w+(s.lv||(s.n.wrap&&!s.nw)?1:0); }))   /* a wrapped title that ends right at the next event's day goes left, so the next can share its line (Nick, Dec 10) */, canL=lo&&s.a-w>=dL;
     for(;;i++){
       var rp=span_(s), lp=lo?span_(s,'l'):null;
       var h=rows(s);
@@ -484,7 +487,7 @@ function renderYear0(){
   root.classList.toggle('half',HALF); root.classList.toggle('wk',WK); root.classList.toggle('cond',!!S.set.condensed);
   root.style.setProperty('--ho',Math.max(0,Math.round(COLW/2-5.5))+'px');
   var h=el('div','heads');h.style.gridTemplateColumns=COLS;h.appendChild(el('div'));
-  function letters(box,on){ for(var i=1;i<=NC;i++)box.appendChild(el('div',on&&(i%7===0||i%7===6)?'hwe':'',on?'SMTWTFS'.charAt(i%7):'')); }   /* M T W T F S S over the columns */
+  function letters(box,on){ for(var i=1;i<=NC;i++)box.appendChild(el('div',on&&offDay(i%7)?'hwe':'',on?'SMTWTFS'.charAt(i%7):'')); }   /* M T W T F S S over the columns */
   letters(h,WK&&!S.set.scroll);
   function someFold(lab){   /* the Sometime column folds to a sliver: a quiet ‹ to fold, › to open */
     var b=el('button','sfold'); var sar=el('span','sar'); sar.setAttribute('aria-hidden','true'); sar.appendChild(svgEl(chev(S.set.someMin?'r':'l',14))); b.replaceChildren.apply(b,(lab&&!S.set.someMin?[activeDocument.createTextNode(((typeof SP!=='undefined'&&SP&&SP.someLabel)||'Sometime')+' ')]:[]).concat([sar]));
@@ -515,7 +518,7 @@ function renderYear0(){
       if(d<d0||d>len||d>d1){c.classList.add('nil');row.appendChild(c);continue;}
       var ds=yy+'-'+pad(m+1)+'-'+pad(d), wd=new Date(yy,m,d).getDay();
       c.dataset.date=ds;c.title=nice(ds);
-      if(S.set.weekends&&(wd===0||wd===6))c.classList.add('we');
+      if(S.set.weekends&&offDay(wd))c.classList.add('we');
       if(ds===TODAY&&!PRINTING)c.classList.add('today');   /* paper never marks today (Nick, Dec 21) */
       var sp=el('span','num',d);c.appendChild(sp);
       row.appendChild(c);
@@ -600,7 +603,7 @@ function renderVert(root){
   /* full size if it fits in the days it may use; otherwise a little smaller, step by step, so words stay whole. rows: how many days it may cover */
   function fitName(t,w,rows){ for(var f=FS;;f-=.5){ if(f<MINF)f=MINF; var L=lines(t,w,f), lh=f===11?13:Math.ceil(f*11.5)/10, need=L.n*lh<=DH?1:Math.ceil((L.n*lh+Math.max(0,(DH-lh)/2)-1)/DH); if((!L.wide&&need<=rows)||f<=MINF)return {f:f,lh:lh,n:L.n,rows:Math.max(1,Math.min(rows,need))}; } }
   function gutter(){ var g=el('div','vgut'); g.style.gridTemplateRows=ROWS; g.setAttribute('aria-hidden','true');
-    if(WK)for(var i=0;i<NR;i++){ var c=el('div',i%7>4?'hwe':'','MTWTFSS'.charAt(i%7)); c.style.gridRow=i+2; g.appendChild(c); }
+    if(WK)for(var i=0;i<NR;i++){ var c=el('div',offDay((i+1)%7)?'hwe':'','MTWTFSS'.charAt(i%7)); c.style.gridRow=i+2; g.appendChild(c); }
     var b=el('button','sfold vfold'); b.appendChild(svgEl(chev(S.set.someMin?'d':'u',14))); b.style.gridRow=NR+2; b.title=S.set.someMin?'Show the Sometime row':'Fold the Sometime row'; b.setAttribute('aria-label',b.title); g.removeAttribute('aria-hidden');
     b.onclick=function(e){ e.stopPropagation(); S.set.someMin=!S.set.someMin; save(); renderYear(); }; g.appendChild(b); return g; }
   monthsToDraw().forEach(function(mm){ var yy=mm[0], m=mm[1], lead=leadOf(yy,m), len=new Date(yy,m+1,0).getDate(), key=yy+'-'+pad(m+1);
@@ -612,7 +615,7 @@ function renderVert(root){
     row.style.gridTemplateRows=ROWS; row.style.gridTemplateColumns=NW+'px '+(NL?'repeat('+NL+','+LW+'px) ':'')+'minmax(0,1fr)';
     var nm=el('div','mname',MN[m]); nm.dataset.m=m; nm.dataset.ym=key; row.appendChild(nm);
     for(var i=0;i<NR;i++){ var d=i-lead+1, c=el('div','day'); c.style.gridRow=i+2; if(d<1||d>len){ c.classList.add('nil'); row.appendChild(c); continue; }
-      var ds=key+'-'+pad(d), wd=new Date(yy,m,d).getDay(); c.dataset.date=ds; c.title=nice(ds); if(S.set.weekends&&(wd===0||wd===6))c.classList.add('we'); if(ds===TODAY&&!PRINTING)c.classList.add('today'); c.appendChild(el('span','num',d)); row.appendChild(c); }
+      var ds=key+'-'+pad(d), wd=new Date(yy,m,d).getDay(); c.dataset.date=ds; c.title=nice(ds); if(S.set.weekends&&offDay(wd))c.classList.add('we'); if(ds===TODAY&&!PRINTING)c.classList.add('today'); c.appendChild(el('span','num',d)); row.appendChild(c); }
     function item(s,cls){ var b=el('button','seg '+cls+(s.rep?' rep':'')+(s.head?' head':' cont')+(s.tail?' tail':'')+(s.n.id===pickedId?' picked':'')); b.dataset.id=s.n.id; if(s.rep)b.dataset.rep=s.rep;
       if(S.set.past&&(s.n.end||s.n.start)<TODAY&&!(drag&&drag.id===s.n.id))b.classList.add('old');
       b.title=ttl(s.n)+' \u00b7 '+(s.rep?nice(s.rep)+' \u00b7 every year since '+s.n.start.slice(0,4):s.one?nice(s.n.start):nice(s.n.start)+' \u2013 '+nice(s.n.end)); return b; }
@@ -703,10 +706,15 @@ function calText(n){ return (n.plan||'').trim(); }
 function gcalUrl(n){ var d=calDates(n); return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(n.title||'Untitled')+'&dates='+d[0]+'/'+d[1]+(calText(n)?'&details='+encodeURIComponent(calText(n)):''); }
 function outlookUrl(n){ return 'https://outlook.live.com/calendar/0/action/compose?subject='+encodeURIComponent(n.title||'Untitled')+'&startdt='+n.start+'&enddt='+addDays(n.end||n.start,1)+'&allday=true'+(calText(n)?'&body='+encodeURIComponent(calText(n)):''); }
 function icsEsc(t){ return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
-function icsEvent(n){ var d=calDates(n), now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  var L=['BEGIN:VEVENT','UID:'+n.id+'@lytlinearcalendar.com','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+d[0],'DTEND;VALUE=DATE:'+d[1],'SUMMARY:'+icsEsc(n.title||'Untitled')];
-  var c=cat(n.category); if(c)L.push('CATEGORIES:'+icsEsc(c.name)); if(calText(n))L.push('DESCRIPTION:'+icsEsc(calText(n))); L.push('END:VEVENT'); return L; }
-function icsFile(list){ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LYT Linear Calendar//EN','CALSCALE:GREGORIAN']; list.forEach(function(n){ L=L.concat(icsEvent(n)); }); L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n'; }
+/* one all-day event (switched on Dec 31). A private event goes out as its stand-in name, or "Busy", with no plan or category, whatever the calendar is showing;
+   an occasion repeats every year; nothing blocks time in the other calendar */
+function icsEvent(n){ var d=calDates(n), now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''), pv=!!n.hide, c=cat(n.category);
+  var L=['BEGIN:VEVENT','UID:'+n.id+'@lytlinearcalendar.com','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+d[0],'DTEND;VALUE=DATE:'+d[1],'SUMMARY:'+icsEsc(pv?(typeof n.hide==='string'?n.hide:'Busy'):(n.title||'Untitled')),'TRANSP:TRANSPARENT'];
+  if(n.occasion&&!n.once&&dayKind(n)==='occasion'){ L.push('RRULE:FREQ=YEARLY'+(n.start.slice(5)==='02-29'?';BYMONTH=2;BYMONTHDAY=-1':'')); (n.skip||[]).forEach(function(y){ var o=yearly({occasion:n.occasion,start:n.start,end:n.end},y); if(o)L.push('EXDATE;VALUE=DATE:'+o.replace(/-/g,'')); }); }
+  if(c&&!pv)L.push('CATEGORIES:'+icsEsc(c.name)); if(calText(n)&&!pv)L.push('DESCRIPTION:'+icsEsc(calText(n))); L.push('END:VEVENT'); return L; }
+/* the format's lines stop at 75 bytes; a longer one goes on after a line break and a space */
+function icsFold(l){ var out='', w=0; Array.from(l).forEach(function(ch){ var c=ch.codePointAt(0), b=c<128?1:c<2048?2:c<65536?3:4; if(w+b>75){ out+='\r\n '; w=1; } out+=ch; w+=b; }); return out; }
+function icsFile(list){ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LYT Linear Calendar//EN','CALSCALE:GREGORIAN']; list.forEach(function(n){ L=L.concat(icsEvent(n)); }); L.push('END:VCALENDAR'); return L.map(icsFold).join('\r\n')+'\r\n'; }
 var MKNAME={rd:'red',vs:'Violet sun',ff:'Firefly',em:'Ember',rf:'Rainforest',lg:'Lagoon',nb:'Nebula bloom',v:'violet to blue',m:'magenta to yellow',g:'green to sky blue',p:'Purple light',y:'Golden hour',cy:'Cosmic blue',pk:'Cosmic pink',ct:'Citrus',ik:'Ink',xo:'X\u2019s and O\u2019s',to:'Terracotta',rp:'pink',rc:'CyberCyan',ry:'warm yellow',pe:'Poison dart frog'};
 function markName(m){var k=m.split(' ');var c2=mcol(k[k.length-1]);var xo=c2==='xo';var sh=k[0]==='c'?(xo?'O':'Circle'):k[0]==='t'?'Triangle':k[0]==='tr'?'Right triangle':k[0]==='peak'?'Peak':k[0]==='flag'||k[0]==='spark'?'Sparkle':k[0]==='summit'?'Mountain flag':k[0]==='star'?'Sparkling heart':k[0]==='gift'?'Gift':k[0]==='tent'?'Big top':k[0]==='ticket'?'Ticket':k[0]==='rocket'?'Rocket':(xo?'X':'Square');return sh+', '+(c2==='ma'?'magenta to yellow (alt)':(MKNAME[c2]||'green to sky blue'))}
 /* ---------- Markdown ---------- */
@@ -729,7 +737,7 @@ function exDefaults(){ return {preset:'lyt',props:propsFor('lyt'),extra:[],perCa
 function exo(){ var e=S.set.ex; if(!e||!e.props){ e=S.set.ex=exDefaults(); }
   PROPDEF.forEach(function(d){ if(!e.props.some(function(p){return p.id===d.id}))e.props.push({id:d.id,key:d.key,val:d.val||'',on:e.preset==='lyt'||!d.lyt}); });
   e.props.forEach(function(p){ if(p.id==='up'&&!p.val)p.val='[[{year} Linear Calendar]]'; });   /* up gained a value (Nov 29): it links to the year note unless you say otherwise */
-  e.ics=false;   /* calendar files are switched off for now (Nov 29) */
+  e.ics=false;   /* no .ics inside the zip (Nov 29); it's its own small download at the end of Export (Dec 31) */
   e.names=e.names||JSON.parse(JSON.stringify(NAMEPAT)); e.extra=e.extra||[]; e.perCat=e.perCat||{};
   if(e.extra.length){ e.extra.forEach(function(x){ e.props.push({id:'x'+uid(),key:x.key,val:x.value,on:true,extra:true}); }); e.extra=[]; }
   return e; }

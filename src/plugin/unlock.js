@@ -11,8 +11,8 @@ function ownAdd(o) { if (!o) return; var was = bonusOn(); if (o.any) S.unlockAny
 
 /* Advanced comes with the book, any edition, as on the web (Nick, Dec 24). Without it these are off. What was on is remembered and comes back with the unlock.
    Notes are never touched: Life Trends stay in them. At a glance, Focus and Places are free (Dec 26) and sit in Display itself. "Hide all event names" is left as it is, so no name ever appears by surprise. */
-var ADV = ['vert', 'kindFilter', 'moreMarks', 'lifeOn', 'half', 'oneColor'];
-var ADVNAMES = ['Vertical view', 'Hide event names', 'Filter by category marks', 'More special category marks', 'Life Trends'];
+var ADV = ['vert', 'kindFilter', 'moreMarks', 'lifeOn', 'half', 'oneColor', 'offOn'];
+var ADVNAMES = ['Vertical view', 'Your own shaded days', 'Hide event names', 'Filter by category marks', 'More special category marks', 'Life Trends'];
 function advSettle() {
   var w = S.set.advWas || [], free = HDRBTNS.map(function (b) { return b[0]; });
   w.forEach(function (k) { if (free.indexOf(k) >= 0) S.set[k] = true; });   /* switched off while they came with the book: on again, once */
@@ -101,7 +101,7 @@ var LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="
 
 /* Obsidian's settings (Nick, Dec 25: it wasn't clear what's unlocked). First what's open and what isn't, with LYT Pass's own words and marks; then the ways to open the rest; Reset last */
 var PARTS = [['Book colors', 'Purple light, Golden hour, Cosmic blue and Cosmic pink', bonusOn, 'Any edition'],
-  ['Advanced features', 'Vertical view, hiding event names, filtering by category marks, more category marks and Life Trends', bonusOn, 'Any edition'],
+  ['Advanced features', 'Vertical view, your own shaded days, hiding event names, filtering by category marks, more category marks and Life Trends', bonusOn, 'Any edition'],
   ['Hardcover colors', 'Citrus, Ink, Terracotta, and X’s and O’s', hardOn, 'Hardcover']];
 /* the author's note, word for word: please don't reword it. Shown until everything is open. A paragraph is text, or a list where [text, link] is a link */
 var NOTE = [['I hope this does not seem like too strange of a request but I have just spent the past 7 years of my life working on Linking Your Thinking. It has culminated in ', ['the Linking Your Thinking book', 'https://www.amazon.com/dp/1668224909'], ' and I truly believe it is a perfect book for anyone who uses Obsidian.'],

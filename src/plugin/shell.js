@@ -11,7 +11,7 @@ var PLUGIN = null, VIEW = null, FOLDER = 'Calendar/Linear';   /* the ACE home fo
 
 /* ---------- the place the interface lives ---------- */
 var PF = { mac: !!(obsidian.Platform && (obsidian.Platform.isMacOS || obsidian.Platform.isIosApp)), get advanced() { return bonusOn() || !!(S && S.set && (S.set.btnPlaces || S.set.btnFocus)); },   /* Places and Focus carry their own extras (efforts, Where you've lived): on while one of them is, as on the web */
-  root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false,
+  root: null, layer: null, themeEl: null, scroller: null, scrollEl: null, signal: null, canExport: false, get canIcs() { return !(obsidian.Platform && obsidian.Platform.isMobile); },   /* the calendar file is a download, which phones and tablets don't take from a plugin */
   sy: function () { return PF.scroller.scrollTop; },
   vh: function () { return PF.scroller.clientHeight; },
   active: function () { return !!(PLUGIN && VIEW && PLUGIN.app.workspace.getActiveViewOfType(LinearCalendarView) === VIEW); },

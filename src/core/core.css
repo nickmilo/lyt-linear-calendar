@@ -79,6 +79,7 @@ header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 9
 @media (prefers-reduced-motion:reduce){#turnBtn svg{transition:none}}
 body.lifeview #turnBtn{opacity:.35}
 .chk.sub{margin-left:26px;margin-top:6px}
+.setdd .offrow{display:flex;margin:6px 0 8px 27px}.setdd .offrow button{width:32px;padding:5px 0;text-align:center}
 .hb.dim{opacity:.3;pointer-events:none}
 header .hb.on{background:none;border-color:transparent;color:var(--accent);font-weight:inherit;box-shadow:inset 0 -2px 0 var(--accent)}   /* lit: an accent underline, never the black of button.on */
 .hsep{width:1px;height:20px;background:var(--edge);margin:0;flex:none}
@@ -342,6 +343,7 @@ aside[data-mode="settings"] .fld>.l,aside[data-mode="settings"] .fld>label.sl{fo
 .setdd .segrow button{padding:5px 10px;font-size:13px;margin-left:-1px}
 .setdd .linkbtn{border:0;background:none;padding:2px 4px;font-size:12px;color:var(--accent);font-weight:600;cursor:pointer}
 .setdd .linkbtn:hover{background:var(--band)}
+.icsfld .linkbtn{align-self:flex-start;margin-left:-4px;text-align:left}
 .setdd .pgrip{cursor:grab;color:var(--faint);display:flex;align-items:center;justify-content:center;height:28px;touch-action:none}
 .setdd .pgrip svg{fill:currentColor}
 .setdd .pgrip:hover{color:var(--ink)}

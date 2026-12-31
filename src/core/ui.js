@@ -1142,7 +1142,7 @@ function itemPop(n,x,y,fresh,ar){
   if(!fresh&&PF.openFile&&PF.hasFile(n.id)){ var of=el('button','','Open note');of.title='Open the note in a new tab';of.onclick=function(){ closePop(); PF.openFile(n.id); }; acts.appendChild(act(of,IC.open)); }
   p.appendChild(acts);
   var ac=null, acRow=null;
-  /* Add to calendar (Google, Outlook, .ics) is switched off for now (Nov 29); gcalUrl, outlookUrl and icsFile stay in the core */
+  /* Add to calendar for one event (Google, Outlook, .ics) is switched off for now (Nov 29); the whole calendar goes out from Export (Dec 31); gcalUrl, outlookUrl and icsFile stay in the core */
   IC.cal='<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/>';
   act(op,IC.open);
   if(!fresh){ act(du,IC.dup); if(sm)act(sm,IC.some); if(ac)act(ac,IC.cal); act(dl,IC.del); }
@@ -1177,6 +1177,7 @@ var CHK_AFTER={
   scroll:function(on){ SCR=null; Y=S.year; renderYear(); if(on)goYear(Y); else PF.scroller.scrollTo(0,0); return true; },
   lifeOn:function(){ lifeSync(); },
   oneColor:function(){ openSettings('cal'); },
+  offOn:function(on){ if(on)S.set.weekends=true; openSettings('cal'); },   /* picking days turns the shading back on */
   moreMarks:function(on){ if(!on){ var ks=kindSel().filter(function(k){ return !KINDS[k].more; }); S.set.kindOnly=ks.length?ks:null; } renderCats(); },
   kindFilter:function(on){ if(!on)S.set.kindOnly=null; renderCats(); },
   align:function(on){ if(on&&S.set.half){ S.set.half=false; shapeSync(); openSettings('cal'); } },
@@ -1189,7 +1190,12 @@ function CHK(box){ return function(o){ var l=el('label','chk'), c=el('input'); c
   c.onchange=function(){ var d=$('setdd'); if(d.classList.contains('open')&&!d.style.top)d.style.top=getComputedStyle(d).top; S.set[o[0]]=o[3]===true?!c.checked:c.checked; var f=CHK_AFTER[o[0]], done=f&&f(c.checked); save(); if(!done)renderYear(); };
   l.appendChild(c); l.appendChild(activeDocument.createTextNode(o[1]));
   if(o[2]){ var sy=el('span','chksym'); o[2]().forEach(function(k){ sy.appendChild(mk(KINDS[k].shape+' g')); }); l.appendChild(sy); }   /* the marks it's about, faded (Nick, Dec 6) */
-  box.appendChild(l); if(o[0]==='vert'){ l.classList.add('hasvert'); window.requestAnimationFrame(vertSub); } }; }
+  box.appendChild(l); if(o[0]==='vert'){ l.classList.add('hasvert'); window.requestAnimationFrame(vertSub); } if(o[0]==='offOn'&&S.set.offOn){ l.classList.add('hasoff'); window.requestAnimationFrame(offSub); } }; }
+/* the seven days under their checkbox, Monday first like the lined-up year: click one to shade it or not (Dec 31) */
+function offSub(){ var l=PF.layer.querySelector('.chk.hasoff')||PF.root.querySelector('.chk.hasoff'); if(!l||(l.nextElementSibling&&l.nextElementSibling.classList.contains('offrow')))return;
+  var r=el('div','segrow offrow'); r.setAttribute('role','group'); r.setAttribute('aria-label','Shaded days');
+  [1,2,3,4,5,6,0].forEach(function(wd){ var nm=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][wd], b=el('button',offDay(wd)?'on':'',nm.charAt(0)); b.type='button'; b.title=nm; b.setAttribute('aria-label',nm); b.setAttribute('aria-pressed',offDay(wd)?'true':'false');
+    b.onclick=function(){ var d=[0,1,2,3,4,5,6].filter(function(x){ return x===wd?!offDay(x):offDay(x); }); S.set.offDays=d; S.set.weekends=true; save(); b.classList.toggle('on',offDay(wd)); b.setAttribute('aria-pressed',offDay(wd)?'true':'false'); renderYear(); }; r.appendChild(b); }); l.after(r); }
 /* under the vertical view's own checkbox, once it's on (or the button is): a button for the header, so the turn can be watched with this menu closed */
 function vertSub(){ var l=PF.layer.querySelector('.chk.hasvert')||PF.root.querySelector('.chk.hasvert'); if(!l)return; var n=l.nextElementSibling, has=n&&n.classList.contains('sub'), want=bonusOn()&&!!(S.set.vert||S.set.btnVert);
   if(want&&!has){ var t=el('div'); CHK(t)(['btnVert','Add toggle button to header bar']); var c=t.firstChild; c.classList.add('sub'); l.after(c); } else if(!want&&has)n.remove(); }
@@ -1288,6 +1294,11 @@ function exportTab(p){
   var fx=el('div','fld');fx.appendChild(el('div','l','Example'));
   fx.appendChild(seg([['one','Single date'],['span','Span'],['some','Sometime']],exKind,function(v){ exKind=S.set.exKind=v; fx.querySelectorAll('.segrow button').forEach(function(x){x.classList.toggle('on',x.dataset.v===v);}); upd(); }));
   fx.appendChild(preview);p.appendChild(fx);
+  /* a one-time file for other calendar apps, last and quiet on purpose (Nick, Dec 31: "a little less important"). Only what's showing; no sync */
+  if(PF.canIcs){ var fi=el('div','fld icsfld');fi.appendChild(el('div','l','Other calendar apps'));
+    var ib=el('button','linkbtn','Download a calendar file (.ics)');ib.onclick=function(){ dropEmpty(); var ls=S.notes.filter(function(n){ return n.start&&visible(n); }); if(!ls.length){ toast('No dated events are showing'); return; }
+      download(new Blob([icsFile(ls)],{type:'text/calendar;charset=utf-8'}),'LYT Linear Calendar.ics'); toast(ls.length+(ls.length===1?' event':' events')+' downloaded'); };
+    fi.appendChild(ib);fi.appendChild(el('div','small','For Google, Apple or Outlook. It’s a copy of the events showing now, so later changes won’t carry over.'));p.appendChild(fi); }
   upd();
 }
 function dataTab(p){
@@ -1323,7 +1334,7 @@ function openSettings(tab){
   else if(ADVOFFER&&!bonusOn())ADVOFFER(p);
   else { var adv=el('div','fld advsec'), ah=el('button','advhd'); ah.setAttribute('aria-expanded',!!S.set.advOpen);
     ah.replaceChildren(svgEl(chev(S.set.advOpen?'d':'r')),el('span','','Advanced')); ah.onclick=function(){ S.set.advOpen=!S.set.advOpen; save(); openSettings('cal'); }; adv.appendChild(ah);
-    if(S.set.advOpen){ [['vert','Vertical view: months across, days down'],['half','View a “less linear” linear calendar'],['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
+    if(S.set.advOpen){ [['vert','Vertical view: months across, days down'],['half','View a “less linear” linear calendar'],['offOn','Choose which days are shaded'],['noNames','Hide all event names (so you see only marks and lines)'],['kindFilter','Add options to filter by category marks',function(){ return Object.keys(KINDS).filter(function(k){ return !KINDS[k].more; }); }],['moreMarks','Give yourself more options for special category marks',function(){ return Object.keys(KINDS).filter(function(k){ return KINDS[k].more; }); }]].concat(PF.advanced?[['effTagsOff','Hide an event\u2019s effort tag (if you\u2019ve assigned one)']]:[]).forEach(CHK(adv));   /* direct children, so they match View's checkboxes */
       [['oneColor','Turn all events a single color'],['showPriv','Show the real names of private events']].forEach(CHK(adv));
       /* buttons for the extras (Nick, Dec 7: a click away, off to start) */
       if(!ADVOFFER)(PF.advanced?[['btnPlaces','Show a Places button (where you were)'],['btnFocus','Show a Focus button (where your attention went)']]:[]).concat([['btnGlance','Show an At a glance button']]).forEach(CHK(adv));
